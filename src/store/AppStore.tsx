@@ -1,0 +1,238 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import type {
+  ChatMessage, Evaluation, EvalResult, Progress, Settings, Status, Submission, Visibility,
+} from '../types'
+import { getChallenge } from '../data'
+import { uid } from '../lib/utils'
+
+const KEY = 'doloop:v1'
+
+export interface State {
+  v: 1
+  settings: Settings
+  progress: Record<string, Progress>
+  chats: Record<string, ChatMessage[]>
+}
+
+const initial = (): State => ({
+  v: 1,
+  settings: { displayName: '', language: 'auto', demoMode: false },
+  progress: {},
+  chats: {},
+})
+
+type Action =
+  | { t: 'replace'; state: State }
+  | { t: 'start'; id: string }
+  | { t: 'toggleStep'; id: string; stepId: string }
+  | { t: 'notes'; id: string; notes: string }
+  | { t: 'hint'; id: string }
+  | { t: 'draft'; id: string; draft: Progress['draft'] }
+  | { t: 'submit'; id: string; submission: Submission; rules: EvalResult }
+  | { t: 'aiEval'; id: string; submissionId: string; ai: EvalResult }
+  | { t: 'revise'; id: string }
+  | { t: 'complete'; id: string }
+  | { t: 'visibility'; id: string; visibility: Visibility }
+  | { t: 'settings'; patch: Partial<Settings> }
+  | { t: 'chat'; key: string; messages: ChatMessage[] }
+  | { t: 'reset' }
+
+const now = () => new Date().toISOString()
+
+function touch(p: Progress, patch: Partial<Progress>): Progress {
+  return { ...p, ...patch, updatedAt: now() }
+}
+
+function reducer(state: State, a: Action): State {
+  const upd = (id: string, fn: (p: Progress) => Progress): State => {
+    const p = state.progress[id]
+    return p ? { ...state, progress: { ...state.progress, [id]: fn(p) } } : state
+  }
+  switch (a.t) {
+    case 'replace':
+      return a.state
+    case 'reset':
+      return initial()
+    case 'start': {
+      if (state.progress[a.id] || !getChallenge(a.id)) return state
+      const at = now()
+      const p: Progress = {
+        challengeId: a.id, status: 'in_progress', startedAt: at, updatedAt: at, stepsDone: [], notes: '',
+        hintsRevealed: 0, submissions: [], evaluations: {}, visibility: 'private',
+        events: [{ type: 'started', at }],
+      }
+      return { ...state, progress: { ...state.progress, [a.id]: p } }
+    }
+    case 'toggleStep':
+      return upd(a.id, (p) =>
+        touch(p, { stepsDone: p.stepsDone.includes(a.stepId) ? p.stepsDone.filter((s) => s !== a.stepId) : [...p.stepsDone, a.stepId] }))
+    case 'notes':
+      return upd(a.id, (p) => touch(p, { notes: a.notes }))
+    case 'hint':
+      return upd(a.id, (p) => touch(p, { hintsRevealed: Math.min(3, p.hintsRevealed + 1) }))
+    case 'draft':
+      return upd(a.id, (p) => touch(p, { draft: a.draft }))
+    case 'submit':
+      return upd(a.id, (p) =>
+        touch(p, {
+          status: 'submitted',
+          submissions: [...p.submissions, a.submission],
+          evaluations: { ...p.evaluations, [a.submission.id]: { submissionId: a.submission.id, rules: a.rules } },
+          draft: undefined,
+          events: [...p.events, { type: 'submitted', at: a.submission.submittedAt, version: a.submission.version }],
+        }))
+    case 'aiEval':
+      return upd(a.id, (p) => {
+        const ev = p.evaluations[a.submissionId]
+        if (!ev) return p
+        const next: Evaluation = { ...ev, ai: a.ai }
+        return touch(p, { evaluations: { ...p.evaluations, [a.submissionId]: next } })
+      })
+    case 'revise':
+      return upd(a.id, (p) =>
+        p.status === 'submitted' ? touch(p, { status: 'revision', events: [...p.events, { type: 'revision', at: now() }] }) : p)
+    case 'complete':
+      return upd(a.id, (p) => {
+        if (p.status === 'completed') return p
+        const at = now()
+        return touch(p, { status: 'completed', completedAt: at, visibility: 'portfolio', events: [...p.events, { type: 'completed', at }] })
+      })
+    case 'visibility':
+      return upd(a.id, (p) => touch(p, { visibility: a.visibility }))
+    case 'settings':
+      return { ...state, settings: { ...state.settings, ...a.patch } }
+    case 'chat':
+      return { ...state, chats: { ...state.chats, [a.key]: a.messages.slice(-60) } }
+  }
+}
+
+/** Defensive load: anything that does not look right falls back to an empty state. */
+function load(): { state: State; corrupted: boolean; unavailable: boolean } {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return { state: initial(), corrupted: false, unavailable: false }
+    const data = JSON.parse(raw) as Partial<State>
+    if (data?.v !== 1 || typeof data.progress !== 'object' || data.progress === null) throw new Error('shape')
+    const base = initial()
+    const progress: Record<string, Progress> = {}
+    for (const [id, p] of Object.entries(data.progress)) {
+      if (p && getChallenge(id) && typeof p.status === 'string') {
+        progress[id] = { ...p, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
+      }
+    }
+    return {
+      state: { v: 1, settings: { ...base.settings, ...(data.settings ?? {}) }, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
+      corrupted: false,
+      unavailable: false,
+    }
+  } catch (e) {
+    const unavailable = e instanceof DOMException
+    if (!unavailable) {
+      try {
+        const raw = localStorage.getItem(KEY)
+        if (raw) localStorage.setItem(`${KEY}:backup`, raw)
+      } catch { /* ignore */ }
+    }
+    return { state: initial(), corrupted: !unavailable, unavailable }
+  }
+}
+
+interface Ctx {
+  state: State
+  storageIssue: 'corrupted' | 'unavailable' | 'write_failed' | null
+  dismissStorageIssue(): void
+  startChallenge(id: string): void
+  toggleStep(id: string, stepId: string): void
+  setNotes(id: string, notes: string): void
+  revealHint(id: string): void
+  saveDraft(id: string, draft: Progress['draft']): void
+  submit(id: string, submission: Submission, rules: EvalResult): void
+  saveAiEvaluation(id: string, submissionId: string, ai: EvalResult): void
+  requestRevision(id: string): void
+  complete(id: string): void
+  setVisibility(id: string, v: Visibility): void
+  updateSettings(patch: Partial<Settings>): void
+  setChat(key: string, messages: ChatMessage[]): void
+  resetAll(): void
+  exportJson(): string
+  statusOf(id: string): Status | 'not_started'
+}
+
+const AppCtx = createContext<Ctx | null>(null)
+
+export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const loaded = useRef(load())
+  const [state, dispatch] = useReducer(reducer, loaded.current.state)
+  const [issue, setIssue] = useState<Ctx['storageIssue']>(
+    loaded.current.corrupted ? 'corrupted' : loaded.current.unavailable ? 'unavailable' : null,
+  )
+  const skipFirst = useRef(true)
+
+  useEffect(() => {
+    if (skipFirst.current) {
+      skipFirst.current = false
+      return
+    }
+    const t = window.setTimeout(() => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state))
+      } catch {
+        setIssue((cur) => cur ?? 'write_failed')
+      }
+    }, 250)
+    return () => window.clearTimeout(t)
+  }, [state])
+
+  // Flush on tab close so the last keystrokes of notes are not lost.
+  const latest = useRef(state)
+  latest.current = state
+  useEffect(() => {
+    const flush = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(latest.current)) } catch { /* ignore */ }
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [])
+
+  const value = useMemo<Ctx>(
+    () => ({
+      state,
+      storageIssue: issue,
+      dismissStorageIssue: () => setIssue(null),
+      startChallenge: (id) => dispatch({ t: 'start', id }),
+      toggleStep: (id, stepId) => dispatch({ t: 'toggleStep', id, stepId }),
+      setNotes: (id, notes) => dispatch({ t: 'notes', id, notes }),
+      revealHint: (id) => dispatch({ t: 'hint', id }),
+      saveDraft: (id, draft) => dispatch({ t: 'draft', id, draft }),
+      submit: (id, submission, rules) => dispatch({ t: 'submit', id, submission, rules }),
+      saveAiEvaluation: (id, submissionId, ai) => dispatch({ t: 'aiEval', id, submissionId, ai }),
+      requestRevision: (id) => dispatch({ t: 'revise', id }),
+      complete: (id) => dispatch({ t: 'complete', id }),
+      setVisibility: (id, visibility) => dispatch({ t: 'visibility', id, visibility }),
+      updateSettings: (patch) => dispatch({ t: 'settings', patch }),
+      setChat: (key, messages) => dispatch({ t: 'chat', key, messages }),
+      resetAll: () => {
+        dispatch({ t: 'reset' })
+        try { localStorage.removeItem(KEY) } catch { /* ignore */ }
+      },
+      exportJson: () => JSON.stringify(state, null, 2),
+      statusOf: (id) => state.progress[id]?.status ?? 'not_started',
+    }),
+    [state, issue],
+  )
+  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
+}
+
+export function useApp() {
+  const ctx = useContext(AppCtx)
+  if (!ctx) throw new Error('useApp must be used inside AppStoreProvider')
+  return ctx
+}
+
+/** Stable helper used by pages that need a fresh id for submissions. */
+export const newSubmissionId = () => uid()
+export const useStableCallback = <T extends (...a: never[]) => unknown>(fn: T) => {
+  const ref = useRef(fn)
+  ref.current = fn
+  return useCallback(((...args: never[]) => ref.current(...args)) as T, [])
+}
