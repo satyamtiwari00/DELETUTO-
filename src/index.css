@@ -1,0 +1,40 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    @apply bg-ink-page text-text font-sans antialiased;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  h1, h2, h3 { @apply font-medium text-text; }
+  :focus-visible { outline: 2px solid #8aadff; outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgba(107, 149, 255, 0.35); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  a { color: inherit; }
+  textarea, input, select { font: inherit; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-control border border-ink-lineStrong bg-ink-deep px-3 py-2 text-text placeholder:text-text-3 transition-colors duration-150;
+  }
+  .field:hover { border-color: rgba(236, 239, 247, 0.28); }
+  .field[aria-invalid='true'] { @apply border-bad; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .no-print { display: none !important; }
+  .print-card { break-inside: avoid; border: 1px solid #ccc; background: #fff; color: #111; }
+}
