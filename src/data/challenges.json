@@ -1,0 +1,1108 @@
+[
+  {
+    "id": "support-triage-prompt",
+    "title": "Write a prompt that triages support emails",
+    "domainId": "ai",
+    "subskillId": "prompt-design",
+    "level": "Beginner",
+    "context": "A small online shop receives 40 support emails a day. One person sorts them by hand into billing, delivery, product questions and complaints. You will write a prompt a model can use to do the first sort.",
+    "objective": "Produce a prompt that labels an email with a category and urgency, returns a fixed format, and handles unclear emails safely.",
+    "estimatedMinutes": 45,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Collect samples",
+        "detail": "Write or gather eight realistic emails covering all four categories plus two that are unclear."
+      },
+      {
+        "id": "s2",
+        "title": "Draft the prompt",
+        "detail": "State the role, the categories with definitions, the output format and what to do when unsure."
+      },
+      {
+        "id": "s3",
+        "title": "Test and record",
+        "detail": "Run the prompt on every sample with any AI tool you have access to and record each output."
+      },
+      {
+        "id": "s4",
+        "title": "Revise once",
+        "detail": "Change the prompt to fix the worst failure and note what changed and why."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Final prompt",
+        "detail": "The prompt text you would hand to the shop."
+      },
+      {
+        "id": "d2",
+        "label": "Test table",
+        "detail": "Each sample email, the expected label, the actual label."
+      },
+      {
+        "id": "d3",
+        "label": "Revision note",
+        "detail": "One failure you found and how the new wording fixed it."
+      }
+    ],
+    "hints": [
+      "Start by listing what a person sorting these emails actually decides. Each decision becomes a line in your prompt.",
+      "Define every category in one sentence with an example, and say which wins when two apply.",
+      "Add an explicit instruction for emails that do not fit: a label such as needs_human plus a one-line reason. Then test with your two unclear samples."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Clarity of instructions",
+        "description": "Roles, categories and format are unambiguous.",
+        "weight": 35,
+        "improvement": "Rewrite each category as a definition plus one example, and state the tie-break rule."
+      },
+      {
+        "id": "r2",
+        "label": "Testing evidence",
+        "description": "Samples cover every category and unclear cases, with real outputs recorded.",
+        "weight": 35,
+        "improvement": "Add the missing sample types and paste the actual model output for each."
+      },
+      {
+        "id": "r3",
+        "label": "Handling uncertainty",
+        "description": "The prompt says what to do with unclear or risky emails.",
+        "weight": 30,
+        "improvement": "Add a needs_human label and a rule that complaints mentioning refunds always escalate."
+      }
+    ],
+    "tools": [
+      "Any AI chat tool",
+      "Text editor"
+    ]
+  },
+  {
+    "id": "research-agent-design",
+    "title": "Design a research agent with tool boundaries and failure handling",
+    "domainId": "ai",
+    "subskillId": "agent-workflows",
+    "level": "Advanced",
+    "context": "A team wants an agent that answers market questions using a web search tool and a spreadsheet tool. Before anyone builds it, they need a design that says what the agent may do, what it must never do, and what happens when tools fail.",
+    "objective": "Write a design document with a tool contract, a step loop, stop conditions and a test plan that includes failure cases.",
+    "estimatedMinutes": 120,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Define the job",
+        "detail": "Write the agent's goal, users and what a good answer looks like."
+      },
+      {
+        "id": "s2",
+        "title": "Specify tools",
+        "detail": "For each tool give inputs, outputs, limits, and what the agent must not do with it."
+      },
+      {
+        "id": "s3",
+        "title": "Draw the loop",
+        "detail": "Describe the plan, act, check cycle, with maximum steps and stop conditions."
+      },
+      {
+        "id": "s4",
+        "title": "Plan failure cases",
+        "detail": "List at least six failures such as empty search, conflicting sources or tool timeout, with the expected behaviour."
+      },
+      {
+        "id": "s5",
+        "title": "Write the test plan",
+        "detail": "Turn the failure cases into concrete test inputs with pass criteria."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Design document",
+        "detail": "Two to four pages covering goal, tools, loop and limits."
+      },
+      {
+        "id": "d2",
+        "label": "Failure table",
+        "detail": "Six or more failures with expected behaviour."
+      },
+      {
+        "id": "d3",
+        "label": "Test plan",
+        "detail": "Inputs and pass criteria for each failure."
+      }
+    ],
+    "hints": [
+      "Treat each tool as a contract: what goes in, what comes out, what is forbidden. Write the forbidden part first.",
+      "Every loop needs a cap and a reason to stop early. Decide what the agent says when it hits the cap.",
+      "For each failure, write the sentence the user would see. If you cannot, the behaviour is not designed yet."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Tool boundaries",
+        "description": "Each tool has inputs, outputs, limits and explicit prohibitions.",
+        "weight": 35,
+        "improvement": "Add a prohibited-actions list per tool and a maximum call count."
+      },
+      {
+        "id": "r2",
+        "label": "Failure handling",
+        "description": "Failures are specific and each has a designed behaviour.",
+        "weight": 35,
+        "improvement": "Replace general statements such as 'handle errors' with the exact user-facing outcome."
+      },
+      {
+        "id": "r3",
+        "label": "Testability",
+        "description": "A reader could run the tests without asking you questions.",
+        "weight": 30,
+        "improvement": "Give literal test inputs and a pass or fail rule for each."
+      }
+    ],
+    "tools": [
+      "Document editor",
+      "Diagramming tool optional"
+    ]
+  },
+  {
+    "id": "weekly-summary-automation",
+    "title": "Automate a weekly summary from a form to your inbox",
+    "domainId": "automation",
+    "subskillId": "workflow-automation",
+    "level": "Beginner",
+    "context": "A study group fills a short form each week. Someone copies the answers into an email by hand. You will replace that with an automated flow built in any no-code tool that offers a free plan.",
+    "objective": "Build a flow that collects form answers and sends one tidy summary to an inbox on a schedule or trigger you choose.",
+    "estimatedMinutes": 60,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Design the form",
+        "detail": "Create a form with four questions, at least one required."
+      },
+      {
+        "id": "s2",
+        "title": "Pick a trigger",
+        "detail": "Decide whether the summary sends on every response or weekly, and why."
+      },
+      {
+        "id": "s3",
+        "title": "Build the flow",
+        "detail": "Connect the form responses to an email or message step using official connectors."
+      },
+      {
+        "id": "s4",
+        "title": "Test it",
+        "detail": "Submit three test responses and confirm what arrives."
+      },
+      {
+        "id": "s5",
+        "title": "Document it",
+        "detail": "Write how to pause or change the flow."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Screenshots of the flow",
+        "detail": "Show each step of the automation."
+      },
+      {
+        "id": "d2",
+        "label": "Sample output",
+        "detail": "A copy of the summary message received."
+      },
+      {
+        "id": "d3",
+        "label": "Handover note",
+        "detail": "How someone else turns it off or edits it."
+      }
+    ],
+    "hints": [
+      "Sketch the flow on paper first: trigger, data, action. Three boxes are enough.",
+      "If the summary looks messy, fix the form questions before touching the automation.",
+      "Test an empty optional answer. Decide what the summary shows in that case."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Working flow",
+        "description": "The automation runs end to end and the evidence shows it.",
+        "weight": 40,
+        "improvement": "Add screenshots of every step and the message that was actually delivered."
+      },
+      {
+        "id": "r2",
+        "label": "Data handling",
+        "description": "Optional and missing answers are handled.",
+        "weight": 30,
+        "improvement": "Submit a response with blanks and show the result."
+      },
+      {
+        "id": "r3",
+        "label": "Handover",
+        "description": "Another person could maintain it.",
+        "weight": 30,
+        "improvement": "Add steps to pause, edit and where to check for failures."
+      }
+    ],
+    "tools": [
+      "A no-code automation tool",
+      "A form tool",
+      "Email account"
+    ]
+  },
+  {
+    "id": "habit-tracker-react",
+    "title": "Build a habit tracker with persistent state",
+    "domainId": "software",
+    "subskillId": "frontend",
+    "level": "Intermediate",
+    "context": "A learner wants to track three daily habits and see a streak. You will build a small web app that remembers data after a page reload.",
+    "objective": "Ship a working habit tracker with add, check-off and delete, saved in the browser, with keyboard-accessible controls.",
+    "estimatedMinutes": 150,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Plan the data",
+        "detail": "Write the shape of one habit and one day's check-in."
+      },
+      {
+        "id": "s2",
+        "title": "Build the interface",
+        "detail": "Create the list, add form and check-off controls."
+      },
+      {
+        "id": "s3",
+        "title": "Persist state",
+        "detail": "Save to localStorage and load safely, including when data is missing or corrupted."
+      },
+      {
+        "id": "s4",
+        "title": "Compute the streak",
+        "detail": "Show the current streak for each habit."
+      },
+      {
+        "id": "s5",
+        "title": "Check accessibility",
+        "detail": "Operate everything with the keyboard only and fix what you cannot reach."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Project URL",
+        "detail": "A repository or hosted link."
+      },
+      {
+        "id": "d2",
+        "label": "README",
+        "detail": "How to run it and what it does."
+      },
+      {
+        "id": "d3",
+        "label": "Notes on state",
+        "detail": "How you handle missing or corrupted saved data."
+      }
+    ],
+    "hints": [
+      "Write the data shape as a comment before any UI code. The streak function should only need that data.",
+      "Wrap reading from localStorage in a try/catch and validate what comes back before using it.",
+      "Unplug your mouse and tab through the app. Any control you cannot reach or see focus on needs a fix."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Works as described",
+        "description": "Add, check-off, delete, persistence and streak all function.",
+        "weight": 40,
+        "improvement": "List each feature with a short clip or steps showing it works."
+      },
+      {
+        "id": "r2",
+        "label": "Robust state",
+        "description": "Bad saved data does not crash the app.",
+        "weight": 30,
+        "improvement": "Corrupt the saved value on purpose and show the app recovering."
+      },
+      {
+        "id": "r3",
+        "label": "Accessibility",
+        "description": "Keyboard operation and visible focus.",
+        "weight": 30,
+        "improvement": "Add labels, focus styles and test with the keyboard only."
+      }
+    ],
+    "tools": [
+      "Code editor",
+      "Browser",
+      "Git host"
+    ]
+  },
+  {
+    "id": "api-validation-tests",
+    "title": "Ship a small API with validation and tests",
+    "domainId": "software",
+    "subskillId": "backend-apis",
+    "level": "Advanced",
+    "context": "A club needs a tiny API to store event sign-ups. It must reject bad input and never leak internals when something breaks.",
+    "objective": "Build an API with two endpoints, input validation, safe error responses and an automated test suite.",
+    "estimatedMinutes": 180,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Specify the endpoints",
+        "detail": "Write method, path, input rules and response shapes for both endpoints."
+      },
+      {
+        "id": "s2",
+        "title": "Implement validation",
+        "detail": "Reject missing, wrong-typed and oversized input with clear messages."
+      },
+      {
+        "id": "s3",
+        "title": "Handle failure",
+        "detail": "Return safe errors and log details only on the server."
+      },
+      {
+        "id": "s4",
+        "title": "Write tests",
+        "detail": "Cover success, each validation failure and one simulated internal error."
+      },
+      {
+        "id": "s5",
+        "title": "Document",
+        "detail": "Write a README with run and test commands."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Repository URL",
+        "detail": "Code with README."
+      },
+      {
+        "id": "d2",
+        "label": "Test output",
+        "detail": "A pasted run of the test suite."
+      },
+      {
+        "id": "d3",
+        "label": "Error policy",
+        "detail": "A short note on what you return and what you log."
+      }
+    ],
+    "hints": [
+      "Write the tests for validation first. Each rule becomes one failing test.",
+      "Return a stable error shape such as {error, message}. Never return stack traces.",
+      "Simulate a failure by making a dependency throw, then check the response and the log separately."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Validation coverage",
+        "description": "Every input rule has a test.",
+        "weight": 35,
+        "improvement": "Add a test per rule, including boundary sizes."
+      },
+      {
+        "id": "r2",
+        "label": "Safe errors",
+        "description": "Responses reveal nothing internal.",
+        "weight": 35,
+        "improvement": "Replace raw errors with the stable shape and move details to server logs."
+      },
+      {
+        "id": "r3",
+        "label": "Reproducibility",
+        "description": "A stranger can run and test it from the README.",
+        "weight": 30,
+        "improvement": "Add exact commands and required environment variables."
+      }
+    ],
+    "tools": [
+      "Code editor",
+      "Node or Python",
+      "Git host"
+    ]
+  },
+  {
+    "id": "clean-sales-sheet",
+    "title": "Clean a messy sales spreadsheet and report three findings",
+    "domainId": "data",
+    "subskillId": "data-cleaning",
+    "level": "Beginner",
+    "context": "A small shop exports sales into a sheet with duplicate rows, dates written three ways, and blank prices. Before anyone can trust it, it needs cleaning.",
+    "objective": "Clean a provided or self-made sheet of at least 60 rows and report three findings with the evidence for each.",
+    "estimatedMinutes": 75,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Inspect",
+        "detail": "List every kind of problem you find with a count for each."
+      },
+      {
+        "id": "s2",
+        "title": "Clean",
+        "detail": "Fix duplicates, dates and blanks and keep a log of rules applied."
+      },
+      {
+        "id": "s3",
+        "title": "Analyse",
+        "detail": "Use pivots or formulas to answer three questions."
+      },
+      {
+        "id": "s4",
+        "title": "Report",
+        "detail": "Write each finding as a sentence with the number behind it."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Cleaned sheet",
+        "detail": "Link or file of the cleaned data."
+      },
+      {
+        "id": "d2",
+        "label": "Change log",
+        "detail": "What you changed and the rule used."
+      },
+      {
+        "id": "d3",
+        "label": "Findings",
+        "detail": "Three findings with numbers."
+      }
+    ],
+    "hints": [
+      "Keep the raw sheet untouched on one tab and clean on another so you can always compare.",
+      "Count problems before fixing them. Your counts become the change log.",
+      "A finding without a number is an opinion. Attach the figure and where it came from."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Cleaning quality",
+        "description": "Problems found, fixed and counted.",
+        "weight": 40,
+        "improvement": "Add before and after counts for each problem type."
+      },
+      {
+        "id": "r2",
+        "label": "Traceability",
+        "description": "Another person can follow your rules.",
+        "weight": 30,
+        "improvement": "Write each rule in plain language in the change log."
+      },
+      {
+        "id": "r3",
+        "label": "Findings",
+        "description": "Findings are specific and supported.",
+        "weight": 30,
+        "improvement": "Attach the number and the formula or pivot used for each."
+      }
+    ],
+    "tools": [
+      "Spreadsheet tool"
+    ]
+  },
+  {
+    "id": "compare-sources-evidence",
+    "title": "Compare three sources on a claim and build an evidence table",
+    "domainId": "data",
+    "subskillId": "research-synthesis",
+    "level": "Intermediate",
+    "context": "A claim is circulating that a study technique doubles memory. You will check what three sources actually support.",
+    "objective": "Produce an evidence table for one claim with three sources, and a conclusion that stays within the evidence.",
+    "estimatedMinutes": 90,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "State the claim",
+        "detail": "Rewrite the claim as one testable sentence."
+      },
+      {
+        "id": "s2",
+        "title": "Find sources",
+        "detail": "Choose three sources of different kinds and note who published each and why."
+      },
+      {
+        "id": "s3",
+        "title": "Extract evidence",
+        "detail": "Record what each source measured, sample, and result."
+      },
+      {
+        "id": "s4",
+        "title": "Compare",
+        "detail": "Mark where they agree, disagree or cannot be compared."
+      },
+      {
+        "id": "s5",
+        "title": "Conclude",
+        "detail": "Write a conclusion and say what would change it."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Evidence table",
+        "detail": "One row per source."
+      },
+      {
+        "id": "d2",
+        "label": "Conclusion",
+        "detail": "One paragraph that matches the table."
+      },
+      {
+        "id": "d3",
+        "label": "Source list",
+        "detail": "Links and access dates."
+      }
+    ],
+    "hints": [
+      "Separate what a source measured from what it concluded. Put them in different columns.",
+      "Note the sample size and who funded or published it.",
+      "Your conclusion should use words such as suggests or shows only when the table justifies them."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Source quality",
+        "description": "Sources are varied and assessed for reliability.",
+        "weight": 35,
+        "improvement": "Add publisher, date and method for each source."
+      },
+      {
+        "id": "r2",
+        "label": "Evidence extraction",
+        "description": "Measured results are separated from interpretation.",
+        "weight": 35,
+        "improvement": "Split the table into measured and concluded columns."
+      },
+      {
+        "id": "r3",
+        "label": "Calibrated conclusion",
+        "description": "The conclusion does not exceed the evidence.",
+        "weight": 30,
+        "improvement": "Rewrite strong wording and list what would change your view."
+      }
+    ],
+    "tools": [
+      "Web browser",
+      "Document or spreadsheet"
+    ]
+  },
+  {
+    "id": "event-poster-hierarchy",
+    "title": "Design a one-page event poster with a clear hierarchy",
+    "domainId": "creative",
+    "subskillId": "visual-design",
+    "level": "Beginner",
+    "context": "A neighbourhood library is holding a free reading evening. People will see the poster for three seconds while walking past.",
+    "objective": "Design a poster where a stranger can find the event name, date, time and place in three seconds.",
+    "estimatedMinutes": 90,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Write the content",
+        "detail": "List the facts and rank them by importance."
+      },
+      {
+        "id": "s2",
+        "title": "Sketch three layouts",
+        "detail": "Draw three quick thumbnails and pick one."
+      },
+      {
+        "id": "s3",
+        "title": "Design it",
+        "detail": "Use at most two typefaces and a limited palette."
+      },
+      {
+        "id": "s4",
+        "title": "Test it",
+        "detail": "Show it to two people for three seconds and ask what they remember."
+      },
+      {
+        "id": "s5",
+        "title": "Revise",
+        "detail": "Adjust based on what they missed."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Poster image",
+        "detail": "Export as PNG or PDF."
+      },
+      {
+        "id": "d2",
+        "label": "Test notes",
+        "detail": "What each person remembered."
+      },
+      {
+        "id": "d3",
+        "label": "Rationale",
+        "detail": "Why you ranked and styled the content this way."
+      }
+    ],
+    "hints": [
+      "Squint at your design. Whatever you still see is your hierarchy. It should be the event name.",
+      "Use size and space for importance before colour.",
+      "If a tester missed the date, make it larger or give it more empty space around it, not a louder colour."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Hierarchy",
+        "description": "The most important information is read first.",
+        "weight": 40,
+        "improvement": "Increase the size gap between the title and details and remove competing elements."
+      },
+      {
+        "id": "r2",
+        "label": "Legibility",
+        "description": "Text is readable at a distance with enough contrast.",
+        "weight": 30,
+        "improvement": "Increase contrast and minimum text size."
+      },
+      {
+        "id": "r3",
+        "label": "Testing",
+        "description": "Real people were shown the poster and results used.",
+        "weight": 30,
+        "improvement": "Run the three-second test with two people and record answers."
+      }
+    ],
+    "tools": [
+      "Any design tool"
+    ]
+  },
+  {
+    "id": "launch-campaign-plan",
+    "title": "Plan a four-week launch campaign for a small local business",
+    "domainId": "marketing",
+    "subskillId": "campaign-planning",
+    "level": "Intermediate",
+    "context": "A local tutoring centre is opening a new weekend batch and has a small budget. You will plan how they find and convince families.",
+    "objective": "Write a four-week plan with one goal, audience, channels, weekly activities, budget and how success is measured.",
+    "estimatedMinutes": 120,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Define goal and audience",
+        "detail": "Pick one measurable goal and describe one specific audience."
+      },
+      {
+        "id": "s2",
+        "title": "Choose channels",
+        "detail": "Pick two or three channels and justify each for this audience."
+      },
+      {
+        "id": "s3",
+        "title": "Schedule weeks",
+        "detail": "Plan activities and content for each of the four weeks."
+      },
+      {
+        "id": "s4",
+        "title": "Budget",
+        "detail": "Allocate a budget and state assumptions."
+      },
+      {
+        "id": "s5",
+        "title": "Measurement",
+        "detail": "Choose three metrics, with how you will collect each."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Campaign plan",
+        "detail": "A document covering all sections."
+      },
+      {
+        "id": "d2",
+        "label": "Weekly calendar",
+        "detail": "A table with activities per week."
+      },
+      {
+        "id": "d3",
+        "label": "Measurement sheet",
+        "detail": "Metrics, targets and collection method."
+      }
+    ],
+    "hints": [
+      "A goal needs a number and a date. Rewrite 'more students' until it has both.",
+      "Pick channels where your audience already is, not where you are comfortable.",
+      "For every metric, write where the number comes from. If nowhere, drop the metric."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Goal and audience",
+        "description": "Specific, measurable and consistent through the plan.",
+        "weight": 35,
+        "improvement": "Add a number and a date to the goal and describe one real audience segment."
+      },
+      {
+        "id": "r2",
+        "label": "Channel fit",
+        "description": "Channels are justified by the audience.",
+        "weight": 35,
+        "improvement": "Explain why each audience would see and act on each channel."
+      },
+      {
+        "id": "r3",
+        "label": "Measurability",
+        "description": "Metrics have targets and a collection method.",
+        "weight": 30,
+        "improvement": "Add targets and the data source for every metric."
+      }
+    ],
+    "tools": [
+      "Document or spreadsheet"
+    ]
+  },
+  {
+    "id": "five-customer-interviews",
+    "title": "Run five customer interviews and summarise what you learned",
+    "domainId": "business",
+    "subskillId": "customer-discovery",
+    "level": "Beginner",
+    "context": "Someone wants to start a weekend home-cooked tiffin service. Before spending money, they need to learn from real potential customers.",
+    "objective": "Interview five people, record what they actually do today, and summarise findings and next steps.",
+    "estimatedMinutes": 150,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Write the questions",
+        "detail": "Write six questions about past behaviour, not opinions about your idea."
+      },
+      {
+        "id": "s2",
+        "title": "Recruit five people",
+        "detail": "Choose people who match the likely customer."
+      },
+      {
+        "id": "s3",
+        "title": "Interview",
+        "detail": "Take notes without leading. Record exact quotes."
+      },
+      {
+        "id": "s4",
+        "title": "Find patterns",
+        "detail": "Group notes and count how many people said each thing."
+      },
+      {
+        "id": "s5",
+        "title": "Decide next steps",
+        "detail": "State what you learned, what surprised you and what you will test next."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Question list",
+        "detail": "The six questions."
+      },
+      {
+        "id": "d2",
+        "label": "Interview notes",
+        "detail": "Anonymised notes with quotes."
+      },
+      {
+        "id": "d3",
+        "label": "Summary",
+        "detail": "Patterns with counts and next steps."
+      }
+    ],
+    "hints": [
+      "Ask about the last time they did the thing, not whether they would use yours.",
+      "Write quotes exactly. Your interpretation goes in a separate column.",
+      "If only one person said something, say one person, not people."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Question quality",
+        "description": "Questions explore past behaviour and avoid leading.",
+        "weight": 35,
+        "improvement": "Rewrite opinion questions as 'tell me about the last time' questions."
+      },
+      {
+        "id": "r2",
+        "label": "Evidence from notes",
+        "description": "Findings are backed by quotes and counts.",
+        "weight": 35,
+        "improvement": "Add quotes and a count for each pattern."
+      },
+      {
+        "id": "r3",
+        "label": "Next steps",
+        "description": "Next steps follow from the evidence.",
+        "weight": 30,
+        "improvement": "Link each next step to a specific finding."
+      }
+    ],
+    "tools": [
+      "Phone or video call",
+      "Notes"
+    ]
+  },
+  {
+    "id": "three-minute-update",
+    "title": "Deliver a three-minute update with one clear ask",
+    "domainId": "communication",
+    "subskillId": "presentations",
+    "level": "Beginner",
+    "context": "You need a decision from a manager or committee, and they will give you three minutes. You will structure and deliver the update.",
+    "objective": "Prepare and deliver a three-minute update, recorded or in person, that ends with one specific ask.",
+    "estimatedMinutes": 60,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "State the ask",
+        "detail": "Write the single decision you need in one sentence."
+      },
+      {
+        "id": "s2",
+        "title": "Structure it",
+        "detail": "Outline context, evidence, options and the ask."
+      },
+      {
+        "id": "s3",
+        "title": "Rehearse",
+        "detail": "Practise out loud and time it."
+      },
+      {
+        "id": "s4",
+        "title": "Deliver",
+        "detail": "Present live or record yourself."
+      },
+      {
+        "id": "s5",
+        "title": "Reflect",
+        "detail": "Note what you would cut or change."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Outline",
+        "detail": "The one-page structure."
+      },
+      {
+        "id": "d2",
+        "label": "Recording or notes",
+        "detail": "Video, audio or a short delivery note."
+      },
+      {
+        "id": "d3",
+        "label": "Reflection",
+        "detail": "What you would change."
+      }
+    ],
+    "hints": [
+      "Write the ask first. If you cannot say it in one sentence, the talk will wander.",
+      "Cut anything the listener does not need to make that decision.",
+      "Time yourself out loud. Written text always runs shorter than speech."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Clear ask",
+        "description": "The decision requested is specific.",
+        "weight": 40,
+        "improvement": "Rewrite the ask as who, what and by when."
+      },
+      {
+        "id": "r2",
+        "label": "Structure and timing",
+        "description": "The talk fits three minutes and flows to the ask.",
+        "weight": 30,
+        "improvement": "Cut sections until you finish with ten seconds spare."
+      },
+      {
+        "id": "r3",
+        "label": "Reflection",
+        "description": "Honest, specific notes on improvement.",
+        "weight": 30,
+        "improvement": "Name one thing to cut and one to add and why."
+      }
+    ],
+    "tools": [
+      "Phone or camera optional"
+    ]
+  },
+  {
+    "id": "phishing-analysis-guide",
+    "title": "Analyse three suspicious emails and write a safe-handling guide",
+    "domainId": "security",
+    "subskillId": "phishing",
+    "level": "Beginner",
+    "context": "A small office keeps getting odd messages. They want a one-page guide that tells staff what to check and what to do next.",
+    "objective": "Annotate three real or realistic suspicious messages and turn the patterns into a one-page guide.",
+    "estimatedMinutes": 75,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Collect examples",
+        "detail": "Use three messages you received or well-known public examples. Remove personal details."
+      },
+      {
+        "id": "s2",
+        "title": "Annotate",
+        "detail": "Mark every warning sign in each message."
+      },
+      {
+        "id": "s3",
+        "title": "Find patterns",
+        "detail": "List the signs that appeared more than once."
+      },
+      {
+        "id": "s4",
+        "title": "Write the guide",
+        "detail": "Create a checklist and a clear reporting step."
+      },
+      {
+        "id": "s5",
+        "title": "Test it",
+        "detail": "Ask one person to use the guide on a message and note where they got stuck."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Annotated examples",
+        "detail": "Three messages with markup."
+      },
+      {
+        "id": "d2",
+        "label": "One-page guide",
+        "detail": "Checklist plus what to do."
+      },
+      {
+        "id": "d3",
+        "label": "Test notes",
+        "detail": "What the tester found confusing."
+      }
+    ],
+    "hints": [
+      "Look at the sender address, the link target and the request. Mark all three on each example.",
+      "Write the guide as steps a tired person can follow, not as theory.",
+      "The most useful line in the guide is who to tell and how. Make it impossible to miss."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Analysis depth",
+        "description": "Warning signs are identified and explained.",
+        "weight": 35,
+        "improvement": "Annotate sender, link, urgency and request for each example."
+      },
+      {
+        "id": "r2",
+        "label": "Usable guide",
+        "description": "Guide is short, clear and actionable.",
+        "weight": 35,
+        "improvement": "Reduce to a checklist and a single reporting step."
+      },
+      {
+        "id": "r3",
+        "label": "Testing",
+        "description": "A real person tried the guide.",
+        "weight": 30,
+        "improvement": "Run the guide with one person and record changes you made."
+      }
+    ],
+    "tools": [
+      "Document editor"
+    ]
+  },
+  {
+    "id": "fair-test-experiment",
+    "title": "Design and document a fair test of a home experiment",
+    "domainId": "science",
+    "subskillId": "experiment-design",
+    "level": "Intermediate",
+    "context": "Does tap water or warm water dissolve a spoon of sugar faster? Everyday questions are a good place to practise controlled testing.",
+    "objective": "Plan, run and document a fair test with one changed variable, controls, repeated trials and a calibrated conclusion.",
+    "estimatedMinutes": 120,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Write the question",
+        "detail": "State the question and a hypothesis."
+      },
+      {
+        "id": "s2",
+        "title": "Plan variables",
+        "detail": "List what you change, what you measure and what you keep the same."
+      },
+      {
+        "id": "s3",
+        "title": "Run trials",
+        "detail": "Repeat each condition at least three times and record every result."
+      },
+      {
+        "id": "s4",
+        "title": "Analyse",
+        "detail": "Calculate averages and note unusual results."
+      },
+      {
+        "id": "s5",
+        "title": "Conclude",
+        "detail": "State what the data shows, its limits and one improvement."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Plan",
+        "detail": "Question, hypothesis and variables."
+      },
+      {
+        "id": "d2",
+        "label": "Results table",
+        "detail": "All trials recorded."
+      },
+      {
+        "id": "d3",
+        "label": "Conclusion",
+        "detail": "Findings and limits."
+      }
+    ],
+    "hints": [
+      "Only one thing changes. Write the list of things you must keep the same and tick each when you do.",
+      "Record all trials, including odd ones. Do not delete results that surprise you.",
+      "Say how sure you are. Three trials can suggest but not prove."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Fair test design",
+        "description": "One variable changed and others controlled.",
+        "weight": 40,
+        "improvement": "List controlled variables and how you kept each constant."
+      },
+      {
+        "id": "r2",
+        "label": "Data quality",
+        "description": "Repeated trials are fully recorded.",
+        "weight": 30,
+        "improvement": "Add missing trials and mark unusual results."
+      },
+      {
+        "id": "r3",
+        "label": "Calibrated conclusion",
+        "description": "Conclusion matches the data and states limits.",
+        "weight": 30,
+        "improvement": "Add limits and one improvement to your method."
+      }
+    ],
+    "tools": [
+      "Household items",
+      "Notebook or spreadsheet"
+    ]
+  }
+]
