@@ -1,5 +1,8 @@
 import { handleMentor, LIMITS } from '../../api/_lib/mentorCore.js'
 
+// Netlify provides this runtime global to deployed functions.
+declare const Netlify: { env: { get(name: string): string | undefined } }
+
 // The NVIDIA key remains on the server and is never returned to the browser.
 export default async (request: Request, context: { ip?: string }) => {
   let body: string | undefined
