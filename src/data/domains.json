@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ai", "name": "AI & Agentic AI", "icon": "Bot",
+    "summary": "Prompt design, agent workflows and judging what AI gives you back.",
+    "subskills": [
+      { "id": "prompt-design", "name": "Prompt design", "summary": "Write instructions a model can follow reliably." },
+      { "id": "agent-workflows", "name": "Agent workflows", "summary": "Plan tools, limits and failure handling for agents." },
+      { "id": "evaluating-ai", "name": "Evaluating AI output", "summary": "Test and verify what a model produces." }
+    ]
+  },
+  {
+    "id": "automation", "name": "Automation & No-Code", "icon": "Workflow",
+    "summary": "Remove repetitive work with forms, triggers and connected apps.",
+    "subskills": [
+      { "id": "workflow-automation", "name": "Workflow automation", "summary": "Trigger, transform and deliver without manual steps." },
+      { "id": "forms-data", "name": "Forms & data capture", "summary": "Collect clean data from people." },
+      { "id": "integrations", "name": "Integrations", "summary": "Connect tools through their official connectors." }
+    ]
+  },
+  {
+    "id": "software", "name": "Software & Product Building", "icon": "Code2",
+    "summary": "Build small working products, from interface to API.",
+    "subskills": [
+      { "id": "frontend", "name": "Front-end basics", "summary": "HTML, CSS and JavaScript or React interfaces." },
+      { "id": "backend-apis", "name": "APIs & backend", "summary": "Design endpoints that validate and fail safely." },
+      { "id": "product-thinking", "name": "Product thinking", "summary": "Decide what to build and for whom." }
+    ]
+  },
+  {
+    "id": "data", "name": "Data & Research", "icon": "Database",
+    "summary": "Clean data, find what it says, and weigh evidence.",
+    "subskills": [
+      { "id": "spreadsheet-analysis", "name": "Spreadsheet analysis", "summary": "Summarise and chart tabular data." },
+      { "id": "data-cleaning", "name": "Data cleaning", "summary": "Fix duplicates, gaps and inconsistent formats." },
+      { "id": "research-synthesis", "name": "Research synthesis", "summary": "Compare sources and state what the evidence supports." }
+    ]
+  },
+  {
+    "id": "creative", "name": "Creative & Media", "icon": "Palette",
+    "summary": "Design, video and writing that communicate on first look.",
+    "subskills": [
+      { "id": "visual-design", "name": "Visual design", "summary": "Hierarchy, spacing, colour and type." },
+      { "id": "video-motion", "name": "Video & motion", "summary": "Shoot, cut and pace short video." },
+      { "id": "storytelling", "name": "Writing & storytelling", "summary": "Structure a message people remember." }
+    ]
+  },
+  {
+    "id": "marketing", "name": "Marketing & Growth", "icon": "Megaphone",
+    "summary": "Plan campaigns, create content and read the numbers.",
+    "subskills": [
+      { "id": "content-marketing", "name": "Content marketing", "summary": "Publish useful content for a defined audience." },
+      { "id": "campaign-planning", "name": "Campaign planning", "summary": "Goals, channels, budget and measurement." },
+      { "id": "growth-analytics", "name": "Analytics for growth", "summary": "Pick metrics that drive decisions." }
+    ]
+  },
+  {
+    "id": "business", "name": "Business & Entrepreneurship", "icon": "Briefcase",
+    "summary": "Test ideas with customers and understand the money.",
+    "subskills": [
+      { "id": "business-models", "name": "Business models", "summary": "Describe how a venture creates and captures value." },
+      { "id": "customer-discovery", "name": "Customer discovery", "summary": "Learn from real conversations." },
+      { "id": "finance-basics", "name": "Financial basics", "summary": "Costs, pricing and break-even." }
+    ]
+  },
+  {
+    "id": "communication", "name": "Communication & Leadership", "icon": "MessagesSquare",
+    "summary": "Present, write and lead with clarity.",
+    "subskills": [
+      { "id": "presentations", "name": "Presentations", "summary": "Structure and deliver a short talk." },
+      { "id": "written-communication", "name": "Written communication", "summary": "Emails and updates people act on." },
+      { "id": "team-leadership", "name": "Team leadership", "summary": "Set direction and give feedback." }
+    ]
+  },
+  {
+    "id": "security", "name": "Cybersecurity & Digital Safety", "icon": "ShieldCheck",
+    "summary": "Spot threats and build safe habits for people and teams.",
+    "subskills": [
+      { "id": "phishing", "name": "Phishing & social engineering", "summary": "Recognise and report manipulation attempts." },
+      { "id": "account-security", "name": "Account security", "summary": "Passwords, MFA and recovery." },
+      { "id": "team-habits", "name": "Secure habits for teams", "summary": "Simple rules a team will follow." }
+    ]
+  },
+  {
+    "id": "science", "name": "Science & Engineering & Making", "icon": "FlaskConical",
+    "summary": "Design fair tests and build physical or technical prototypes.",
+    "subskills": [
+      { "id": "electronics", "name": "Electronics basics", "summary": "Circuits, components and safe prototyping." },
+      { "id": "experiment-design", "name": "Experiment design", "summary": "Variables, controls and recording results." },
+      { "id": "prototyping", "name": "Prototyping & CAD", "summary": "Turn a sketch into a testable model." }
+    ]
+  }
+]
