@@ -15,6 +15,7 @@ import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
 import { VideoCheck } from '../components/VideoCheck'
 import { DataPracticeCheck } from '../components/DataPracticeCheck'
 import { exercises } from '../lib/dataPractice'
+import { DebugJournal } from '../components/DebugJournal'
 import { TriageLab } from '../components/TriageLab'
 
 type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check'
@@ -22,7 +23,7 @@ type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check
 export default function Workspace() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft } = useApp()
+  const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, addDebugEntry, removeDebugEntry } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
@@ -168,6 +169,8 @@ export default function Workspace() {
             <TextArea id="notes" value={p.notes} disabled={p.status === 'completed'} onChange={(e) => setNotes(c.id, e.target.value)} rows={7} maxLength={8000}
               placeholder="Links, drafts, test results, questions for later. Notes stay on this device." />
           </Card>
+          <DebugJournal key={c.id} entries={p.debugJournal} locked={locked}
+            onAdd={input => addDebugEntry(c.id, input)} onRemove={entryId => removeDebugEntry(c.id, entryId)} />
         </div>
 
         <Card className="h-fit xl:sticky xl:top-20" as="section">
