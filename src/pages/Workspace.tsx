@@ -3,20 +3,22 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, Lightbulb, Send } from 'lucide-react'
 import { getChallenge } from '../data'
 import { useApp } from '../store/AppStore'
-import { latestResult } from '../lib/progress'
+import { latestResult, latestSubmission } from '../lib/progress'
 import { formatDate } from '../lib/utils'
 import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, ProgressBar, Tabs, TextArea } from '../components/ui'
 import { LoopStages } from '../components/LoopStages'
 import { MentorChat } from '../components/MentorChat'
 import { StatusBadge } from '../components/StatusBadge'
 import { cn } from '../lib/utils'
+import { TRIAGE_CHALLENGE_ID } from '../lib/triageLab'
+import { TriageLab } from '../components/TriageLab'
 
-type Tab = 'brief' | 'steps' | 'deliverables' | 'hints'
+type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage'
 
 export default function Workspace() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { state, startChallenge, toggleStep, setNotes, revealHint } = useApp()
+  const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
@@ -33,6 +35,13 @@ export default function Workspace() {
   }
 
   const last = latestResult(p)
+  const triage = c.id === TRIAGE_CHALLENGE_ID
+  const activeTab = tab === 'triage' && !triage ? 'brief' : tab
+  const priorSubmission = latestSubmission(p)
+  const draft = p.draft ?? (priorSubmission && {
+    url: priorSubmission.url, explanation: priorSubmission.explanation, evidence: priorSubmission.evidence,
+    aiUse: priorSubmission.aiUse, deliverablesDone: priorSubmission.deliverablesDone, selfScores: priorSubmission.selfScores,
+  })
   const locked = p.status === 'submitted' || p.status === 'completed'
   const pct = (p.stepsDone.length / c.steps.length) * 100
 
@@ -69,13 +78,21 @@ export default function Workspace() {
       <div className="grid gap-6 xl:grid-cols-[1fr_440px]">
         <div className="min-w-0 space-y-6">
           <Card as="section">
-            <div className="px-3"><Tabs<Tab> idPrefix="ws" value={tab} onChange={setTab} tabs={[
-              { value: 'brief', label: 'Brief' }, { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
+            <div className="px-3"><Tabs<Tab> idPrefix="ws" value={activeTab} onChange={setTab} tabs={[
+              { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'एआई जाँच' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
               { value: 'deliverables', label: 'Deliverables' }, { value: 'hints', label: `Hints ${p.hintsRevealed}/3` },
             ]} /></div>
-            <div id="ws-panel" role="tabpanel" aria-labelledby={`ws-tab-${tab}`} className="p-6">
-              {tab === 'brief' && (
+            <div id="ws-panel" role="tabpanel" aria-labelledby={`ws-tab-${activeTab}`} className="p-6">
+              {activeTab === 'triage' && triage && (
+                <TriageLab runs={p.triageRuns} evidence={draft?.evidence ?? ''} locked={locked} submitTo={`/submit/${c.id}`}
+                  onRun={saveTriageRun} onEvidence={(evidence) => saveDraft(c.id, { ...draft, evidence })} />
+              )}
+              {activeTab === 'brief' && (
                 <div className="space-y-5">
+                  {triage && <div lang="hi" className="rounded-card border border-ink-line bg-ink-raised p-4">
+                    <p className="mb-3 text-sm leading-6 text-text-2">छह ग्राहक संदेशों पर अपने एआई के जवाब की जाँच करो। देखो पहली और अगली कोशिश में क्या बदला।</p>
+                    <Button size="sm" onClick={() => { setTab('triage'); document.getElementById('ws-tab-triage')?.focus() }}>एआई जाँच खोलो</Button>
+                  </div>}
                   <div><h2 className="mb-1.5 text-base">Context</h2><p className="text-text-2">{c.context}</p></div>
                   <div><h2 className="mb-1.5 text-base">Objective</h2><p className="text-text-2">{c.objective}</p></div>
                   <div><h2 className="mb-2 text-base">How you will be judged</h2>
@@ -83,7 +100,7 @@ export default function Workspace() {
                   </div>
                 </div>
               )}
-              {tab === 'steps' && (
+              {activeTab === 'steps' && (
                 <div>
                   <div className="mb-5 max-w-sm"><ProgressBar label="Steps completed" value={pct} /></div>
                   <ol className="space-y-3">
@@ -101,13 +118,13 @@ export default function Workspace() {
                   </ol>
                 </div>
               )}
-              {tab === 'deliverables' && (
+              {activeTab === 'deliverables' && (
                 <div>
                   <p className="mb-4 text-sm text-text-2">Collect these before you submit. You will confirm each one on the submission form.</p>
                   <ul className="space-y-3">{c.deliverables.map((d) => <li key={d.id} className="rounded-card border border-ink-line p-4"><p className="text-text">{d.label}</p><p className="text-sm text-text-2">{d.detail}</p></li>)}</ul>
                 </div>
               )}
-              {tab === 'hints' && (
+              {activeTab === 'hints' && (
                 <div>
                   <p className="mb-4 text-sm text-text-2">Hints are written by the challenge author and go from a nudge to a partial example. Using them does not affect your score. The mentor's Hint button gives hints tied to your own work.</p>
                   <ol className="space-y-3">

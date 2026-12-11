@@ -1,3 +1,5 @@
+import type { TriageRuns } from './lib/triageLab'
+
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
 export const LEVELS: Level[] = ['Beginner', 'Intermediate', 'Advanced']
 
@@ -100,6 +102,7 @@ export interface Progress {
   updatedAt: string
   stepsDone: string[]
   notes: string
+  triageRuns?: TriageRuns
   hintsRevealed: number
   draft?: Partial<Omit<Submission, 'id' | 'version' | 'submittedAt'>>
   submissions: Submission[]

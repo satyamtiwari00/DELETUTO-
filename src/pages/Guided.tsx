@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Clock } from 'lucide-react'
 import { getChallenge } from '../data'
 import { guidedDestination, guidedTracks } from '../lib/guided'
+import { TRIAGE_CHALLENGE_ID } from '../lib/triageLab'
 import { useApp } from '../store/AppStore'
 import { StatusBadge } from '../components/StatusBadge'
 import { Badge, ButtonLink, Card, PageHeader } from '../components/ui'
@@ -46,6 +47,7 @@ export default function Guided() {
               </div>
               <h3 className="mt-4 text-lg">{challenge.title}</h3>
               <p className="mb-5 mt-2 flex-1 text-sm leading-6 text-text-2">{outcome}</p>
+              {id === TRIAGE_CHALLENGE_ID && <p lang="hi" className="mb-4 text-sm leading-6 text-teal">६ असली-जैसे संदेशों पर जवाब जाँचो, गलती सुधारो और पहली कोशिश से तुलना देखो।</p>}
               <p className="mb-4 flex items-center gap-2 text-xs text-text-3"><Clock size={14} aria-hidden /> About {challenge.estimatedMinutes} min</p>
               <ButtonLink to={next.to} variant={status === 'not_started' ? 'secondary' : 'primary'} className="self-start">
                 {next.label} <ArrowRight size={14} aria-hidden />
