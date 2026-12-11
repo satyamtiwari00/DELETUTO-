@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Wrench } from 'lucide-react'
+import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
 import { dataPath } from '../lib/dataPractice'
 import { getChallenge, getDomain, getSubskill } from '../data'
 import { useApp } from '../store/AppStore'
@@ -64,6 +65,7 @@ export default function ChallengeDetail() {
             <p className="text-text-2">{c.context}</p>
             <h2 className="mb-2 mt-6 text-base">Objective</h2>
             <p className="text-text-2">{c.objective}</p>
+            {c.id === VIDEO_CHALLENGE_ID && <p className="mt-3 text-sm text-text-3">The workspace can check the duration and frame shape of your video without uploading it.</p>}
           </Card>
 
           <Card className="p-6" as="section">
