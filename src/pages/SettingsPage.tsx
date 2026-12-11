@@ -1,3 +1,4 @@
+import { WorkspaceRecovery } from '../components/WorkspaceRecovery'
 import { clearEvidence } from '../lib/localEvidence'
 import { useState } from 'react'
 import { useApp } from '../store/AppStore'
@@ -65,6 +66,7 @@ export default function SettingsPage() {
             <Button onClick={download}>Export data (JSON)</Button>
             <Button variant="danger" disabled={deleting} onClick={() => { setDeleteError(false); setConfirm(true) }}>Delete all data</Button>
           </div>
+          <WorkspaceRecovery />
         </Card>
 
         <p className="text-[13px] leading-5 text-text-3">DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification.</p>

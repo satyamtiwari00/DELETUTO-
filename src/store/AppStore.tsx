@@ -5,6 +5,7 @@ import type {
 import { getChallenge } from '../data'
 import { readTriageRuns, TRIAGE_CHALLENGE_ID, type TriageRuns } from '../lib/triageLab'
 import { MAX_DEBUG_ENTRIES, readDebugEntries, readDebugInput, type DebugInput } from '../lib/debugJournal'
+import { applyWorkspaceRecovery, type WorkspaceRecovery } from '../lib/workspaceRecovery'
 import { uid } from '../lib/utils'
 
 const KEY = 'doloop:v1'
@@ -128,10 +129,11 @@ function reducer(state: State, a: Action): State {
 }
 
 /** Defensive load: anything that does not look right falls back to an empty state. */
-function load(): { state: State; corrupted: boolean; unavailable: boolean } {
+function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: string | null } {
+  let raw: string | null = null
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return { state: initial(), corrupted: false, unavailable: false }
+    raw = localStorage.getItem(KEY)
+    if (!raw) return { state: initial(), corrupted: false, unavailable: false, raw }
     const data = JSON.parse(raw) as Partial<State>
     if (data?.v !== 1 || typeof data.progress !== 'object' || data.progress === null) throw new Error('shape')
     const base = initial()
@@ -145,16 +147,16 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean } {
       state: { v: 1, settings: { ...base.settings, ...(data.settings ?? {}), language: 'en' }, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
       corrupted: false,
       unavailable: false,
+      raw,
     }
   } catch (e) {
     const unavailable = e instanceof DOMException
     if (!unavailable) {
       try {
-        const raw = localStorage.getItem(KEY)
         if (raw) localStorage.setItem(`${KEY}:backup`, raw)
       } catch { /* ignore */ }
     }
-    return { state: initial(), corrupted: !unavailable, unavailable }
+    return { state: initial(), corrupted: !unavailable, unavailable, raw }
   }
 }
 
@@ -178,6 +180,7 @@ interface Ctx {
   updateSettings(patch: Partial<Settings>): void
   setChat(key: string, messages: ChatMessage[]): void
   resetAll(): void
+  restoreWorkspaces(recovery: WorkspaceRecovery): number | string
   exportJson(): string
   statusOf(id: string): Status | 'not_started'
 }
@@ -185,12 +188,21 @@ interface Ctx {
 const AppCtx = createContext<Ctx | null>(null)
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const loaded = useRef(load())
-  const [state, dispatch] = useReducer(reducer, loaded.current.state)
+  const [loaded] = useState(load)
+  const lastSaved = useRef(loaded.raw)
+  const [state, dispatch] = useReducer(reducer, loaded.state)
   const [issue, setIssue] = useState<Ctx['storageIssue']>(
-    loaded.current.corrupted ? 'corrupted' : loaded.current.unavailable ? 'unavailable' : null,
+    loaded.corrupted ? 'corrupted' : loaded.unavailable ? 'unavailable' : null,
   )
   const skipFirst = useRef(true)
+  const latest = useRef(state)
+  latest.current = state
+  const save = useCallback((next: State) => {
+    if (localStorage.getItem(KEY) !== lastSaved.current) throw new Error('Saved data changed outside this tab.')
+    const raw = JSON.stringify(next)
+    localStorage.setItem(KEY, raw)
+    lastSaved.current = raw
+  }, [])
 
   useEffect(() => {
     if (skipFirst.current) {
@@ -199,24 +211,22 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     }
     const t = window.setTimeout(() => {
       try {
-        localStorage.setItem(KEY, JSON.stringify(state))
+        save(latest.current)
       } catch {
         setIssue((cur) => cur ?? 'write_failed')
       }
     }, 250)
     return () => window.clearTimeout(t)
-  }, [state])
+  }, [state, save])
 
   // Flush on tab close so the last keystrokes of notes are not lost.
-  const latest = useRef(state)
-  latest.current = state
   useEffect(() => {
     const flush = () => {
-      try { localStorage.setItem(KEY, JSON.stringify(latest.current)) } catch { /* ignore */ }
+      try { save(latest.current) } catch { /* ignore */ }
     }
     window.addEventListener('pagehide', flush)
     return () => window.removeEventListener('pagehide', flush)
-  }, [])
+  }, [save])
 
   const value = useMemo<Ctx>(
     () => ({
@@ -240,12 +250,29 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setChat: (key, messages) => dispatch({ t: 'chat', key, messages }),
       resetAll: () => {
         dispatch({ t: 'reset' })
-        try { localStorage.removeItem(KEY) } catch { /* ignore */ }
+        try { localStorage.removeItem(KEY); lastSaved.current = null } catch { /* ignore */ }
+      },
+      restoreWorkspaces: (recovery) => {
+        const current = latest.current
+        const { progress, count } = applyWorkspaceRecovery(current.progress, recovery, now())
+        if (!count) return 0
+        try {
+          if (localStorage.getItem(KEY) !== lastSaved.current) {
+            return 'Saved data changed outside this tab. Close other DOLOOP tabs, reload, and preview the backup again.'
+          }
+          const next = { ...current, progress }
+          save(next)
+          latest.current = next
+          dispatch({ t: 'replace', state: next })
+          return count
+        } catch {
+          return 'This browser could not save the recovered workspaces. No workspaces were added.'
+        }
       },
       exportJson: () => JSON.stringify(state, null, 2),
       statusOf: (id) => state.progress[id]?.status ?? 'not_started',
     }),
-    [state, issue],
+    [state, issue, save],
   )
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

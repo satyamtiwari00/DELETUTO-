@@ -15,6 +15,7 @@ Status reflects tested behavior, not promises. Learner-facing screens and exerci
 | Guided debugging and next-step suggestions | Workspace includes a private, version-labelled Debug journal for the problem, attempt, result, and next action. Entries are in local progress exports and are not sent to the mentor or attached to submissions. The mentor does not execute code. |
 | Test other submitted artifacts | Available for the educational video: browser-local check of duration and frame shape, no upload or grading of content. Other uploaded artifacts are not automatically verified. |
 | Current web research and sources | Needs a separate safe source lookup integration. Do not label model answers as researched without sources. |
+| Local recovery | Settings previews a version 1 JSON export and can recover working notes and current checked steps into missing private workspaces without replacing existing ones. It does not restore submissions, evaluations, journals, chats, preferences, or evidence files. |
 | Accounts, device sync, and shared portfolios | Not implemented. Requires privacy, consent, deletion, and access design. |
 | Real learner outcomes | Not measured. See where learners get stuck, whether they finish, and what they can improve independently. |
 
