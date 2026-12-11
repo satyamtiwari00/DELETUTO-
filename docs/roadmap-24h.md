@@ -10,10 +10,10 @@ Status reflects tested behavior, not promises. Learner-facing screens and exerci
 | Test real AI output | The support-triage exercise checks category and priority on six fictional cases and compares two attempts. It is not a general model-quality or authorship test. |
 | Explain the first project | An interactive checklist demo shows what DOLOOP does, then links to Level 1. Demo tasks are not stored. |
 | Actual screenshots and documents | Screenshots and PDFs stay in the current browser. Previous versions can be reviewed and downloaded. No file grading or cloud sync. |
-| One project spanning several skills | The 30-second educational video combines source checking, editing, and audience planning. Use your own video editor; DOLOOP does not yet measure video duration. |
+| One project spanning several skills | The 30-second educational video combines source checking, editing, and audience planning. Use your own video editor; DOLOOP can check duration and frame shape from a local MP4 or WebM; editing still happens in your own tool. |
 | Independent practice and transfer | Available for the data path: a guided library chart, an independent repair comparison with one written hint, and a no-written-hints clinic allocation brief with a minimum sample rule. The last two have local checks for numbers and decisions. Other skills do not yet have such a sequence. |
 | Guided debugging and next-step suggestions | Mentor guidance is available. Next: record the problem, attempt, result, and next action. The mentor does not execute code. |
-| Test other submitted artifacts | Next: check a narrow, objective property such as video duration. A written description is not artifact verification. |
+| Test other submitted artifacts | Available for the educational video: browser-local check of duration and frame shape, no upload or grading of content. Other uploaded artifacts are not automatically verified. |
 | Current web research and sources | Needs a separate safe source lookup integration. Do not label model answers as researched without sources. |
 | Accounts, device sync, and shared portfolios | Not implemented. Requires privacy, consent, deletion, and access design. |
 | Real learner outcomes | Not measured. See where learners get stuck, whether they finish, and what they can improve independently. |

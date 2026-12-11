@@ -11,11 +11,13 @@ import { MentorChat } from '../components/MentorChat'
 import { StatusBadge } from '../components/StatusBadge'
 import { cn } from '../lib/utils'
 import { TRIAGE_CHALLENGE_ID } from '../lib/triageLab'
+import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
+import { VideoCheck } from '../components/VideoCheck'
 import { DataPracticeCheck } from '../components/DataPracticeCheck'
 import { exercises } from '../lib/dataPractice'
 import { TriageLab } from '../components/TriageLab'
 
-type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check'
+type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check'
 
 export default function Workspace() {
   const { id } = useParams()
@@ -39,8 +41,9 @@ export default function Workspace() {
   const last = latestResult(p)
   const triage = c.id === TRIAGE_CHALLENGE_ID
   const dataCheck = !!exercises[c.id]
+  const videoCheck = c.id === VIDEO_CHALLENGE_ID
   const hintCount = c.hints.length
-  const activeTab = (tab === 'triage' && !triage) || (tab === 'data-check' && !dataCheck) || (tab === 'hints' && !hintCount) ? 'brief' : tab
+  const activeTab = (tab === 'triage' && !triage) || (tab === 'data-check' && !dataCheck) || (tab === 'hints' && !hintCount) || (tab === 'video-check' && !videoCheck) ? 'brief' : tab
   const priorSubmission = latestSubmission(p)
   const draft = p.draft ?? (priorSubmission && {
     url: priorSubmission.url, explanation: priorSubmission.explanation, evidence: priorSubmission.evidence,
@@ -86,6 +89,7 @@ export default function Workspace() {
               { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'AI response check' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
               { value: 'deliverables', label: 'Deliverables' }, ...(hintCount ? [{ value: 'hints' as const, label: `Hints ${p.hintsRevealed}/${hintCount}` }] : []),
               ...(dataCheck ? [{ value: 'data-check' as const, label: 'Dataset check' }] : []),
+              ...(videoCheck ? [{ value: 'video-check' as const, label: 'Video check' }] : []),
             ]} /></div>
             <div id="ws-panel" role="tabpanel" aria-labelledby={`ws-tab-${activeTab}`} className="p-6">
               {activeTab === 'triage' && triage && (
@@ -94,8 +98,13 @@ export default function Workspace() {
               )}
               {activeTab === 'data-check' && dataCheck && <DataPracticeCheck challengeId={c.id} locked={locked}
                 evidence={draft?.evidence ?? ''} onEvidence={evidence => saveDraft(c.id, { ...draft, evidence })} />}
+              {activeTab === 'video-check' && videoCheck && <VideoCheck />}
               {activeTab === 'brief' && (
                 <div className="space-y-5">
+                  {videoCheck && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
+                    <p className="mb-3 text-sm leading-6 text-text-2">Check whether your exported clip is vertical and 25–35 seconds without uploading it.</p>
+                    <Button size="sm" onClick={() => { setTab('video-check'); document.getElementById('ws-tab-video-check')?.focus() }}>Open video check</Button>
+                  </div>}
                   {dataCheck && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
                     <p className="mb-3 text-sm text-text-2">{hintCount ? 'Try your own method before looking at the optional hint.' : 'This transfer stage has no written hints. Try your own method first.'} Then check your numbers and choice.</p>
                     <Button size="sm" onClick={() => { setTab('data-check'); document.getElementById('ws-tab-data-check')?.focus() }}>Open dataset check</Button>
