@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { EvidenceFiles } from '../components/EvidenceFiles'
 import { ArrowLeft } from 'lucide-react'
 import { getChallenge } from '../data'
 import { useApp } from '../store/AppStore'
@@ -44,6 +45,7 @@ export default function Submission() {
   }
   const [form, setForm] = useState<Form>(seed)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [evidenceBusy, setEvidenceBusy] = useState(false)
   const summary = useRef<HTMLDivElement>(null)
   const patch = (v: Partial<Form>) => setForm((f) => ({ ...f, ...v }))
 
@@ -86,6 +88,7 @@ export default function Submission() {
 
   function onSubmit(ev: React.FormEvent) {
     ev.preventDefault()
+    if (evidenceBusy) return
     const e = validate()
     setErrors(e)
     if (Object.keys(e).length) { window.setTimeout(() => summary.current?.focus(), 0); return }
@@ -122,6 +125,7 @@ export default function Submission() {
             hint={<>What you built, how you approached it, what was hard and what you would improve. <span className={cn('tabular font-mono', words >= MIN_WORDS ? 'text-ok' : '')}>{words}/{MIN_WORDS} words</span></>}>
             {(f) => <TextArea {...f} aria-describedby={f.describedBy} aria-invalid={f.invalid} rows={8} maxLength={4000} value={form.explanation} onChange={(e) => patch({ explanation: e.target.value })} />}
           </Field>
+          <EvidenceFiles key={`${c.id}:${version}`} challenge={c.id} version={version} editable onBusy={setEvidenceBusy} />
           <Field label="Evidence description" hint="Screenshots, test results, recordings, quotes or numbers that show the work is real. Say where each can be found." error={errors.evidence}>
             {(f) => <TextArea {...f} aria-describedby={f.describedBy} aria-invalid={f.invalid} rows={4} maxLength={2000} value={form.evidence} onChange={(e) => patch({ evidence: e.target.value })} />}
           </Field>
@@ -196,7 +200,7 @@ export default function Submission() {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="primary" size="lg">Submit version {version}</Button>
+          <Button type="submit" variant="primary" size="lg" disabled={evidenceBusy}>Submit version {version}</Button>
           <ButtonLink to={`/workspace/${c.id}`} size="lg">Keep working</ButtonLink>
         </div>
       </form>
