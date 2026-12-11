@@ -37,7 +37,7 @@ function ChecklistExample() {
         {error && <p role="alert" id={id + '-error'} className="mt-2 text-sm text-bad">Enter a task first. Blank tasks cannot be added.</p>}
       </form>
       {task && <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-ink-line p-2.5 text-sm">
-        <input type="checkbox" checked={done} onChange={e => setDone(e.target.checked)} className="size-4 shrink-0 accent-[#6b95ff]" />
+        <input type="checkbox" checked={done} onChange={e => setDone(e.target.checked)} className="size-4 shrink-0 accent-accent" />
         <span className={'min-w-0 break-words' + (done ? ' line-through' : '')}>{task}</span>
       </label>}
       <div role="status" className="mt-3 min-h-10 text-sm leading-6 text-text-2">
@@ -52,11 +52,11 @@ function ChecklistExample() {
 export function FirstProjectIntro() {
   return (
     <div>
-      <section aria-labelledby="start-title" className="rounded-card border border-ink-line bg-ink-card p-5 sm:p-7">
+      <section aria-labelledby="start-title" className="rounded-card border border-ink-line bg-ink-card p-5 sm:p-8">
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_0.85fr]">
           <div className="min-w-0">
             <Badge tone="teal">DOLOOP · First project</Badge>
-            <h1 id="start-title" className="mt-4 max-w-[22ch] text-[30px] leading-tight sm:text-[42px]">Watched the tutorial? Now build something yourself.</h1>
+            <h1 id="start-title" className="mt-4 max-w-[22ch] text-[30px] font-semibold leading-tight tracking-tight sm:text-[44px]">Watched the tutorial? Now build something yourself.</h1>
             <p className="mt-3 max-w-xl text-sm leading-7 text-text-2 sm:text-base">Build your first project, test and improve it, then keep the proof. DOLOOP helps you put what you learned into practice.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <ButtonLink to="/level-1" variant="primary" className="h-11">

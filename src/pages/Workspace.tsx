@@ -109,7 +109,7 @@ export default function Workspace() {
                       return (
                         <li key={s.id}>
                           <label className={cn('flex cursor-pointer gap-3 rounded-card border p-4 transition-colors duration-150', done ? 'border-[rgba(107,149,255,0.4)] bg-ink-raised' : 'border-ink-line hover:border-ink-lineStrong', locked && 'cursor-default')}>
-                            <input type="checkbox" checked={done} disabled={locked} onChange={() => toggleStep(c.id, s.id)} className="mt-1 size-4 accent-[#6b95ff]" />
+                            <input type="checkbox" checked={done} disabled={locked} onChange={() => toggleStep(c.id, s.id)} className="mt-1 size-4 accent-accent" />
                             <span><span className="block text-text"><span className="tabular mr-2 font-mono text-[13px] text-text-3">{i + 1}</span>{s.title}</span><span className="mt-1 block text-sm text-text-2">{s.detail}</span></span>
                           </label>
                         </li>

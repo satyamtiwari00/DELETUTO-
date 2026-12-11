@@ -9,7 +9,7 @@ DOLOOP is an all-skills practical learning platform. Learners pick a skill, take
 
 | Area | What is implemented |
 | --- | --- |
-| Skills | 10 domains, 30 subskills, 14 practical challenges (Beginner, Intermediate, Advanced) in local JSON |
+| Skills | 10 domains, 36 subskills, 23 practical challenges (Beginner, Intermediate, Advanced) in local JSON |
 | Flow | Dashboard → Explore → Skill details (subskill, difficulty) → Challenge details → Workspace → Submission → Evaluation → Revise or Complete → Portfolio |
 | Workspace | Brief, step checklist, deliverables, author-written progressive hints, private notes, embedded AI Mentor |
 | AI Mentor | Chat with history, modes (ask, explain simply, debugging, project guidance), 3-level progressive hints, English, loading, error and retry states, labelled demo mode |
@@ -147,3 +147,5 @@ The persistence code is isolated in `src/store/AppStore.tsx`. Moving to Supabase
 - The live server path was exercised against a **local mock** that imitates an OpenAI-compatible endpoint, including AI evaluation parsing.
 - **Not tested:** a real call to NVIDIA NIM. No key was available while building, so it is unverified that the model name is enabled for your account and that its replies parse well in practice. Test it once after deploying.
 - Not done: an actual deployment to Vercel (the function follows Vercel's documented Node function format, but this was not run there), an automated accessibility audit, and testing on Safari and real phones.
+
+For design references and theme tokens, see [Interface theme](docs/interface-theme.md).

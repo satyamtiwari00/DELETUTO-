@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Clock } from 'lucide-react'
+import { ArrowUpRight, Clock } from 'lucide-react'
 import type { Challenge, Level } from '../types'
 import { getDomain, getSubskill } from '../data'
 import { useApp } from '../store/AppStore'
@@ -18,7 +18,7 @@ export function ChallengeCard({ challenge: c }: { challenge: Challenge }) {
   return (
     <Link
       to={`/challenges/${c.id}`}
-      className="group flex h-full flex-col rounded-card border border-ink-line bg-ink-card p-5 transition-colors duration-150 hover:border-ink-lineStrong hover:bg-[#151b30]"
+      className="group flex h-full flex-col rounded-card border border-ink-line bg-ink-card p-5 transition-colors duration-150 hover:border-ink-lineStrong hover:bg-ink-hover"
     >
       <div className="flex items-center justify-between gap-2 text-text-3">
         <span className="flex min-w-0 items-center gap-2 text-[13px]">
@@ -27,7 +27,10 @@ export function ChallengeCard({ challenge: c }: { challenge: Challenge }) {
         </span>
         <StatusBadge status={status} />
       </div>
-      <h3 className="mt-3 text-base leading-6 text-text">{c.title}</h3>
+      <div className="mt-3 flex items-start justify-between gap-2">
+        <h3 className="text-base font-semibold leading-6 text-text">{c.title}</h3>
+        <ArrowUpRight size={16} className="mt-1 shrink-0 text-text-3 group-hover:text-accent-strong" aria-hidden />
+      </div>
       <p className="mt-2 line-clamp-2 text-sm text-text-2">{c.objective}</p>
       <div className="mt-auto pt-5">
         <div className="mb-4"><LoopStages status={status} compact /></div>

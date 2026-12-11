@@ -138,7 +138,7 @@ export default function Submission() {
             {c.deliverables.map((d) => (
               <li key={d.id}>
                 <label className="flex cursor-pointer gap-3">
-                  <input type="checkbox" className="mt-1 size-4 accent-[#6b95ff]" checked={form.deliverablesDone.includes(d.id)}
+                  <input type="checkbox" className="mt-1 size-4 accent-accent" checked={form.deliverablesDone.includes(d.id)}
                     onChange={() => patch({ deliverablesDone: form.deliverablesDone.includes(d.id) ? form.deliverablesDone.filter((x) => x !== d.id) : [...form.deliverablesDone, d.id] })} />
                   <span><span className="block text-text">{d.label}</span><span className="block text-sm text-text-2">{d.detail}</span></span>
                 </label>
@@ -154,7 +154,7 @@ export default function Submission() {
             <div className="space-y-2">
               {([['no', 'I did not use AI for this project'], ['yes', 'I used AI']] as const).map(([v, l]) => (
                 <label key={v} className="flex cursor-pointer items-center gap-3">
-                  <input type="radio" name="aiUsed" className="size-4 accent-[#6b95ff]" checked={form.aiUsed === v} onChange={() => patch({ aiUsed: v })} /> {l}
+                  <input type="radio" name="aiUsed" className="size-4 accent-accent" checked={form.aiUsed === v} onChange={() => patch({ aiUsed: v })} /> {l}
                 </label>
               ))}
             </div>
@@ -194,7 +194,7 @@ export default function Submission() {
 
         <div>
           <label className="flex cursor-pointer gap-3">
-            <input type="checkbox" className="mt-1 size-4 accent-[#6b95ff]" checked={form.ack} onChange={(e) => patch({ ack: e.target.checked })} aria-invalid={Boolean(errors.ack)} />
+            <input type="checkbox" className="mt-1 size-4 accent-accent" checked={form.ack} onChange={(e) => patch({ ack: e.target.checked })} aria-invalid={Boolean(errors.ack)} />
             <span className="text-sm text-text-2">I understand this is a practice evaluation. It is not an official certification, and rule-based checks do not read my project.</span>
           </label>
         </div>

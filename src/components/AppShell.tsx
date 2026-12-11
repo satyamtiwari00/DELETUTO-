@@ -19,9 +19,9 @@ const groups = [
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[0.01em]" aria-label="DOLOOP home">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
-        <path d="M22.5 11.2A8 8 0 1 0 24 16" fill="none" stroke="#6b95ff" strokeWidth="3.2" strokeLinecap="round" />
+    <Link to="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[0.06em]" aria-label="DOLOOP home">
+      <svg width="22" height="22" viewBox="0 0 32 32" className="text-accent" aria-hidden>
+        <path d="M22.5 11.2A8 8 0 1 0 24 16" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
       </svg>
       DOLOOP
     </Link>
@@ -31,8 +31,8 @@ function Logo() {
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const link = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'flex h-9 items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors duration-150',
-      isActive ? 'bg-ink-raised text-text shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]' : 'text-text-2 hover:bg-ink-card hover:text-text',
+      'flex h-11 items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors duration-150 lg:h-9',
+      isActive ? 'bg-accent/15 font-medium text-accent-strong ring-1 ring-inset ring-accent/25' : 'text-text-2 hover:bg-ink-card hover:text-text',
     )
   return (
     <nav aria-label="Main" className="flex flex-1 flex-col">
@@ -96,7 +96,7 @@ export function AppShell() {
         {open && (
           <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button className="absolute inset-0 animate-fade bg-black/60" aria-label="Close menu" onClick={() => setOpen(false)} />
-            <div className="absolute inset-y-0 left-0 flex w-72 animate-fade flex-col bg-ink-deep p-4">
+            <div className="absolute inset-y-0 left-0 flex w-[min(18rem,100vw)] animate-fade flex-col bg-ink-deep p-4">
               <div className="mb-6 flex items-center justify-between px-2.5"><Logo />
                 <Button variant="ghost" size="sm" aria-label="Close menu" onClick={() => setOpen(false)}><X size={18} aria-hidden /></Button>
               </div>
@@ -106,7 +106,7 @@ export function AppShell() {
         )}
 
         {storageIssue && (
-          <div role="alert" className="no-print flex items-start gap-3 border-b border-[rgba(224,168,71,0.35)] bg-[rgba(224,168,71,0.08)] px-4 py-3 text-sm sm:px-6 lg:px-8">
+          <div role="alert" className="no-print flex items-start gap-3 border-b border-warn/40 bg-warn/10 px-4 py-3 text-sm sm:px-6 lg:px-8">
             <TriangleAlert size={16} className="mt-0.5 shrink-0 text-warn" aria-hidden />
             <p className="flex-1 text-text-2">
               {storageIssue === 'corrupted' && 'Saved data could not be read, so DOLOOP started fresh. A backup of the unreadable data was kept in this browser.'}
