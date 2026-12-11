@@ -1,3 +1,4 @@
+import { clearEvidence } from '../lib/localEvidence'
 import { useState } from 'react'
 import { useApp } from '../store/AppStore'
 import { useMentorStatus } from '../lib/useMentorStatus'
@@ -11,6 +12,23 @@ export default function SettingsPage() {
   const { status, recheck } = useMentorStatus()
   const toast = useToast()
   const [confirm, setConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
+
+  async function deleteAll() {
+    if (deleting) return
+    setDeleting(true)
+    try {
+      await clearEvidence()
+      resetAll()
+      toast('All data deleted')
+    } catch {
+      setDeleteError(true)
+    } finally {
+      setConfirm(false)
+      setDeleting(false)
+    }
+  }
 
   function download() {
     const blob = new Blob([exportJson()], { type: 'application/json' })
@@ -59,17 +77,19 @@ export default function SettingsPage() {
         <Card className="p-6" as="section">
           <h2 className="mb-1 text-base">Your data</h2>
           <p className="mb-4 text-sm text-text-2">Progress, notes, submissions and mentor chats live in this browser's local storage. Clearing site data removes them, so export a copy now and then.</p>
+          <p lang="hi" className="mb-4 text-sm text-text-2">जानकारी की प्रति में प्रमाण फ़ाइलें नहीं आतीं। उन्हें पहले अपने काम वाले पन्ने से अलग डाउनलोड कर लो।</p>
+          {deleteError && <p lang="hi" role="alert" className="mb-4 text-sm text-bad">प्रमाण फ़ाइलें नहीं मिटा पाए। बाकी जानकारी भी नहीं हटाई गई।</p>}
           <div className="flex flex-wrap gap-3">
             <Button onClick={download}>Export data (JSON)</Button>
-            <Button variant="danger" onClick={() => setConfirm(true)}>Delete all data</Button>
+            <Button variant="danger" disabled={deleting} onClick={() => { setDeleteError(false); setConfirm(true) }}>Delete all data</Button>
           </div>
         </Card>
 
         <p className="text-[13px] leading-5 text-text-3">DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification.</p>
       </div>
       <ConfirmDialog open={confirm} danger title="Delete all DOLOOP data?" confirmLabel="Delete everything"
-        body="This removes your progress, notes, submissions, portfolio and mentor chats from this browser. Export first if you want a copy."
-        onCancel={() => setConfirm(false)} onConfirm={() => { resetAll(); setConfirm(false); toast('All data deleted') }} />
+        body="This removes your progress, notes, submissions, portfolio, evidence files and mentor chats from this browser. Download the evidence files separately before deleting."
+        onCancel={() => setConfirm(false)} onConfirm={() => void deleteAll()} />
     </>
   )
 }

@@ -30,6 +30,12 @@ To run the browser smoke check locally, start `npm run dev`, then run `python -m
 
 The Level 1 support-triage challenge includes a Hindi practice lab under **एआई जाँच**. Students run their own instructions against six synthetic cases in an AI tool of their choice, paste the structured response, and compare the first valid run with the latest. Feedback is case-specific: it checks both category and priority, including a misleading urgency flag, an ambiguous message, and wording that tries to redirect classification. The check is deterministic in the browser. Only small outcome summaries are stored; pasted text is not persisted or sent by the lab. A learner can attach the result to their existing submission draft without erasing their own notes. The report is practice evidence, not independent proof of prompt authorship or general accuracy.
 
+### Local evidence files
+
+A submission can keep up to three PNG, JPEG, WebP or PDF files (up to 4 MiB each; 60 MiB across this browser). Files stay on this site in IndexedDB. Images have an optional preview; PDFs download only. The app does not send files to a mentor, grade their contents, or include them in JSON export or printed summaries.
+
+A revision starts with the previous version’s attachments. Removing or replacing a file affects only the current draft; completed project pages let you download evidence from each version. Use Settings → Delete all data to remove attachments and the rest of the local data. Download files before clearing browser data or moving devices.
+
 ## Roadmap (not built, so not claimed)
 
 - Live web research for current documentation (needs a search provider and its own server route)

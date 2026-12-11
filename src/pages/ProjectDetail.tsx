@@ -1,3 +1,5 @@
+import { useId, useState } from 'react'
+import { EvidenceFiles } from '../components/EvidenceFiles'
 import { useParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { getChallenge, getDomain, getSubskill } from '../data'
@@ -11,6 +13,8 @@ import { useToast } from '../components/Toast'
 export default function ProjectDetail() {
   const { id } = useParams()
   const { state, setVisibility } = useApp()
+  const [evidenceVersion, setEvidenceVersion] = useState<number | null>(null)
+  const evidenceSelect = useId()
   const toast = useToast()
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
@@ -22,6 +26,7 @@ export default function ProjectDetail() {
   const last = latestResult(p)
   if (!last) return <ErrorState title="Submission data is missing" body="This project has no saved submission." action={<ButtonLink to="/portfolio">Back to portfolio</ButtonLink>} />
   const { submission: s, result: r } = last
+  const attachedVersion = p.submissions.some(sub => sub.version === evidenceVersion) ? evidenceVersion! : s.version
   const domain = getDomain(c.domainId)
   const setV = (v: Visibility) => { setVisibility(c.id, v); toast(v === 'portfolio' ? 'Included in portfolio summary' : 'Marked private') }
 
@@ -54,6 +59,16 @@ export default function ProjectDetail() {
             <h2 className="mb-4 text-base">Evidence</h2>
             {s.url && <p className="mb-3"><a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all text-accent-strong hover:underline">{s.url}<ExternalLink size={14} aria-hidden /></a></p>}
             {s.evidence ? <p className="whitespace-pre-wrap text-text-2">{s.evidence}</p> : <p className="text-sm text-text-3">No evidence description was written.</p>}
+            <div className="no-print">
+              {p.submissions.length > 1 && <label lang="hi" htmlFor={evidenceSelect} className="mt-4 block text-sm text-text-2">
+                किस संस्करण की फ़ाइलें देखनी हैं?
+                <select id={evidenceSelect} className="field mt-2 block w-full max-w-xs p-2" value={attachedVersion}
+                  onChange={e => setEvidenceVersion(Number(e.target.value))}>
+                  {p.submissions.map(sub => <option key={sub.id} value={sub.version}>संस्करण {sub.version}</option>)}
+                </select>
+              </label>}
+              <EvidenceFiles key={`${c.id}:${attachedVersion}`} challenge={c.id} version={attachedVersion} />
+            </div>
             <h3 className="mb-1 mt-6 text-sm text-text">Deliverables</h3>
             <ul className="space-y-1 text-sm text-text-2">{c.deliverables.map((d) => <li key={d.id}>{s.deliverablesDone.includes(d.id) ? 'Done' : 'Not done'}: {d.label}</li>)}</ul>
             <h3 className="mb-1 mt-6 text-sm text-text">AI-use disclosure</h3>
