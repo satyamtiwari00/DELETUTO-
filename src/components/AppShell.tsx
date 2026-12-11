@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { Briefcase, Compass, LayoutGrid, ListChecks, Menu, Settings, Sparkles, X, TriangleAlert } from 'lucide-react'
+import { Briefcase, Compass, Flag, LayoutGrid, ListChecks, Menu, Settings, Sparkles, X, TriangleAlert } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { useMentorStatus } from '../lib/useMentorStatus'
 import { cn } from '../lib/utils'
@@ -9,6 +9,7 @@ import { Badge, Button } from './ui'
 const groups = [
   { label: 'Learn', items: [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
+    { to: '/level-1', label: 'Level 1 · Guided', icon: Flag },
     { to: '/explore', label: 'Explore skills', icon: Compass },
     { to: '/challenges', label: 'Challenges', icon: ListChecks },
     { to: '/mentor', label: 'AI Mentor', icon: Sparkles },
