@@ -60,11 +60,11 @@ export default function ProjectDetail() {
             {s.url && <p className="mb-3"><a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all text-accent-strong hover:underline">{s.url}<ExternalLink size={14} aria-hidden /></a></p>}
             {s.evidence ? <p className="whitespace-pre-wrap text-text-2">{s.evidence}</p> : <p className="text-sm text-text-3">No evidence description was written.</p>}
             <div className="no-print">
-              {p.submissions.length > 1 && <label lang="hi" htmlFor={evidenceSelect} className="mt-4 block text-sm text-text-2">
-                किस संस्करण की फ़ाइलें देखनी हैं?
+              {p.submissions.length > 1 && <label htmlFor={evidenceSelect} className="mt-4 block text-sm text-text-2">
+                Which version's files do you want to view?
                 <select id={evidenceSelect} className="field mt-2 block w-full max-w-xs p-2" value={attachedVersion}
                   onChange={e => setEvidenceVersion(Number(e.target.value))}>
-                  {p.submissions.map(sub => <option key={sub.id} value={sub.version}>संस्करण {sub.version}</option>)}
+                  {p.submissions.map(sub => <option key={sub.id} value={sub.version}>Version {sub.version}</option>)}
                 </select>
               </label>}
               <EvidenceFiles key={`${c.id}:${attachedVersion}`} challenge={c.id} version={attachedVersion} />

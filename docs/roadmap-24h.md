@@ -1,21 +1,21 @@
-# दूलूप: पुरानी बातचीत से काम की सूची
+# DOLOOP: Work from the original brief
 
-यह सूची पहले की कार्यशाला योजना, उत्पाद शोध और बाद की दूलूप बातचीत के आधार पर है। नाम का अर्थ पूरा होना नहीं है। जिस बदलाव का निर्माण, ब्राउज़र परीक्षण और प्रकाशन जाँचा गया हो, उसे ही प्रकाशित मानें।
+Status reflects tested behavior, not promises. Learner-facing screens and exercises are English-only for now. Learner-authored text and previous submissions are preserved.
 
-| काम | स्थिति और अगली जाँच |
+| Capability | Status and next check |
 | --- | --- |
-| कौशल खोज, दस क्षेत्र, उपकौशल और कठिनाई | मौजूद। सभी उपकौशलों के लिए अभ्यास की गहराई एक जैसी नहीं है। |
-| काम की रूपरेखा, चरण, संकेत, मसौदा, प्रतिक्रिया और दोबारा जमा करना | प्रारम्भिक यात्रा मौजूद और जाँची गई। |
-| पहला स्तर: निर्देशन लेकर बनाओ | [पहला स्तर](https://doloopskill.netlify.app/level-1) मौजूद; एक प्रोजेक्ट पूरा करना लक्ष्य है। |
-| एआई के जवाब का असली परीक्षण | छह काल्पनिक ग्राहक संदेशों की श्रेणी और प्राथमिकता जाँची जाती है। एक अभ्यास तक सीमित; यह मॉडल की सामान्य विश्वसनीयता नहीं नापता। |
-| शुरू करते ही साफ़ समझ आए | काम चल रहा है: एक उदाहरण से विद्यार्थी को सीधे पहले अभ्यास तक ले जाना। |
-| असली फ़ाइल या स्क्रीनशॉट | काम चल रहा है: सूची, संस्करण, हटाना और डाउनलोड; फ़ाइलें उपकरण पर रहें। |
-| कई कौशल वाला एक काम | पहला जोड़: शैक्षिक वीडियो, तथ्यों की जाँच और उसे सही दर्शक तक पहुँचाने का सुझाव। वीडियो संपादन अपने औज़ार में होता है; पाठ, लिंक और स्वयं जाँचा प्रमाण दिया जाता है। |
-| स्वतंत्र काम और बदली हुई परिस्थिति में दोबारा करना | आगे: पहले स्तर के बाद अलग तरह के काम, कम संकेत और नए दर्शक या नई शर्त। केवल कठिनाई वाला नाम लगा देना पर्याप्त नहीं। |
-| त्रुटि ढूँढने में मदद और अगला अभ्यास | मौजूदा सलाहकार मार्गदर्शन देता है। सुधार: समस्या, कोशिश, नतीजा और अगला छोटा कदम साथ रखें। सलाहकार अपने आप कोड नहीं चलाता। |
-| कई तरह के असली काम की अलग जाँच | आगे: वीडियो की अवधि या दूसरे सीमित गुण को भरोसेमंद ढंग से जाँचना। लिखी हुई जानकारी को असली फ़ाइल की जाँच न बताएं। |
-| ताज़ी जानकारी के लिए स्रोतों के साथ खोज | खोज का अलग सुरक्षित साधन चाहिए। स्रोत देखे बिना जवाब को शोध न बताएं। |
-| खाता, उपकरणों के बीच प्रगति, साझा पोर्टफ़ोलियो | अभी नहीं। अनुमति, छात्र की गोपनीयता, डेटा मिटाने और सहयोग की शर्तों के बिना चालू न करें। |
-| छात्रों से असली नतीजे | छात्र खुद शुरू कर पाया, कहाँ संकेत लिया, काम सुधरा या नहीं। अभी कोई वास्तविक छात्र नतीजा मापा नहीं गया है। |
+| Discover 10 domains, subskills, and challenge levels | Available. Not every subskill has the same depth of practice. |
+| Briefs, steps, hints, drafts, feedback, and revisions | Core learner flow is available and browser-tested. |
+| Level 1: Guided practice | Available. The goal is to finish and keep the proof from one project. |
+| Test real AI output | The support-triage exercise checks category and priority on six fictional cases and compares two attempts. It is not a general model-quality or authorship test. |
+| Explain the first project | An interactive checklist demo shows what DOLOOP does, then links to Level 1. Demo tasks are not stored. |
+| Actual screenshots and documents | Screenshots and PDFs stay in the current browser. Previous versions can be reviewed and downloaded. No file grading or cloud sync. |
+| One project spanning several skills | The 30-second educational video combines source checking, editing, and audience planning. Use your own video editor; DOLOOP does not yet measure video duration. |
+| Independent practice and transfer | Next: distinct exercises with fewer hints and a changed audience, brief, or constraint. A difficulty badge by itself is not a learning level. |
+| Guided debugging and next-step suggestions | Mentor guidance is available. Next: record the problem, attempt, result, and next action. The mentor does not execute code. |
+| Test other submitted artifacts | Next: check a narrow, objective property such as video duration. A written description is not artifact verification. |
+| Current web research and sources | Needs a separate safe source lookup integration. Do not label model answers as researched without sources. |
+| Accounts, device sync, and shared portfolios | Not implemented. Requires privacy, consent, deletion, and access design. |
+| Real learner outcomes | Not measured. See where learners get stuck, whether they finish, and what they can improve independently. |
 
-स्रोत: पुरानी कार्यशाला और उत्पाद शोध की बातचीत में काम के चरण, दस कौशल, कड़ी जाँच, वीडियो का उदाहरण और अलग-अलग कौशल जोड़ने का सुझाव। किसी विद्यार्थी, निजी फ़ाइल या गुप्त कुंजी की जानकारी इस सूची में नहीं है।
+Based on the workshop and product discussions. This document does not contain student data, private files or credentials.

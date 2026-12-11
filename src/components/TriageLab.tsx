@@ -27,9 +27,9 @@ export function TriageLab({ runs, evidence, locked, submitTo, onRun, onEvidence 
   async function copyCases() {
     try {
       await navigator.clipboard.writeText(triagePacket)
-      setStatus('उदाहरण कॉपी हो गए। इन्हें अपने निर्देश के नीचे चिपकाओ।')
+      setStatus('Examples copied. Paste them below your prompt.')
     } catch {
-      setStatus('अपने फ़ोन पर नीचे दिए पाठ को चुनकर कॉपी करो।')
+      setStatus('Select and copy the text below.')
       document.getElementById('triage-cases-text')?.focus()
     }
   }
@@ -41,47 +41,47 @@ export function TriageLab({ runs, evidence, locked, submitTo, onRun, onEvidence 
     setError('')
     onRun(recordTriageRun(runs, checked.results))
     setRaw('')
-    setStatus('जाँच पूरी हुई। नीचे हर उदाहरण का नतीजा देखो।')
+    setStatus('Check complete. See how each case did below.')
   }
 
   function saveEvidence() {
     if (!merged || locked) return
     onEvidence(merged)
-    setStatus('जाँच का नतीजा जमा करने के मसौदे में जुड़ गया।')
+    setStatus('Results added to your submission draft.')
   }
 
   return (
-    <div lang="hi" className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-6">
       <div>
-        <p className="mb-2 flex items-center gap-2 text-sm text-teal"><FlaskConical size={16} aria-hidden /> अपने काम की जाँच</p>
-        <h2 className="text-xl">पता करो कि तुम्हारा निर्देश कहाँ चूकता है</h2>
-        <p className="mt-2 text-sm leading-6 text-text-2">पहले अपने एआई से छह काल्पनिक ग्राहक संदेश छँटवाओ। फिर जवाब यहाँ जाँचो, जहाँ गलती हुई वहाँ निर्देश बदलो, और उन्हीं उदाहरणों पर दोबारा आज़माओ।</p>
+        <p className="mb-2 flex items-center gap-2 text-sm text-teal"><FlaskConical size={16} aria-hidden /> Test your work</p>
+        <h2 className="text-xl">Find where your prompt falls short</h2>
+        <p className="mt-2 text-sm leading-6 text-text-2">Ask your AI tool to sort six fictional customer messages. Test its response here, revise your prompt where it missed, and try the same cases again.</p>
       </div>
       {!locked && <>
         <section aria-labelledby="triage-cases-heading" className="space-y-3">
-          <h3 id="triage-cases-heading" className="text-base">१. अपने एआई को उदाहरण दो</h3>
+          <h3 id="triage-cases-heading" className="text-base">1. Give your AI tool the examples</h3>
           <p className="text-sm leading-6 text-text-2">
-            अपने निर्देश में बताओ कि श्रेणी और प्राथमिकता कैसे चुननी हैं। इस दुकान में औपचारिक शिकायत के साथ पैसे वापस माँगे जाएँ, तो उसे तात्कालिक शिकायत मानो। अपना निर्देश और नीचे दिए उदाहरण अपनी पसंद के एआई में भेजो।
+            Explain how your prompt should choose a category and priority. For this store, a formal complaint that also asks for a refund is urgent. Send your prompt and the examples below to your AI tool.
           </p>
-          <TextArea id="triage-cases-text" aria-label="छह काल्पनिक उदाहरण और जवाब की बनावट" value={triagePacket} readOnly rows={6} />
-          <Button onClick={copyCases}><ClipboardCopy size={15} aria-hidden /> उदाहरण कॉपी करो</Button>
+          <TextArea id="triage-cases-text" aria-label="Six fictional cases and the response format" value={triagePacket} readOnly rows={6} />
+          <Button onClick={copyCases}><ClipboardCopy size={15} aria-hidden /> Copy examples</Button>
         </section>
         <section aria-labelledby="triage-answer-heading" className="space-y-3">
-          <h3 id="triage-answer-heading" className="text-base"><label htmlFor="triage-answer">२. एआई का जवाब यहाँ चिपकाओ</label></h3>
-          <p className="text-sm leading-6 text-text-2">जवाब की सूची ही चिपकाओ। दूलूप कोई मॉडल नहीं चलाता। जाँच इसी ब्राउज़र में होती है और सिर्फ़ नतीजे सहेजे जाते हैं, पूरा जवाब नहीं। असली ग्राहक की जानकारी मत डालो।</p>
+          <h3 id="triage-answer-heading" className="text-base"><label htmlFor="triage-answer">2. Paste the AI response here</label></h3>
+          <p className="text-sm leading-6 text-text-2">Paste only the response array. This check does not run a model. It runs in your browser and saves only the results, not the full response. Do not include real customer details.</p>
           <TextArea id="triage-answer" value={raw} maxLength={TRIAGE_INPUT_LIMIT} rows={6} aria-describedby={error ? 'triage-error' : undefined}
-            aria-invalid={!!error} placeholder="अपने एआई से मिला जवाब यहाँ चिपकाओ"
+            aria-invalid={!!error} placeholder="Paste the response from your AI tool"
             onChange={e => { setRaw(e.target.value); setError('') }} />
           {error && <p id="triage-error" role="alert" className="text-sm text-bad">{error}</p>}
-          <Button variant="primary" onClick={runCheck}>{runs ? 'दोबारा जाँचो' : 'जवाब जाँचो'}</Button>
+          <Button variant="primary" onClick={runCheck}>{runs ? 'Check again' : 'Check response'}</Button>
         </section>
       </>}
       {status && <p role="status" className="text-sm text-teal">{status}</p>}
       {runs && <section aria-labelledby="triage-results" className="space-y-3">
-        <h3 id="triage-results" className="text-base">३. पहली और ताज़ा जाँच की तुलना</h3>
-        <p className="text-sm tabular text-text-2">पहली जाँच: {first}/{count} · ताज़ा जाँच: {latest}/{count} · कोशिशें: {runs.attempts}</p>
+        <h3 id="triage-results" className="text-base">3. Compare your first and latest attempts</h3>
+        <p className="text-sm tabular text-text-2">First attempt: {first}/{count} · Latest attempt: {latest}/{count} · Attempts: {runs.attempts}</p>
         {runs.attempts > 1 && <p className="text-sm text-text-2">
-          {delta > 0 ? `${delta} उदाहरणों की कुल बढ़त` : delta < 0 ? `${-delta} उदाहरणों की कुल गिरावट` : 'कुल नतीजा नहीं बदला।'}
+          {delta > 0 ? `${delta} more passed` : delta < 0 ? `${-delta} fewer passed` : 'Total unchanged.'}
         </p>}
         <ul className="grid gap-2 sm:grid-cols-2">
           {triageCases.map((c, i) => {
@@ -91,27 +91,27 @@ export function TriageLab({ runs, evidence, locked, submitTo, onRun, onEvidence 
             return <li key={c.id} className="rounded-card border border-ink-line p-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{c.name}</span>
-                <Badge tone={ok ? 'teal' : 'amber'}>{ok ? 'सही' : row.present ? 'सुधार चाहिए' : 'जवाब नहीं'}</Badge>
-                {runs.attempts > 1 && ok !== before && <Badge>{ok ? 'इस बार सही' : 'इस बार चूका'}</Badge>}
+                <Badge tone={ok ? 'teal' : 'amber'}>{ok ? 'Correct' : row.present ? 'Needs improvement' : 'No response'}</Badge>
+                {runs.attempts > 1 && ok !== before && <Badge>{ok ? 'Fixed this time' : 'Missed this time'}</Badge>}
               </div>
               {!ok && <>
                 {row.present && <p className="mt-2 text-text-2">
-                  श्रेणी: {row.categoryOk ? 'सही' : 'गलत'} · प्राथमिकता: {row.priorityOk ? 'सही' : 'गलत'}
+                  Category: {row.categoryOk ? 'Correct' : 'Incorrect'} · Priority: {row.priorityOk ? 'Correct' : 'Incorrect'}
                 </p>}
-                <p className="mt-2 text-text-2">अपेक्षित: {categoryName[c.category]} · {priorityName[c.priority]}</p>
-                <p className="mt-2 text-text-2">{row.present ? c.hint : `निर्देश में हर पहचान के लिए एक जवाब माँगो। यहाँ ${c.id} नहीं मिला।`}</p>
+                <p className="mt-2 text-text-2">Expected: {categoryName[c.category]} · {priorityName[c.priority]}</p>
+                <p className="mt-2 text-text-2">{row.present ? c.hint : `Ask for one result per case ID. The response is missing ${c.id}.`}</p>
               </>}
             </li>
           })}
         </ul>
-        <p className="text-xs leading-5 text-text-3">ये नतीजे सिर्फ़ इन छह उदाहरणों के हैं। दूलूप यह सत्यापित नहीं करता कि जवाब किसने बनाया या निर्देश बाकी संदेशों पर भी सही चलेगा।</p>
+        <p className="text-xs leading-5 text-text-3">These results apply only to the six examples. DOLOOP does not verify who produced the response or whether your prompt works on other messages.</p>
         {!locked && <div className="flex flex-wrap items-center gap-2">
-          <Button disabled={added || !merged} onClick={saveEvidence}>{added ? 'नतीजा मसौदे में जुड़ा है' : 'जाँच का नतीजा मसौदे में जोड़ो'}</Button>
-          {added && <ButtonLink to={submitTo}>जमा करने का मसौदा खोलो</ButtonLink>}
-          {!merged && <p className="text-xs text-warn">मसौदे में जगह कम है। अपने पुराने नोट सुरक्षित हैं। जगह बनाने के लिए जमा करने वाला पन्ना खोलो।</p>}
+          <Button disabled={added || !merged} onClick={saveEvidence}>{added ? 'Results added to draft' : 'Add results to draft'}</Button>
+          {added && <ButtonLink to={submitTo}>Open submission draft</ButtonLink>}
+          {!merged && <p className="text-xs text-warn">There is not enough space in the draft. Your notes are unchanged. Open the submission to make room.</p>}
         </div>}
       </section>}
-      {locked && !runs && <p className="text-sm text-text-2">इस काम में अभी तक कोई जाँच नहीं है।</p>}
+      {locked && !runs && <p className="text-sm text-text-2">No checks have been run for this project yet.</p>}
     </div>
   )
 }

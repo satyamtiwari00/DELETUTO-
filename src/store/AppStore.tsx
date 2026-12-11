@@ -17,7 +17,7 @@ export interface State {
 
 const initial = (): State => ({
   v: 1,
-  settings: { displayName: '', language: 'auto', demoMode: false },
+  settings: { displayName: '', language: 'en', demoMode: false },
   progress: {},
   chats: {},
 })
@@ -125,7 +125,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean } {
       }
     }
     return {
-      state: { v: 1, settings: { ...base.settings, ...(data.settings ?? {}) }, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
+      state: { v: 1, settings: { ...base.settings, ...(data.settings ?? {}), language: 'en' }, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
       corrupted: false,
       unavailable: false,
     }

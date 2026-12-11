@@ -37,7 +37,8 @@ describe('buildSystemPrompt', () => {
   const base = validateRequest({ ...okBody, language: 'hinglish', mode: 'hint', hintLevel: 2 }) as { ok: true; value: MentorRequest }
   it('includes language, hint level and honesty rules', () => {
     const p = buildSystemPrompt(base.value)
-    expect(p).toMatch(/Hinglish/)
+    expect(base.value.language).toBe('en')
+    expect(p).toMatch(/Reply in simple English only/)
     expect(p).toMatch(/hint level for this challenge: 2 of 3/i)
     expect(p).toMatch(/cannot browse the internet/i)
   })

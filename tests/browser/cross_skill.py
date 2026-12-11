@@ -4,7 +4,7 @@ import re
 from playwright.sync_api import expect, sync_playwright
 
 base = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
-title = "३० सेकंड का शैक्षिक वीडियो बनाओ"
+title = "Make a 30-second educational video"
 slug = "educational-reel-mission"
 
 with sync_playwright() as p:
@@ -15,12 +15,12 @@ with sync_playwright() as p:
     phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     phone.goto(base + "/explore/creative?sub=video-motion")
     phone.get_by_role("heading", name=title, exact=True).click()
-    expect(phone.get_by_text("एआई की बात और स्रोत जाँचना", exact=True)).to_be_visible()
-    expect(phone.get_by_text("दर्शक और प्रस्तुति चुनना", exact=True)).to_be_visible()
+    expect(phone.get_by_text("Verify AI claims and sources", exact=True)).to_be_visible()
+    expect(phone.get_by_text("Choose an audience and presentation", exact=True)).to_be_visible()
     phone.get_by_role("button", name="Start challenge").click()
     expect(phone).to_have_url(re.compile("/workspace/" + slug))
     phone.get_by_role("tab", name="Steps 0/6", exact=True).click()
-    phone.get_by_role("checkbox", name=re.compile("दर्शक और एक बात")).check()
+    phone.get_by_role("checkbox", name=re.compile("Choose an audience and one idea")).check()
     phone.get_by_role("textbox", name="Working notes").fill("एक ही प्रोजेक्ट की जाँच")
     phone.goto(base + "/explore/ai?sub=evaluating-ai")
     phone.get_by_role("heading", name=title, exact=True).click()

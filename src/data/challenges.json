@@ -1188,107 +1188,106 @@
   },
   {
     "id": "educational-reel-mission",
-    "title": "३० सेकंड का शैक्षिक वीडियो बनाओ",
+    "title": "Make a 30-second educational video",
     "domainId": "creative",
     "subskillId": "video-motion",
     "level": "Intermediate",
     "estimatedMinutes": 75,
-    "language": "hi",
     "relatedSkills": [
       {
         "domainId": "ai",
         "subskillId": "evaluating-ai",
-        "label": "एआई की बात और स्रोत जाँचना"
+        "label": "Verify AI claims and sources"
       },
       {
         "domainId": "marketing",
         "subskillId": "content-marketing",
-        "label": "दर्शक और प्रस्तुति चुनना"
+        "label": "Choose an audience and presentation"
       }
     ],
-    "context": "कक्षा ८ का एक विद्यार्थी किसी बात को पहली बार सीख रहा है। उसे एक छोटा वीडियो दिखाकर ऐसी एक बात समझाओ जिसे वह अगले दिन किसी दोस्त को समझा सके। सार्वजनिक रूप से डालना ज़रूरी नहीं।",
-    "objective": "एक तथ्य की पुष्टि करो, लगभग ३० सेकंड का वीडियो संपादित करो, और अपने चुने दर्शक के लिए शीर्षक व छोटा अगला कदम लिखो।",
+    "context": "An eighth-grade student is meeting a topic for the first time. Make a short video that helps them explain one idea to a friend the next day. You do not have to publish it.",
+    "objective": "Verify one fact, edit a video around 30 seconds long, then write a title and a next step for your intended audience.",
     "steps": [
       {
         "id": "audience",
-        "title": "दर्शक और एक बात तय करो",
-        "detail": "विषय चुनो। एक वाक्य लिखो: यह किसके लिए है और देखने के बाद वह क्या समझ पाएगा?"
+        "title": "Choose an audience and one idea",
+        "detail": "Pick a topic. Write one sentence: who is this for, and what will they understand after watching?"
       },
       {
         "id": "sources",
-        "title": "एक तथ्य की पुष्टि करो",
-        "detail": "किताब, सरकारी या मूल शैक्षिक स्रोत में तथ्य खोजो। पन्ना या लिंक और अपनी भाषा में पुष्टि लिखो। एआई इस्तेमाल किया तो उसका एक सुझाव बताओ जिसे तुमने जाँचा या छोड़ा।"
+        "title": "Verify one fact",
+        "detail": "Check a book, government resource, or original educational source. Note the page or link and what it confirms. If you use AI, name one suggestion you verified or discarded."
       },
       {
         "id": "story",
-        "title": "तीन हिस्सों में दृश्य सोचो",
-        "detail": "०–३ सेकंड में सवाल या नतीजा दिखाओ। ३–२४ में छोटा उदाहरण दो। आख़िरी सेकंड में एक वाक्य में बात समेटो।"
+        "title": "Plan three beats",
+        "detail": "Show a question or result in the first three seconds. Give one short example from seconds 3 to 24. Use the final seconds to sum up the idea."
       },
       {
         "id": "edit",
-        "title": "वीडियो बनाओ",
-        "detail": "फ़ोन या कंप्यूटर पर अपने संपादन औज़ार से २५–३५ सेकंड का खड़ा वीडियो बनाओ। अपना या अनुमति वाला दृश्य और ध्वनि रखो; बोलो तो पढ़ने लायक शब्द भी जोड़ो।"
+        "title": "Edit the video",
+        "detail": "Use a video editor on your phone or computer to make a vertical video between 25 and 35 seconds. Use footage and sound you own or have permission to use. Add readable captions if someone speaks."
       },
       {
         "id": "review",
-        "title": "दो तरीकों से खुद जाँचो",
-        "detail": "आवाज़ बंद करके पहला दृश्य और लिखावट जाँचो। फिर पूरा वीडियो चलाकर उसकी अवधि, तथ्य और उदाहरण मिलाओ। देखी हुई एक कमी बदलो और पहले व बाद का अंतर लिखो।"
+        "title": "Run two checks",
+        "detail": "Watch with the sound off to check the opening and captions. Then play the full video to check the duration, fact and example. Make one change and record the before and after."
       },
       {
         "id": "share-plan",
-        "title": "दर्शक तक पहुँचाने का सुझाव बनाओ",
-        "detail": "एक शीर्षक, दो पंक्तियों का परिचय और साझा करने की एक जगह सुझाओ। उसे सच में डालने या किसी को संदेश भेजने की ज़रूरत नहीं।"
+        "title": "Plan how to reach your audience",
+        "detail": "Suggest a title, a two-line introduction and one place to share it. You do not need to actually publish or contact anyone."
       }
     ],
     "deliverables": [
       {
         "id": "video",
-        "label": "लगभग ३० सेकंड का वीडियो",
-        "detail": "साझा करने योग्य सुरक्षित लिंक या फ़ाइल कहाँ है उसका वर्णन और संपादक में दिखी अवधि लिखो।"
+        "label": "Video around 30 seconds long",
+        "detail": "Provide a safe link or describe where the file lives, and note the duration shown in your editor."
       },
       {
         "id": "sources",
-        "label": "तथ्य और उसका स्रोत",
-        "detail": "जिस बात की पुष्टि की, उसका मूल स्रोत लिखो। एआई इस्तेमाल किया हो तो उसे बताओ।"
+        "label": "Fact and source",
+        "detail": "Name the original source that confirms your claim. Disclose any AI use."
       },
       {
         "id": "plan",
-        "label": "दर्शक, शीर्षक और पहले–बाद का अंतर",
-        "detail": "शीर्षक, परिचय और अपनी जाँच के आधार पर किया गया एक वास्तविक बदलाव लिखो।"
+        "label": "Audience, title and before/after evidence",
+        "detail": "Include the title, introduction and one specific change you made after testing."
       }
     ],
     "hints": [
-      "ऐसा प्रश्न चुनो जिसका छोटा उदाहरण बन सके, जैसे पानी में रखी पेंसिल टेढ़ी क्यों दिखती है।",
-      "पहले बिना सजावट का मोटा वीडियो बनाओ। आवाज़ बंद करके देखो: सिर्फ़ दृश्य और लिखावट से कौन-सी बात समझ में आती है?",
-      "अगर शुरुआत धीमी है तो तैयार उदाहरण पहले दिखाओ। फिर एक ही कारण समझाओ; बाकी तथ्य किसी अगले वीडियो के लिए छोड़ दो।"
+      "Pick a question you can demonstrate quickly, such as why a pencil looks bent in water.",
+      "Make a rough cut before adding effects. Watch it muted. What can you understand from the visuals and captions alone?",
+      "If your opening is slow, show the example first. Explain one reason and save extra facts for another video."
     ],
     "criteria": [
       {
         "id": "truth",
-        "label": "तथ्य और स्रोत",
-        "description": "एक स्पष्ट बात और उसे जाँचने के लिए पहचाना जा सकने वाला स्रोत है।",
+        "label": "Fact and source",
+        "description": "The video makes one clear claim with an identifiable source.",
         "weight": 30,
-        "improvement": "बताओ कि स्रोत के किस पन्ने या हिस्से ने तुम्हारी बात की पुष्टि की।"
+        "improvement": "Point to the specific page or section that supports the claim."
       },
       {
         "id": "edit",
-        "label": "वीडियो और समझ",
-        "description": "वीडियो २५–३५ सेकंड का है और उसमें शुरुआत, समझने योग्य उदाहरण तथा स्पष्ट अंत है।",
+        "label": "Video and clarity",
+        "description": "The 25–35 second video has a clear opening, an understandable example and a clear ending.",
         "weight": 40,
-        "improvement": "संपादक में अवधि देखो और आवाज़ बंद करके शुरुआत व लिखावट फिर जाँचो।"
+        "improvement": "Check the duration in your editor, then watch the opening and captions with the sound off."
       },
       {
         "id": "audience",
-        "label": "दर्शक और सुधार का प्रमाण",
-        "description": "दर्शक, शीर्षक और जाँच के बाद किया गया बदलाव साफ़ है।",
+        "label": "Audience and evidence of improvement",
+        "description": "The submission identifies the audience, title and one change after testing.",
         "weight": 30,
-        "improvement": "पहले और बाद के एक दृश्य की तुलना करो और लिखो कि दर्शक के लिए क्या आसान हुआ।"
+        "improvement": "Compare one shot before and after the change, and say what got easier for viewers."
       }
     ],
     "tools": [
-      "फ़ोन या कंप्यूटर का कोई वीडियो संपादक",
-      "तथ्य की पुष्टि के लिए किताब या भरोसेमंद मूल स्रोत",
-      "एआई वैकल्पिक है; काम प्रकाशित करना ज़रूरी नहीं।"
+      "A video editor on your phone or computer",
+      "A book or reliable original source for the fact check",
+      "AI is optional. Publishing your work is not required."
     ]
   }
 ]

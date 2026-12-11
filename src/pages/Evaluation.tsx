@@ -57,7 +57,7 @@ export default function Evaluation() {
     setAiError(null)
     try {
       const out = await postMentor({
-        mode: 'evaluate', language: state.settings.language, hintLevel: 1, messages: [],
+        mode: 'evaluate', language: 'en', hintLevel: 1, messages: [],
         challenge: challengeContext(c),
         evaluation: {
           url: sub.url, explanation: sub.explanation, evidence: sub.evidence, aiUse: sub.aiUse,
