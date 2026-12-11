@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
 import { Briefcase, Compass, Flag, LayoutGrid, ListChecks, Menu, Settings, Sparkles, X, TriangleAlert } from 'lucide-react'
 import { useApp } from '../store/AppStore'
-import { useMentorStatus } from '../lib/useMentorStatus'
 import { cn } from '../lib/utils'
-import { Badge, Button } from './ui'
+import { Button } from './ui'
 
 const groups = [
   { label: 'Learn', items: [
@@ -59,15 +58,6 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-function MentorChip() {
-  const { state } = useApp()
-  const { status } = useMentorStatus()
-  if (state.settings.demoMode) return <Link to="/settings"><Badge tone="amber">Mentor: demo mode</Badge></Link>
-  if (status === 'checking') return <Badge>Mentor: checking</Badge>
-  if (status === 'live') return <Link to="/settings"><Badge tone="teal">Mentor: live</Badge></Link>
-  return <Link to="/settings"><Badge tone="red">Mentor: {status === 'unconfigured' ? 'not configured' : 'unavailable'}</Badge></Link>
-}
-
 export function AppShell() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
@@ -85,12 +75,11 @@ export function AppShell() {
       </aside>
 
       <div className="min-w-0">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink-page px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 lg:hidden">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink-page px-4 sm:px-6 lg:hidden">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={18} aria-hidden /></Button>
             <Logo />
           </div>
-          <div className="ml-auto"><MentorChip /></div>
         </header>
 
         {open && (

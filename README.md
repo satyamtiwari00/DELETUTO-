@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Open the printed local address. Without an API key the mentor reports a clear configuration error and offers a labelled **demo mode**. Nothing is faked.
+Open the printed local address. Without an API key the mentor shows a simple unavailable message and offers a labelled **demo mode**. Nothing is faked.
 
 To use the live mentor locally, create `.env.local` (git-ignored):
 
@@ -86,7 +86,7 @@ MentorChat → services/mentor ──POST──▶ api/mentor.ts → _lib/mentor
 - **Key handling:** read from `process.env.NVIDIA_NIM_API_KEY` on the server. There is no `VITE_` variable, so it cannot enter the browser bundle. The key is never logged or returned. Upstream error bodies are never forwarded to the client. Only the failure kind is logged.
 - **Validation:** Legacy language input is accepted for older clients but normalized to English; mode and hint level are allow-listed. Messages need a valid role and non-empty text, with limits of 16 messages, 4,000 characters each, 16,000 in total, and 64 KB per request. The system prompt is built on the server, so a client cannot override the mentor's rules.
 - **Rate limiting:** 20 requests per 5 minutes per client IP, with `Retry-After`. This is **best effort**: serverless instances do not share memory. For hard guarantees add Vercel Firewall rate limiting or a shared store.
-- **Errors:** missing key returns `503 not_configured`. Bad input returns 400. Provider auth, rate limit, timeout and network failures each map to a distinct safe message. The UI shows them with a Retry button.
+- **Errors:** missing key returns `503 not_configured`. Bad input returns 400. Provider auth, rate limit, timeout and network failures each map to a distinct safe message. Learners see short, actionable messages rather than provider details.
 - **Honest limits:** the model cannot browse, open links or run code, and its prompt says so. Debugging mode asks for the code and error first and never claims to have run anything. Hint levels are enforced by prompt and are guidance, not a hard guarantee.
 - **Provider independence:** the client uses a `MentorProvider` interface (`src/services/mentor`), and the server uses an `UpstreamProvider` interface. Swapping the model provider means writing one new provider object.
 - **Overrides (optional):** `NVIDIA_NIM_MODEL` and `NVIDIA_NIM_BASE_URL`. If the default model is not enabled for your NVIDIA account, set `NVIDIA_NIM_MODEL` to one that is.

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Lightbulb, Loader2, RotateCcw, SendHorizonal, Trash2 } from 'lucide-react'
 import type { Challenge, ChatMessage, MentorMode } from '../types'
 import { useApp } from '../store/AppStore'
-import { getMentorProvider, MentorError } from '../services/mentor'
+import { getMentorProvider, mentorFeedbackMessage, MentorError } from '../services/mentor'
 import { cn, uid } from '../lib/utils'
 import { Markdown } from './Markdown'
 import { Badge, Button, ConfirmDialog, Segmented } from './ui'
@@ -96,7 +96,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
       {settings.demoMode && (
         <p className="border-b border-ink-line bg-[rgba(224,168,71,0.08)] px-4 py-2 text-[13px] text-warn">
-          Demo mode. Replies are fixed guidance, not AI. Turn it off in Settings to use the live mentor.
+          Demo mode. Replies are fixed guidance, not AI. Turn it off in Settings to ask the AI mentor.
         </p>
       )}
 
@@ -121,10 +121,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           <div key={m.id} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
             <div className={cn('max-w-[92%] rounded-card px-4 py-3 text-sm leading-6', m.role === 'user' ? 'bg-ink-raised text-text' : 'border border-ink-line bg-ink-deep text-text-2')}>
               {m.role === 'assistant' ? <Markdown text={m.content} /> : <p className="whitespace-pre-wrap">{m.content}</p>}
-              {m.role === 'assistant' && (
-                <div className="mt-3">
-                  {m.source === 'demo' ? <Badge tone="amber">Demo reply, not AI</Badge> : <Badge tone="teal">Live mentor{m.model ? ` · ${m.model}` : ''}</Badge>}
-                </div>
+              {m.role === 'assistant' && m.source === 'demo' && (
+                <div className="mt-3"><Badge tone="amber">Demo reply, not AI</Badge></div>
               )}
             </div>
           </div>
@@ -138,10 +136,10 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
         {error && (
           <div role="alert" className="rounded-card border border-[rgba(239,107,107,0.35)] bg-[rgba(239,107,107,0.06)] p-4 text-sm">
-            <p className="font-medium text-text">{error.code === 'not_configured' ? 'AI Mentor is not configured' : 'The mentor could not answer'}</p>
-            <p className="mt-1 text-text-2">{error.message}</p>
+            <p className="font-medium text-text">The mentor could not answer</p>
+            <p className="mt-1 text-text-2">{mentorFeedbackMessage(error.code)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {error.code !== 'not_configured' && <Button size="sm" onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>}
+              <Button size="sm" onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
               {(error.code === 'not_configured' || error.code === 'unavailable') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}

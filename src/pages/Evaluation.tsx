@@ -5,7 +5,7 @@ import { getChallenge } from '../data'
 import { useApp } from '../store/AppStore'
 import { latestSubmission } from '../lib/progress'
 import { MIN_CRITERION, PASS_PERCENT, parseAiEvaluation } from '../lib/evaluation'
-import { challengeContext, MentorError, postMentor } from '../services/mentor'
+import { challengeContext, mentorFeedbackMessage, MentorError, postMentor, type MentorErrorCode } from '../services/mentor'
 import { formatDate } from '../lib/utils'
 import type { EvalResult } from '../types'
 import { Badge, Button, ButtonLink, Card, ConfirmDialog, EmptyState, ErrorState, ProgressBar, Segmented, Skeleton } from '../components/ui'
@@ -32,7 +32,7 @@ export default function Evaluation() {
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
   const [aiState, setAiState] = useState<'idle' | 'loading' | 'error'>('idle')
-  const [aiError, setAiError] = useState<{ code: string; message: string } | null>(null)
+  const [aiError, setAiError] = useState<MentorErrorCode | null>(null)
   const [view, setView] = useState<'ai' | 'rules'>('ai')
   const [confirm, setConfirm] = useState(false)
   const abort = useRef<AbortController | null>(null)
@@ -75,7 +75,7 @@ export default function Evaluation() {
     } catch (e) {
       if (ctrl.signal.aborted) return
       const err = e instanceof MentorError ? e : new MentorError('upstream', 'Something went wrong. Retry.')
-      setAiError({ code: err.code, message: err.message })
+      setAiError(err.code)
       setAiState('error')
     }
   }
@@ -101,7 +101,7 @@ export default function Evaluation() {
       )}
 
       <p className="mb-6 max-w-3xl rounded-card border border-ink-line bg-ink-card px-4 py-3 text-[13px] leading-5 text-text-2">
-        <Badge tone={shown.kind === 'ai' ? 'teal' : 'neutral'} className="mr-2">{shown.kind === 'ai' ? `AI feedback${shown.model ? ` · ${shown.model}` : ''}` : 'Rule-based check'}</Badge>
+        <Badge tone={shown.kind === 'ai' ? 'teal' : 'neutral'} className="mr-2">{shown.kind === 'ai' ? 'AI feedback' : 'Rule-based check'}</Badge>
         {shown.note} Not an official certification. Pass needs {PASS_PERCENT}% and at least {MIN_CRITERION} on every criterion{ev.ai ? '; the AI result decides when present' : ''}.
       </p>
 
@@ -142,8 +142,8 @@ export default function Evaluation() {
           <>
             {aiState === 'error' && aiError && (
               <div role="alert" className="mb-4 rounded-card border border-[rgba(239,107,107,0.35)] bg-[rgba(239,107,107,0.06)] p-4 text-sm">
-                <p className="font-medium">{aiError.code === 'not_configured' ? 'AI Mentor is not configured' : 'AI feedback failed'}</p>
-                <p className="mt-1 text-text-2">{aiError.message}</p>
+                <p className="font-medium">AI feedback failed</p>
+                <p className="mt-1 text-text-2">{mentorFeedbackMessage(aiError)}</p>
               </div>
             )}
             <Button onClick={askAi}>{aiState === 'error' ? <><RotateCcw size={14} aria-hidden /> Retry</> : ev.ai ? 'Ask again' : 'Get AI feedback'}</Button>
