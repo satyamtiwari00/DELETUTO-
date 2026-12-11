@@ -4,6 +4,7 @@ import type {
 } from '../types'
 import { getChallenge } from '../data'
 import { readTriageRuns, TRIAGE_CHALLENGE_ID, type TriageRuns } from '../lib/triageLab'
+import { MAX_DEBUG_ENTRIES, readDebugEntries, readDebugInput, type DebugInput } from '../lib/debugJournal'
 import { uid } from '../lib/utils'
 
 const KEY = 'doloop:v1'
@@ -29,6 +30,8 @@ type Action =
   | { t: 'notes'; id: string; notes: string }
   | { t: 'hint'; id: string }
   | { t: 'draft'; id: string; draft: Progress['draft'] }
+  | { t: 'debugAdd'; id: string; input: DebugInput; entryId: string }
+  | { t: 'debugRemove'; id: string; entryId: string }
   | { t: 'triage'; runs: TriageRuns }
   | { t: 'submit'; id: string; submission: Submission; rules: EvalResult }
   | { t: 'aiEval'; id: string; submissionId: string; ai: EvalResult }
@@ -75,6 +78,17 @@ function reducer(state: State, a: Action): State {
       return upd(a.id, (p) => p.hintsRevealed < limit && (p.status === 'in_progress' || p.status === 'revision')
         ? touch(p, { hintsRevealed: p.hintsRevealed + 1 }) : p)
     }
+    case 'debugAdd':
+      return upd(a.id, (p) => {
+        const input = readDebugInput(a.input)
+        const journal = p.debugJournal ?? []
+        if (!input || (p.status !== 'in_progress' && p.status !== 'revision') ||
+            journal.length >= MAX_DEBUG_ENTRIES || journal.some(entry => entry.id === a.entryId)) return p
+        return touch(p, { debugJournal: [...journal, { ...input, id: a.entryId, at: now(), version: p.submissions.length + 1 }] })
+      })
+    case 'debugRemove':
+      return upd(a.id, (p) => p.status === 'in_progress' || p.status === 'revision'
+        ? touch(p, { debugJournal: p.debugJournal?.filter(entry => entry.id !== a.entryId) }) : p)
     case 'triage':
       return upd(TRIAGE_CHALLENGE_ID, (p) => p.status === 'in_progress' || p.status === 'revision' ? touch(p, { triageRuns: a.runs }) : p)
     case 'draft':
@@ -124,7 +138,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean } {
     const progress: Record<string, Progress> = {}
     for (const [id, p] of Object.entries(data.progress)) {
       if (p && getChallenge(id) && typeof p.status === 'string') {
-        progress[id] = { ...p, triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
+        progress[id] = { ...p, debugJournal: readDebugEntries(p.debugJournal), triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
       }
     }
     return {
@@ -153,6 +167,8 @@ interface Ctx {
   setNotes(id: string, notes: string): void
   revealHint(id: string): void
   saveDraft(id: string, draft: Progress['draft']): void
+  addDebugEntry(id: string, input: DebugInput): void
+  removeDebugEntry(id: string, entryId: string): void
   saveTriageRun(runs: TriageRuns): void
   submit(id: string, submission: Submission, rules: EvalResult): void
   saveAiEvaluation(id: string, submissionId: string, ai: EvalResult): void
@@ -211,6 +227,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       toggleStep: (id, stepId) => dispatch({ t: 'toggleStep', id, stepId }),
       setNotes: (id, notes) => dispatch({ t: 'notes', id, notes }),
       revealHint: (id) => dispatch({ t: 'hint', id }),
+      addDebugEntry: (id, input) => dispatch({ t: 'debugAdd', id, input, entryId: uid() }),
+      removeDebugEntry: (id, entryId) => dispatch({ t: 'debugRemove', id, entryId }),
       saveTriageRun: (runs) => dispatch({ t: 'triage', runs }),
       saveDraft: (id, draft) => dispatch({ t: 'draft', id, draft }),
       submit: (id, submission, rules) => dispatch({ t: 'submit', id, submission, rules }),

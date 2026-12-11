@@ -1,3 +1,4 @@
+import type { DebugEntry } from './lib/debugJournal'
 import type { TriageRuns } from './lib/triageLab'
 
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced'
@@ -104,6 +105,7 @@ export interface Progress {
   stepsDone: string[]
   notes: string
   triageRuns?: TriageRuns
+  debugJournal?: DebugEntry[]
   hintsRevealed: number
   draft?: Partial<Omit<Submission, 'id' | 'version' | 'submittedAt'>>
   submissions: Submission[]
