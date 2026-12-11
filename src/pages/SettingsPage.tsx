@@ -1,14 +1,12 @@
 import { clearEvidence } from '../lib/localEvidence'
 import { useState } from 'react'
 import { useApp } from '../store/AppStore'
-import { useMentorStatus } from '../lib/useMentorStatus'
-import { Badge, Button, Card, ConfirmDialog, Field, PageHeader, TextInput } from '../components/ui'
+import { Button, Card, ConfirmDialog, Field, PageHeader, TextInput } from '../components/ui'
 import { useToast } from '../components/Toast'
 
 export default function SettingsPage() {
   const { state, updateSettings, resetAll, exportJson } = useApp()
   const { settings } = state
-  const { status, recheck } = useMentorStatus()
   const toast = useToast()
   const [confirm, setConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -39,15 +37,9 @@ export default function SettingsPage() {
     URL.revokeObjectURL(url)
   }
 
-  const statusBadge =
-    status === 'checking' ? <Badge>Checking</Badge>
-    : status === 'live' ? <Badge tone="teal">Server key found</Badge>
-    : status === 'unconfigured' ? <Badge tone="red">No server key</Badge>
-    : <Badge tone="red">Endpoint unreachable</Badge>
-
   return (
     <>
-      <PageHeader title="Settings" subtitle="Everything is stored in this browser. Nothing is sent anywhere except mentor questions you ask, which go through the server." />
+      <PageHeader title="Settings" subtitle="Your progress is stored in this browser. Mentor questions and requests for AI feedback send text to the mentor service." />
       <div className="max-w-2xl space-y-6">
         <Card className="space-y-6 p-6" as="section">
           <h2 className="text-base">Profile</h2>
@@ -57,12 +49,10 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-6" as="section">
-          <h2 className="mb-1 text-base">AI Mentor connection</h2>
-          <p className="mb-4 text-sm text-text-2">The live mentor runs on the server and reads its key from the NVIDIA_NIM_API_KEY environment variable. The browser never sees the key. This check only asks the server whether a key is set, it does not test the key.</p>
-          <div className="mb-5 flex flex-wrap items-center gap-3">{statusBadge}<Button size="sm" onClick={() => void recheck()}>Check again</Button></div>
+          <h2 className="mb-3 text-base">Mentor preferences</h2>
           <label className="flex cursor-pointer gap-3">
             <input type="checkbox" className="mt-1 size-4 accent-accent" checked={settings.demoMode} onChange={(e) => updateSettings({ demoMode: e.target.checked })} />
-            <span><span className="block text-text">Demo mode</span><span className="block text-sm text-text-2">Replies come from fixed local guidance, not an AI model, and are labelled as demo. Useful when no key is configured.</span></span>
+            <span><span className="block text-text">Demo mode</span><span className="block text-sm text-text-2">Replies come from fixed local guidance, not an AI model, and are labelled as demo.</span></span>
           </label>
         </Card>
 

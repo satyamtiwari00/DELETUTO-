@@ -39,3 +39,18 @@ export interface MentorProvider {
   id: 'server' | 'demo'
   send(input: MentorRequestInput, signal?: AbortSignal): Promise<MentorReply>
 }
+
+
+// Keep provider, server and endpoint diagnostics out of learner-facing errors.
+export function mentorFeedbackMessage(code: MentorErrorCode): string {
+  switch (code) {
+    case 'not_configured':
+    case 'unavailable': return 'The mentor is temporarily unavailable. You can keep working without it.'
+    case 'network': return 'Check your internet connection and try again.'
+    case 'rate_limited': return 'Too many requests. Wait a moment and try again.'
+    case 'timeout': return 'That took too long. Try again in a moment.'
+    case 'invalid_request': return 'Try again with a shorter message.'
+    case 'aborted': return 'Request cancelled.'
+    default: return 'Something went wrong. Try again in a moment.'
+  }
+}
