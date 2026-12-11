@@ -1852,5 +1852,129 @@
     "tools": [
       "Paper or any design editor"
     ]
+  },
+  {
+    "id": "compare-repair-rates",
+    "level": "Intermediate",
+    "title": "Compare repair rates without a walkthrough",
+    "objective": "Build a fair visual comparison and write a recommendation that separates counts from rates.",
+    "context": "A fictional repair event wants to send a thank-you to the bench with the highest share of jobs fixed on the first visit. River Bench fixed 30 of 50 jobs, Hill Bench fixed 15 of 20, and Park Bench fixed 7 of 10. The team also wants to know who fixed the most jobs in total.",
+    "estimatedMinutes": 35,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Build your comparison",
+        "detail": "Choose a chart or table that would let a volunteer compare the benches without reading your notes."
+      },
+      {
+        "id": "s2",
+        "title": "Validate, then explain",
+        "detail": "Check your rates and selection in the workspace. Explain why the count leader and the rate leader can differ, and name one limitation."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Comparison chart or table",
+        "detail": "Show the three rates and the original counts. Use notes, a screenshot, or a PDF to share the result."
+      },
+      {
+        "id": "d2",
+        "label": "Short recommendation",
+        "detail": "Name the rate leader and raw count leader, explain the difference, and point out one thing these records do not tell you."
+      }
+    ],
+    "hints": [
+      "Look at what each percentage is out of before you decide which bench did best."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Accurate comparison",
+        "description": "Shows all three rates and keeps original counts visible.",
+        "weight": 45,
+        "improvement": "Recheck the numerator and denominator for each row."
+      },
+      {
+        "id": "r2",
+        "label": "Clear recommendation",
+        "description": "Names both leaders and distinguishes rate from count.",
+        "weight": 35,
+        "improvement": "State the measure before naming the leader."
+      },
+      {
+        "id": "r3",
+        "label": "Honest limitation",
+        "description": "Describes what this one event cannot show.",
+        "weight": 20,
+        "improvement": "Consider differences in job difficulty or sample size."
+      }
+    ],
+    "domainId": "data",
+    "subskillId": "data-visualisation",
+    "tools": [
+      "Paper, a spreadsheet, or a notes app"
+    ]
+  },
+  {
+    "id": "allocate-clinic-slot",
+    "level": "Advanced",
+    "title": "Allocate one extra clinic slot",
+    "objective": "Adapt rate comparisons to a real decision rule, show a combined rate, and explain what the decision rule leaves out.",
+    "context": "Three fictional school help clinics recorded demand: Oak had 10 requests with 7 unserved, Maple had 20 with 11 unserved, and Pine had 50 with 22 unserved. A coordinator can add one session. Only clinics with at least 20 requests are eligible; among them, choose the highest unserved rate. Include all clinics when reporting the combined unserved rate.",
+    "estimatedMinutes": 45,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Send the coordinator a decision",
+        "detail": "Make a one-page recommendation with a clear comparison, the chosen location, and a short note about who is excluded and why."
+      },
+      {
+        "id": "s2",
+        "title": "Check the numbers and rule",
+        "detail": "Use the workspace check before submitting. Explain how the recommendation would change if there were no minimum, and why the combined figure uses all requests."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Allocation brief",
+        "detail": "Show each clinic’s rate, which clinics are eligible, and who should receive the slot."
+      },
+      {
+        "id": "d2",
+        "label": "Combined rate and caveat",
+        "detail": "Give the combined rate with its underlying totals. Explain how removing the minimum changes the choice and one trade-off of keeping it."
+      }
+    ],
+    "hints": [],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Rate arithmetic",
+        "description": "All rates and the combined figure use the correct underlying counts.",
+        "weight": 40,
+        "improvement": "Add the original counts and recheck the combined denominator."
+      },
+      {
+        "id": "r2",
+        "label": "Valid allocation",
+        "description": "Applies the minimum inclusively and then compares the eligible rates.",
+        "weight": 35,
+        "improvement": "Mark eligible locations before ordering them by rate."
+      },
+      {
+        "id": "r3",
+        "label": "Communicated trade-off",
+        "description": "Explains how the choice changes without the constraint and what keeping it costs.",
+        "weight": 25,
+        "improvement": "Compare the winning and excluded locations and distinguish policy from need."
+      }
+    ],
+    "domainId": "data",
+    "subskillId": "data-visualisation",
+    "tools": [
+      "Paper, a spreadsheet, or a notes app"
+    ]
   }
 ]

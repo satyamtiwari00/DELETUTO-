@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { challenges, challengesFor, domains } from '../data'
 import { useApp } from '../store/AppStore'
-import { Button, Card, EmptyState, PageHeader, ProgressBar, TextInput } from '../components/ui'
+import { Button, ButtonLink, Card, EmptyState, PageHeader, ProgressBar, TextInput } from '../components/ui'
 import { DomainIcon } from '../components/domainIcons'
 
 export default function Explore() {
@@ -18,7 +18,7 @@ export default function Explore() {
 
   return (
     <>
-      <PageHeader title="Explore skills" subtitle="Pick a skill, then build something that puts it to work." />
+      <PageHeader title="Explore skills" subtitle="Pick a skill, then build something that puts it to work." actions={<ButtonLink to="/data-path">Data practice path <ArrowUpRight size={15} aria-hidden /></ButtonLink>} />
       <div className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-2" aria-label="Catalog size">
         <span><strong className="tabular text-text">{domains.length}</strong> domains</span>
         <span><strong className="tabular text-text">{domains.reduce((sum, domain) => sum + domain.subskills.length, 0)}</strong> subskills</span>

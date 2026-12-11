@@ -19,7 +19,8 @@ describe('seed data', () => {
     expect(challenges.length).toBeGreaterThanOrEqual(3)
     for (const c of challenges) {
       expect(c.criteria.reduce((s, r) => s + r.weight, 0)).toBe(100)
-      expect(c.hints).toHaveLength(3)
+      expect(c.hints.length).toBeLessThanOrEqual(3)
+      expect(c.hints.every(hint => hint.trim().length > 0)).toBe(true)
     }
   })
 })

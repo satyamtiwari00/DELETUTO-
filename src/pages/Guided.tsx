@@ -32,7 +32,7 @@ export default function Guided() {
           No live AI mentor or DOLOOP account required. Your progress and portfolio are saved in this browser. Feedback is practice, not certification.
         </p>
       </Card>
-      <h2 className="mb-4 text-lg">Choose your first project</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg">Choose your first project</h2><ButtonLink to="/data-path" size="sm">Explore the data practice path <ArrowRight size={14} aria-hidden /></ButtonLink></div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {guidedTracks.map(({ id, name, outcome }) => {
           const challenge = getChallenge(id)

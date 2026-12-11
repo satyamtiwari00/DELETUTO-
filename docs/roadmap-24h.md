@@ -11,7 +11,7 @@ Status reflects tested behavior, not promises. Learner-facing screens and exerci
 | Explain the first project | An interactive checklist demo shows what DOLOOP does, then links to Level 1. Demo tasks are not stored. |
 | Actual screenshots and documents | Screenshots and PDFs stay in the current browser. Previous versions can be reviewed and downloaded. No file grading or cloud sync. |
 | One project spanning several skills | The 30-second educational video combines source checking, editing, and audience planning. Use your own video editor; DOLOOP does not yet measure video duration. |
-| Independent practice and transfer | Next: distinct exercises with fewer hints and a changed audience, brief, or constraint. A difficulty badge by itself is not a learning level. |
+| Independent practice and transfer | Available for the data path: a guided library chart, an independent repair comparison with one written hint, and a no-written-hints clinic allocation brief with a minimum sample rule. The last two have local checks for numbers and decisions. Other skills do not yet have such a sequence. |
 | Guided debugging and next-step suggestions | Mentor guidance is available. Next: record the problem, attempt, result, and next action. The mentor does not execute code. |
 | Test other submitted artifacts | Next: check a narrow, objective property such as video duration. A written description is not artifact verification. |
 | Current web research and sources | Needs a separate safe source lookup integration. Do not label model answers as researched without sources. |

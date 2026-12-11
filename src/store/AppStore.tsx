@@ -70,8 +70,11 @@ function reducer(state: State, a: Action): State {
         touch(p, { stepsDone: p.stepsDone.includes(a.stepId) ? p.stepsDone.filter((s) => s !== a.stepId) : [...p.stepsDone, a.stepId] }))
     case 'notes':
       return upd(a.id, (p) => touch(p, { notes: a.notes }))
-    case 'hint':
-      return upd(a.id, (p) => touch(p, { hintsRevealed: Math.min(3, p.hintsRevealed + 1) }))
+    case 'hint': {
+      const limit = getChallenge(a.id)?.hints.length ?? 0
+      return upd(a.id, (p) => p.hintsRevealed < limit && (p.status === 'in_progress' || p.status === 'revision')
+        ? touch(p, { hintsRevealed: p.hintsRevealed + 1 }) : p)
+    }
     case 'triage':
       return upd(TRIAGE_CHALLENGE_ID, (p) => p.status === 'in_progress' || p.status === 'revision' ? touch(p, { triageRuns: a.runs }) : p)
     case 'draft':

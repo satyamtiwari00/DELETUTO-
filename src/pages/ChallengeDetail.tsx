@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Wrench } from 'lucide-react'
+import { dataPath } from '../lib/dataPractice'
 import { getChallenge, getDomain, getSubskill } from '../data'
 import { useApp } from '../store/AppStore'
 import { formatMinutes } from '../lib/utils'
@@ -20,6 +21,7 @@ export default function ChallengeDetail() {
   }
 
   const domain = getDomain(c.domainId)
+  const practiceStage = dataPath.find(stage => stage.id === c.id)
   const status = statusOf(c.id)
   const progress = state.progress[c.id]
 
@@ -41,6 +43,7 @@ export default function ChallengeDetail() {
           <h1 className="text-[28px] leading-[1.15] sm:text-[32px]">{c.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[13px] text-text-3">
             <Badge tone={levelTone(c.level)}>{c.level}</Badge>
+            {practiceStage && <ButtonLink to="/data-path" variant="ghost" size="sm">{practiceStage.mode} · Data path</ButtonLink>}
             <span className="flex items-center gap-1"><Clock size={14} aria-hidden /> About {formatMinutes(c.estimatedMinutes)}</span>
             <StatusBadge status={status} />
           </div>
@@ -104,7 +107,7 @@ export default function ChallengeDetail() {
               <ul className="space-y-1 text-sm text-text-2">{c.tools.map((t) => <li key={t}>{t}</li>)}</ul>
             </Card>
           )}
-          {progress && <p className="text-[13px] text-text-3">{progress.hintsRevealed} of 3 hints revealed · {progress.stepsDone.length} of {c.steps.length} steps ticked</p>}
+          {progress && <p className="text-[13px] text-text-3">{c.hints.length ? `${progress.hintsRevealed} of ${c.hints.length} hints revealed` : 'No written hints'} · {progress.stepsDone.length} of {c.steps.length} steps ticked</p>}
         </div>
       </div>
     </>
