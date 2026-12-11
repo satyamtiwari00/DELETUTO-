@@ -9,7 +9,7 @@ DOLOOP is an all-skills practical learning platform. Learners pick a skill, take
 
 | Area | What is implemented |
 | --- | --- |
-| Skills | 10 domains, 36 subskills, 23 practical challenges (Beginner, Intermediate, Advanced) in local JSON |
+| Skills | 10 domains, 36 subskills, 25 practical challenges (Beginner, Intermediate, Advanced) in local JSON |
 | Flow | Dashboard → Explore → Skill details (subskill, difficulty) → Challenge details → Workspace → Submission → Evaluation → Revise or Complete → Portfolio |
 | Workspace | Brief, step checklist, deliverables, author-written progressive hints, private notes, embedded AI Mentor |
 | AI Mentor | Chat with history, modes (ask, explain simply, debugging, project guidance), 3-level progressive hints, English, loading, error and retry states, labelled demo mode |
@@ -149,3 +149,5 @@ The persistence code is isolated in `src/store/AppStore.tsx`. Moving to Supabase
 - Not done: an actual deployment to Vercel (the function follows Vercel's documented Node function format, but this was not run there), an automated accessibility audit, and testing on Safari and real phones.
 
 For design references and theme tokens, see [Interface theme](docs/interface-theme.md).
+
+The **Data practice path** links guided chart practice, a one-hint independent brief, and a no-written-hints transfer brief. The two new stages have a browser-only dataset check; it does not inspect charts, code, or written reasoning.

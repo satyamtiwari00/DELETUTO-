@@ -11,9 +11,11 @@ import { MentorChat } from '../components/MentorChat'
 import { StatusBadge } from '../components/StatusBadge'
 import { cn } from '../lib/utils'
 import { TRIAGE_CHALLENGE_ID } from '../lib/triageLab'
+import { DataPracticeCheck } from '../components/DataPracticeCheck'
+import { exercises } from '../lib/dataPractice'
 import { TriageLab } from '../components/TriageLab'
 
-type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage'
+type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check'
 
 export default function Workspace() {
   const { id } = useParams()
@@ -36,7 +38,9 @@ export default function Workspace() {
 
   const last = latestResult(p)
   const triage = c.id === TRIAGE_CHALLENGE_ID
-  const activeTab = tab === 'triage' && !triage ? 'brief' : tab
+  const dataCheck = !!exercises[c.id]
+  const hintCount = c.hints.length
+  const activeTab = (tab === 'triage' && !triage) || (tab === 'data-check' && !dataCheck) || (tab === 'hints' && !hintCount) ? 'brief' : tab
   const priorSubmission = latestSubmission(p)
   const draft = p.draft ?? (priorSubmission && {
     url: priorSubmission.url, explanation: priorSubmission.explanation, evidence: priorSubmission.evidence,
@@ -66,7 +70,7 @@ export default function Workspace() {
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-text-2">Completed {p.completedAt ? formatDate(p.completedAt) : ''}. The workspace is read-only.</p><ButtonLink to={`/portfolio/${c.id}`} variant="primary" size="sm">Open in portfolio</ButtonLink></Card>
       )}
       {p.status === 'revision' && last && (
-        <Card className="mb-6 border-[rgba(224,168,71,0.35)] p-5" as="section">
+        <Card className="mb-6 border-warn/35 p-5" as="section">
           <h2 className="mb-1 text-base">Revision {p.submissions.length + 1}: what to improve</h2>
           <p className="mb-3 text-[13px] text-text-3">From the feedback on version {last.submission.version}.</p>
           <ul className="list-disc space-y-1 pl-5 text-sm text-text-2">
@@ -80,15 +84,22 @@ export default function Workspace() {
           <Card as="section">
             <div className="px-3"><Tabs<Tab> idPrefix="ws" value={activeTab} onChange={setTab} tabs={[
               { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'AI response check' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
-              { value: 'deliverables', label: 'Deliverables' }, { value: 'hints', label: `Hints ${p.hintsRevealed}/3` },
+              { value: 'deliverables', label: 'Deliverables' }, ...(hintCount ? [{ value: 'hints' as const, label: `Hints ${p.hintsRevealed}/${hintCount}` }] : []),
+              ...(dataCheck ? [{ value: 'data-check' as const, label: 'Dataset check' }] : []),
             ]} /></div>
             <div id="ws-panel" role="tabpanel" aria-labelledby={`ws-tab-${activeTab}`} className="p-6">
               {activeTab === 'triage' && triage && (
                 <TriageLab runs={p.triageRuns} evidence={draft?.evidence ?? ''} locked={locked} submitTo={`/submit/${c.id}`}
                   onRun={saveTriageRun} onEvidence={(evidence) => saveDraft(c.id, { ...draft, evidence })} />
               )}
+              {activeTab === 'data-check' && dataCheck && <DataPracticeCheck challengeId={c.id} locked={locked}
+                evidence={draft?.evidence ?? ''} onEvidence={evidence => saveDraft(c.id, { ...draft, evidence })} />}
               {activeTab === 'brief' && (
                 <div className="space-y-5">
+                  {dataCheck && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
+                    <p className="mb-3 text-sm text-text-2">{hintCount ? 'Try your own method before looking at the optional hint.' : 'This transfer stage has no written hints. Try your own method first.'} Then check your numbers and choice.</p>
+                    <Button size="sm" onClick={() => { setTab('data-check'); document.getElementById('ws-tab-data-check')?.focus() }}>Open dataset check</Button>
+                  </div>}
                   {triage && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
                     <p className="mb-3 text-sm leading-6 text-text-2">Test your AI response on six customer messages. Compare what changed between attempts.</p>
                     <Button size="sm" onClick={() => { setTab('triage'); document.getElementById('ws-tab-triage')?.focus() }}>Open AI response check</Button>
@@ -108,7 +119,7 @@ export default function Workspace() {
                       const done = p.stepsDone.includes(s.id)
                       return (
                         <li key={s.id}>
-                          <label className={cn('flex cursor-pointer gap-3 rounded-card border p-4 transition-colors duration-150', done ? 'border-[rgba(107,149,255,0.4)] bg-ink-raised' : 'border-ink-line hover:border-ink-lineStrong', locked && 'cursor-default')}>
+                          <label className={cn('flex cursor-pointer gap-3 rounded-card border p-4 transition-colors duration-150', done ? 'border-accent/40 bg-ink-raised' : 'border-ink-line hover:border-ink-lineStrong', locked && 'cursor-default')}>
                             <input type="checkbox" checked={done} disabled={locked} onChange={() => toggleStep(c.id, s.id)} className="mt-1 size-4 accent-accent" />
                             <span><span className="block text-text"><span className="tabular mr-2 font-mono text-[13px] text-text-3">{i + 1}</span>{s.title}</span><span className="mt-1 block text-sm text-text-2">{s.detail}</span></span>
                           </label>
@@ -126,15 +137,15 @@ export default function Workspace() {
               )}
               {activeTab === 'hints' && (
                 <div>
-                  <p className="mb-4 text-sm text-text-2">Hints are written by the challenge author and go from a nudge to a partial example. Using them does not affect your score. The mentor's Hint button gives hints tied to your own work.</p>
+                  <p className="mb-4 text-sm text-text-2">Written hints are optional. Using them does not affect your score. The mentor's Hint button gives hints tied to your own work.</p>
                   <ol className="space-y-3">
                     {c.hints.slice(0, p.hintsRevealed).map((h, i) => (
                       <li key={i} className="rounded-card border border-ink-line bg-ink-raised p-4 text-sm"><Badge tone="teal">Hint {i + 1}</Badge><p className="mt-2 text-text-2">{h}</p></li>
                     ))}
                   </ol>
-                  {p.hintsRevealed < 3 ? (
-                    <Button className="mt-4" disabled={locked} onClick={() => revealHint(c.id)}><Lightbulb size={16} aria-hidden /> Reveal hint {p.hintsRevealed + 1} of 3</Button>
-                  ) : <p className="mt-4 flex items-center gap-2 text-sm text-text-3"><Check size={14} aria-hidden /> All three hints revealed.</p>}
+                  {p.hintsRevealed < hintCount ? (
+                    <Button className="mt-4" disabled={locked} onClick={() => revealHint(c.id)}><Lightbulb size={16} aria-hidden /> Reveal hint {p.hintsRevealed + 1} of {hintCount}</Button>
+                  ) : <p className="mt-4 flex items-center gap-2 text-sm text-text-3"><Check size={14} aria-hidden /> All written hints revealed.</p>}
                 </div>
               )}
             </div>

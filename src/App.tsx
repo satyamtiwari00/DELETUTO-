@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { PageSkeleton } from './components/ui'
 
+const DataPath = lazy(() => import('./pages/DataPath'))
 const Guided = lazy(() => import('./pages/Guided'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Explore = lazy(() => import('./pages/Explore'))
@@ -25,6 +26,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Dashboard />} />
           <Route path="level-1" element={<Guided />} />
+          <Route path="data-path" element={<DataPath />} />
           <Route path="explore" element={<Explore />} />
           <Route path="explore/:domainId" element={<SkillDetails />} />
           <Route path="challenges" element={<Library />} />
