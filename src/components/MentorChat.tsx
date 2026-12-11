@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Lightbulb, Loader2, RotateCcw, SendHorizonal, Trash2 } from 'lucide-react'
-import type { Challenge, ChatMessage, Language, MentorMode } from '../types'
+import type { Challenge, ChatMessage, MentorMode } from '../types'
 import { useApp } from '../store/AppStore'
 import { getMentorProvider, MentorError } from '../services/mentor'
 import { cn, uid } from '../lib/utils'
@@ -12,13 +12,6 @@ const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
   { value: 'simple', label: 'Explain simply' },
   { value: 'debug', label: 'Debugging' },
   { value: 'guide', label: 'Project guidance' },
-]
-
-const LANGS: { value: Language; label: string }[] = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'en', label: 'English' },
-  { value: 'hi', label: 'हिन्दी' },
-  { value: 'hinglish', label: 'Hinglish' },
 ]
 
 const MAX_CHARS = 2000
@@ -53,7 +46,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     setError(null)
     try {
       const out = await getMentorProvider(settings.demoMode).send(
-        { mode: useMode, language: settings.language, hintLevel: level, history, challenge },
+        { mode: useMode, language: 'en', hintLevel: level, history, challenge },
         controller.signal,
       )
       const reply: ChatMessage = { id: uid(), role: 'assistant', content: out.reply, at: new Date().toISOString(), source: out.source, model: out.model, mode: useMode }
@@ -99,15 +92,6 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     <div className="flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-line p-3">
         <Segmented label="Mentor mode" value={mode} options={MODES} onChange={setMode} />
-        <div className="flex items-center gap-2">
-          <label htmlFor={`lang-${chatKey}`} className="text-[13px] text-text-3">Language</label>
-          <select
-            id={`lang-${chatKey}`} value={settings.language} onChange={(e) => updateSettings({ language: e.target.value as Language })}
-            className="field h-8 w-auto py-0 text-[13px]"
-          >
-            {LANGS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-          </select>
-        </div>
       </div>
 
       {settings.demoMode && (

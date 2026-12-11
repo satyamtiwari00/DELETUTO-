@@ -5,8 +5,8 @@ const STORAGE_LIMIT = 60 * 1024 * 1024
 const DB = 'doloop-evidence'
 const STORE = 'versions'
 export const ACCEPT = '.png,.jpg,.jpeg,.webp,.pdf'
-export const STORAGE_ERROR = 'इस ब्राउज़र में फ़ाइलें पढ़ या सहेज नहीं पाए।'
-export const QUOTA_ERROR = 'इस ब्राउज़र में दूलूप की प्रमाण फ़ाइलों की ६० एमबी सीमा पूरी हो गई है।'
+export const STORAGE_ERROR = 'This browser could not read or save evidence files.'
+export const QUOTA_ERROR = 'DOLOOP has reached its 60 MB local evidence limit in this browser.'
 type Kind = 'image/png' | 'image/jpeg' | 'image/webp' | 'application/pdf'
 export interface EvidenceFile { id: string; name: string; kind: Kind; blob: Blob }
 interface Slot { challenge: string; version: number; files: EvidenceFile[]; bytes: number }
@@ -26,9 +26,9 @@ export function identifyEvidence(name: string, bytes: Uint8Array): Kind | undefi
   if (kind === 'application/pdf' && match(bytes, [37,80,68,70,45])) return kind
 }
 export async function prepareEvidence(file: File): Promise<EvidenceFile> {
-  if (file.size > FILE_LIMIT || file.size < 1) throw new Error('हर फ़ाइल ४ एमबी या उससे छोटी होनी चाहिए और खाली नहीं हो सकती।')
+  if (file.size > FILE_LIMIT || file.size < 1) throw new Error('Each file must be non-empty and at most 4 MB.')
   const kind = identifyEvidence(file.name, new Uint8Array(await file.slice(0, 12).arrayBuffer()))
-  if (!kind) throw new Error('केवल सही पीएनजी, जेपीईजी, वेबपी या पीडीएफ़ फ़ाइल जोड़ सकते हो।')
+  if (!kind) throw new Error('Only valid PNG, JPEG, WebP or PDF files can be added.')
   // Use the checked type, not the supplied MIME type or an external URL.
   const name = file.name.replace(/[\/\\\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '_')
   const dot = name.lastIndexOf('.')

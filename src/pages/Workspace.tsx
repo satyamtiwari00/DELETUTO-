@@ -79,7 +79,7 @@ export default function Workspace() {
         <div className="min-w-0 space-y-6">
           <Card as="section">
             <div className="px-3"><Tabs<Tab> idPrefix="ws" value={activeTab} onChange={setTab} tabs={[
-              { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'एआई जाँच' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
+              { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'AI response check' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
               { value: 'deliverables', label: 'Deliverables' }, { value: 'hints', label: `Hints ${p.hintsRevealed}/3` },
             ]} /></div>
             <div id="ws-panel" role="tabpanel" aria-labelledby={`ws-tab-${activeTab}`} className="p-6">
@@ -89,9 +89,9 @@ export default function Workspace() {
               )}
               {activeTab === 'brief' && (
                 <div className="space-y-5">
-                  {triage && <div lang="hi" className="rounded-card border border-ink-line bg-ink-raised p-4">
-                    <p className="mb-3 text-sm leading-6 text-text-2">छह ग्राहक संदेशों पर अपने एआई के जवाब की जाँच करो। देखो पहली और अगली कोशिश में क्या बदला।</p>
-                    <Button size="sm" onClick={() => { setTab('triage'); document.getElementById('ws-tab-triage')?.focus() }}>एआई जाँच खोलो</Button>
+                  {triage && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
+                    <p className="mb-3 text-sm leading-6 text-text-2">Test your AI response on six customer messages. Compare what changed between attempts.</p>
+                    <Button size="sm" onClick={() => { setTab('triage'); document.getElementById('ws-tab-triage')?.focus() }}>Open AI response check</Button>
                   </div>}
                   <div><h2 className="mb-1.5 text-base">Context</h2><p className="text-text-2">{c.context}</p></div>
                   <div><h2 className="mb-1.5 text-base">Objective</h2><p className="text-text-2">{c.objective}</p></div>

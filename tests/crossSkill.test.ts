@@ -14,7 +14,7 @@ describe('one project across several skills', () => {
     expect(challenges.filter(c => c.id === mission.id)).toEqual([mission])
   })
   it('defines checkable work for each skill and uses the existing rubric', () => {
-    expect(mission.language).toBe('hi')
+    expect(mission.title).toBe('Make a 30-second educational video')
     expect(mission.steps).toHaveLength(6)
     expect(mission.deliverables.map(x => x.id)).toEqual(['video', 'sources', 'plan'])
     expect(mission.criteria.reduce((total, x) => total + x.weight, 0)).toBe(100)

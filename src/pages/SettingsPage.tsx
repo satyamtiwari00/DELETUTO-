@@ -2,7 +2,6 @@ import { clearEvidence } from '../lib/localEvidence'
 import { useState } from 'react'
 import { useApp } from '../store/AppStore'
 import { useMentorStatus } from '../lib/useMentorStatus'
-import type { Language } from '../types'
 import { Badge, Button, Card, ConfirmDialog, Field, PageHeader, TextInput } from '../components/ui'
 import { useToast } from '../components/Toast'
 
@@ -55,13 +54,6 @@ export default function SettingsPage() {
           <Field label="Display name" hint="Shown on your overview and portfolio.">
             {(f) => <TextInput {...f} aria-describedby={f.describedBy} maxLength={60} value={settings.displayName} onChange={(e) => updateSettings({ displayName: e.target.value })} />}
           </Field>
-          <Field label="Mentor language" hint="Hinglish means Hindi written in English letters, mixed with English terms.">
-            {(f) => (
-              <select {...f} aria-describedby={f.describedBy} value={settings.language} onChange={(e) => updateSettings({ language: e.target.value as Language })} className="field h-10">
-                <option value="auto">Match my message</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option>
-              </select>
-            )}
-          </Field>
         </Card>
 
         <Card className="p-6" as="section">
@@ -77,8 +69,8 @@ export default function SettingsPage() {
         <Card className="p-6" as="section">
           <h2 className="mb-1 text-base">Your data</h2>
           <p className="mb-4 text-sm text-text-2">Progress, notes, submissions and mentor chats live in this browser's local storage. Clearing site data removes them, so export a copy now and then.</p>
-          <p lang="hi" className="mb-4 text-sm text-text-2">जानकारी की प्रति में प्रमाण फ़ाइलें नहीं आतीं। उन्हें पहले अपने काम वाले पन्ने से अलग डाउनलोड कर लो।</p>
-          {deleteError && <p lang="hi" role="alert" className="mb-4 text-sm text-bad">प्रमाण फ़ाइलें नहीं मिटा पाए। बाकी जानकारी भी नहीं हटाई गई।</p>}
+          <p className="mb-4 text-sm text-text-2">The data export does not include evidence files. Download them separately from your project first.</p>
+          {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Evidence files could not be deleted. Your other data was not removed.</p>}
           <div className="flex flex-wrap gap-3">
             <Button onClick={download}>Export data (JSON)</Button>
             <Button variant="danger" disabled={deleting} onClick={() => { setDeleteError(false); setConfirm(true) }}>Delete all data</Button>

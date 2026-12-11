@@ -31,7 +31,6 @@ export interface Challenge {
   domainId: string
   subskillId: string
   level: Level
-  language?: 'hi'
   relatedSkills?: { domainId: string; subskillId: string; label: string }[]
   context: string
   objective: string
@@ -45,7 +44,7 @@ export interface Challenge {
 
 export type Status = 'in_progress' | 'submitted' | 'revision' | 'completed'
 export type Visibility = 'private' | 'portfolio'
-export type Language = 'auto' | 'en' | 'hi' | 'hinglish'
+export type Language = 'en'
 export type MentorMode = 'ask' | 'simple' | 'debug' | 'guide' | 'hint'
 
 export interface AiUseDisclosure {

@@ -9,7 +9,7 @@ PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
 PDF = b"%PDF-1.7\n%%EOF\n"
 DRAFT = "मैंने चेकलिस्ट बनाई और देखा कि दोबारा खोलने पर भी मेरी सूची बची रही।"
 EXPLANATION = "I designed and tested a study checklist in my browser. I added an input to create a task and a checkbox to complete it. I tested refreshing the page and rejecting blank text. I would like to add a button to clear finished tasks and a label to explain how many are left."
-ATTACH = "स्क्रीनशॉट या पीडीएफ़ जोड़ो"
+ATTACH = "Add screenshots or PDFs"
 
 with sync_playwright() as p:
     launch = {"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}
@@ -24,14 +24,14 @@ with sync_playwright() as p:
         def attach(name, mime, buf):
             page.get_by_label(ATTACH).set_input_files({"name": name, "mimeType": mime, "buffer": buf})
         attach("not-a-picture.png", "image/png", b"<svg onload='void(0)'></svg>")
-        expect(page.get_by_role("alert")).to_contain_text("केवल सही")
+        expect(page.get_by_role("alert")).to_contain_text("Only valid")
         attach("huge.png", "image/png", b"A" * (4 * 1024 * 1024 + 1))
-        expect(page.get_by_role("alert")).to_contain_text("४ एमबी")
+        expect(page.get_by_role("alert")).to_contain_text("4 MB")
         attach("first.png", "image/png", PNG)
         expect(page.get_by_text("first.png", exact=True)).to_be_visible()
         page.reload()
-        page.get_by_role("button", name="चित्र की झलक देखो").click()
-        expect(page.get_by_alt_text("first.png की झलक")).to_be_visible()
+        page.get_by_role("button", name="Preview image").click()
+        expect(page.get_by_alt_text("Preview of first.png")).to_be_visible()
         page.get_by_role("textbox", name="Written explanation").fill(EXPLANATION)
         page.get_by_role("textbox", name="Evidence description").fill(DRAFT)
         page.get_by_role("radio", name="I did not use AI for this project").check()
@@ -42,13 +42,13 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Revise project").click()
         page.get_by_role("button", name="Submit project").click()
         expect(page.get_by_text("first.png", exact=True)).to_be_visible()
-        page.get_by_role("button", name="इस मसौदे से first.png हटाओ").click()
+        page.get_by_role("button", name="Remove first.png from this draft").click()
         expect(page.get_by_text("first.png", exact=True)).to_have_count(0)
         page.reload()
-        expect(page.get_by_text("इस संस्करण में कोई फ़ाइल नहीं है।")).to_be_visible()
+        expect(page.get_by_text("This version has no files.")).to_be_visible()
         attach("review.pdf", "application/pdf", PDF)
         expect(page.get_by_text("review.pdf", exact=True)).to_be_visible()
-        expect(page.get_by_role("button", name="चित्र की झलक देखो")).to_have_count(0)
+        expect(page.get_by_role("button", name="Preview image")).to_have_count(0)
         page.get_by_role("checkbox", name=re.compile("Working checklist")).check()
         page.get_by_role("checkbox", name=re.compile("Three test outcomes")).check()
         page.get_by_role("checkbox", name=re.compile("I understand")).check()
@@ -58,10 +58,10 @@ with sync_playwright() as p:
         page.get_by_role("dialog").get_by_role("button", name="Mark complete").click()
         expect(page).to_have_url(re.compile("/portfolio/study-checklist-web$"))
         expect(page.get_by_text("review.pdf", exact=True)).to_be_visible()
-        page.get_by_label("किस संस्करण की फ़ाइलें देखनी हैं?").select_option("1")
+        page.get_by_label("Which version's files do you want to view?").select_option("1")
         expect(page.get_by_text("first.png", exact=True)).to_be_visible()
         with page.expect_download() as d:
-            page.get_by_role("button", name="डाउनलोड करो").click()
+            page.get_by_role("button", name="Download").click()
         assert d.value.suggested_filename == "first.png"
         assert d.value.path().read_bytes() == PNG
         assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
