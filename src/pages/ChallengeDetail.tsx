@@ -38,12 +38,17 @@ export default function ChallengeDetail() {
       <header className="mb-8 flex flex-wrap items-start justify-between gap-6">
         <div className="max-w-3xl">
           <p className="mb-3 flex items-center gap-2 text-[13px] text-text-3"><DomainIcon name={domain?.icon ?? ''} size={16} /> {domain?.name} · {getSubskill(c.domainId, c.subskillId)?.name}</p>
-          <h1 className="text-[28px] leading-[1.15] sm:text-[32px]">{c.title}</h1>
+          <h1 lang={c.language} className="text-[28px] leading-[1.15] sm:text-[32px]">{c.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[13px] text-text-3">
             <Badge tone={levelTone(c.level)}>{c.level}</Badge>
             <span className="flex items-center gap-1"><Clock size={14} aria-hidden /> About {formatMinutes(c.estimatedMinutes)}</span>
             <StatusBadge status={status} />
           </div>
+          {!!c.relatedSkills?.length && (
+            <div className="mt-4 flex flex-wrap gap-2" lang="hi" aria-label="इस काम में इस्तेमाल होने वाले दूसरे कौशल">
+              {c.relatedSkills.map(skill => <Badge tone="teal" key={skill.subskillId}>{skill.label}</Badge>)}
+            </div>
+          )}
           <div className="mt-5"><LoopStages status={status} /></div>
         </div>
         <Button variant="primary" size="lg" onClick={primary}>{label}</Button>
@@ -53,9 +58,9 @@ export default function ChallengeDetail() {
         <div className="space-y-6">
           <Card className="p-6" as="section">
             <h2 className="mb-2 text-base">Context</h2>
-            <p className="text-text-2">{c.context}</p>
+            <p lang={c.language} className="text-text-2">{c.context}</p>
             <h2 className="mb-2 mt-6 text-base">Objective</h2>
-            <p className="text-text-2">{c.objective}</p>
+            <p lang={c.language} className="text-text-2">{c.objective}</p>
           </Card>
 
           <Card className="p-6" as="section">
@@ -64,7 +69,7 @@ export default function ChallengeDetail() {
               {c.steps.map((s, i) => (
                 <li key={s.id} className="flex gap-3">
                   <span className="tabular mt-0.5 w-5 shrink-0 font-mono text-[13px] text-text-3">{i + 1}</span>
-                  <div><p className="text-text">{s.title}</p><p className="text-sm text-text-2">{s.detail}</p></div>
+                  <div lang={c.language}><p className="text-text">{s.title}</p><p className="text-sm text-text-2">{s.detail}</p></div>
                 </li>
               ))}
             </ol>
@@ -74,7 +79,7 @@ export default function ChallengeDetail() {
             <h2 className="mb-4 text-base">Deliverables</h2>
             <ul className="space-y-3">
               {c.deliverables.map((d) => (
-                <li key={d.id}><p className="text-text">{d.label}</p><p className="text-sm text-text-2">{d.detail}</p></li>
+                <li key={d.id} lang={c.language}><p className="text-text">{d.label}</p><p className="text-sm text-text-2">{d.detail}</p></li>
               ))}
             </ul>
           </Card>
@@ -86,7 +91,7 @@ export default function ChallengeDetail() {
             <p className="mb-4 text-[13px] text-text-3">Scored 0 to 4 per criterion. Pass needs 70% overall and at least 2 on every criterion.</p>
             <ul className="space-y-4">
               {c.criteria.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} lang={c.language}>
                   <p className="flex justify-between gap-3 text-text"><span>{r.label}</span><span className="tabular font-mono text-[13px] text-text-3">{r.weight}%</span></p>
                   <p className="text-sm text-text-2">{r.description}</p>
                 </li>
