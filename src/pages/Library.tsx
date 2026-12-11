@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { challenges, domains } from '../data'
+import { challengeMatchesSkill, challenges, domains } from '../data'
 import { useApp } from '../store/AppStore'
 import { LEVELS, type Level } from '../types'
 import { Button, EmptyState, PageHeader, Segmented, TextInput } from '../components/ui'
@@ -28,7 +28,7 @@ export default function Library() {
   const needle = q.trim().toLowerCase()
   const shown = challenges.filter(
     (c) =>
-      (!domain || c.domainId === domain) &&
+      challengeMatchesSkill(c, domain) &&
       (!level || c.level === level) &&
       (!status || statusOf(c.id) === status) &&
       (!needle || `${c.title} ${c.objective} ${c.context}`.toLowerCase().includes(needle)),

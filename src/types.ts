@@ -31,6 +31,8 @@ export interface Challenge {
   domainId: string
   subskillId: string
   level: Level
+  language?: 'hi'
+  relatedSkills?: { domainId: string; subskillId: string; label: string }[]
   context: string
   objective: string
   estimatedMinutes: number

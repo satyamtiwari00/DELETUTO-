@@ -27,12 +27,13 @@ export function ChallengeCard({ challenge: c }: { challenge: Challenge }) {
         </span>
         <StatusBadge status={status} />
       </div>
-      <h3 className="mt-3 text-base leading-6 text-text">{c.title}</h3>
-      <p className="mt-2 line-clamp-2 text-sm text-text-2">{c.objective}</p>
+      <h3 lang={c.language} className="mt-3 text-base leading-6 text-text">{c.title}</h3>
+      <p lang={c.language} className="mt-2 line-clamp-2 text-sm text-text-2">{c.objective}</p>
       <div className="mt-auto pt-5">
         <div className="mb-4"><LoopStages status={status} compact /></div>
-        <div className="flex items-center gap-3 text-[13px] text-text-3">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] text-text-3">
           <Badge tone={levelTone(c.level)}>{c.level}</Badge>
+          {!!c.relatedSkills?.length && <Badge tone="teal"><span lang="hi">कई कौशल</span></Badge>}
           <span className="flex items-center gap-1"><Clock size={14} strokeWidth={1.5} aria-hidden /> {formatMinutes(c.estimatedMinutes)}</span>
         </div>
       </div>

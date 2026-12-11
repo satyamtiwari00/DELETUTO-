@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { challenges, domains } from '../data'
+import { challengesFor, domains } from '../data'
 import { useApp } from '../store/AppStore'
 import { Button, Card, EmptyState, PageHeader, ProgressBar, TextInput } from '../components/ui'
 import { DomainIcon } from '../components/domainIcons'
@@ -30,7 +30,7 @@ export default function Explore() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((d) => {
-            const total = challenges.filter((c) => c.domainId === d.id)
+            const total = challengesFor({ domainId: d.id })
             const done = total.filter((c) => state.progress[c.id]?.status === 'completed').length
             return (
               <li key={d.id}>
