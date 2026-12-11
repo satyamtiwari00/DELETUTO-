@@ -22,7 +22,10 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Start challenge").click()
         page.get_by_role("button", name="Submit project").click()
         def attach(name, mime, buf):
-            page.get_by_label(ATTACH).set_input_files({"name": name, "mimeType": mime, "buffer": buf})
+            picker = page.get_by_label(ATTACH)
+            # Playwright can set files on a disabled picker; a learner cannot.
+            expect(picker).to_be_enabled()
+            picker.set_input_files({"name": name, "mimeType": mime, "buffer": buf})
         attach("not-a-picture.png", "image/png", b"<svg onload='void(0)'></svg>")
         expect(page.get_by_role("alert")).to_contain_text("Only valid")
         attach("huge.png", "image/png", b"A" * (4 * 1024 * 1024 + 1))
