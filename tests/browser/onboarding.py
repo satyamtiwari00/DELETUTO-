@@ -1,0 +1,36 @@
+"""Playwright learner check against DOLOOP_TEST_URL."""
+import os
+from playwright.sync_api import expect, sync_playwright
+
+BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:5173")
+with sync_playwright() as p:
+    args = {"args": ["--no-sandbox"]}
+    if os.environ.get("CHROMIUM_PATH"):
+        args["executable_path"] = os.environ["CHROMIUM_PATH"]
+    browser = p.chromium.launch(**args)
+    for width in (360, 1366):
+        context = browser.new_context(viewport={"width": width, "height": 900})
+        page = context.new_page()
+        page.goto(BASE)
+        expect(page.get_by_role("heading", name="ट्यूटोरियल देख लिया? अब खुद कुछ बनाओ।")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+        page.get_by_role("button", name="जोड़ो").click()
+        expect(page.get_by_role("alert")).to_contain_text("खाली काम नहीं जुड़ता")
+        page.get_by_label("पढ़ाई का काम").fill("गणित के पाँच सवाल")
+        page.get_by_label("पढ़ाई का काम").press("Enter")
+        box = page.get_by_role("checkbox", name="गणित के पाँच सवाल")
+        expect(box).to_be_visible()
+        box.check()
+        expect(page.get_by_text("जाँच सफल:", exact=False)).to_be_visible()
+        assert page.evaluate("!localStorage.getItem('doloop:v1')?.includes('गणित के पाँच सवाल')")
+        page.get_by_role("link", name="पहला स्तर शुरू करो").click()
+        expect(page.get_by_role("heading", name="Level 1 · Guided")).to_be_visible()
+        page.get_by_role("heading", name="Build a study checklist").locator("..").get_by_role("link", name="Read project brief").click()
+        page.get_by_role("button", name="Start challenge").click()
+        expect(page.get_by_role("heading", name="Build a study checklist")).to_be_visible()
+        page.goto(BASE)
+        expect(page.get_by_role("heading", name="Overview")).to_be_visible()
+        expect(page.get_by_role("link", name="Open workspace")).to_be_visible()
+        expect(page.get_by_role("heading", name="ट्यूटोरियल देख लिया? अब खुद कुछ बनाओ।")).to_have_count(0)
+        context.close()
+    print("First-visit demo, Level 1 start, and returning overview verified at 360px and 1366px.")

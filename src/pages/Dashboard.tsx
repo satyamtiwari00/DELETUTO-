@@ -6,7 +6,7 @@ import { formatDate, formatMinutes, todayLabel } from '../lib/utils'
 import { ButtonLink, Card, EmptyState, PageHeader, ProgressBar } from '../components/ui'
 import { LoopStages } from '../components/LoopStages'
 import { ChallengeCard } from '../components/ChallengeCard'
-import { guidedTracks } from '../lib/guided'
+import { FirstProjectIntro } from '../components/FirstProjectIntro'
 import { StatusBadge } from '../components/StatusBadge'
 import { DomainIcon } from '../components/domainIcons'
 
@@ -26,22 +26,7 @@ export default function Dashboard() {
   const list = Object.values(state.progress)
   const name = state.settings.displayName.trim()
 
-  if (list.length === 0) {
-    const starters = guidedTracks.flatMap(({ id }) => { const challenge = getChallenge(id); return challenge ? [challenge] : [] })
-    return (
-      <>
-        <PageHeader title={name ? `${name}'s overview` : 'Overview'} subtitle={todayLabel()} />
-        <EmptyState
-          title="Pick a skill, build something, keep the proof"
-          body="DOLOOP is organised around practical challenges. Each one has a brief, a rubric you can read before you start, and a project you can show afterwards."
-          action={<><ButtonLink to="/level-1" variant="primary">Start Level 1 <ArrowRight size={16} aria-hidden /></ButtonLink><ButtonLink to="/challenges">Browse challenges</ButtonLink></>}
-          icon={<LoopStages status="not_started" />}
-        />
-        <h2 className="mb-4 mt-10 text-lg">Good first challenges</h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{starters.map((c) => <ChallengeCard key={c.id} challenge={c} />)}</div>
-      </>
-    )
-  }
+  if (list.length === 0) return <FirstProjectIntro />
 
   const byUpdated = [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const active = byUpdated.filter((p) => p.status !== 'completed')
