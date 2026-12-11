@@ -61,7 +61,7 @@ export default function SettingsPage() {
           <p className="mb-4 text-sm text-text-2">The live mentor runs on the server and reads its key from the NVIDIA_NIM_API_KEY environment variable. The browser never sees the key. This check only asks the server whether a key is set, it does not test the key.</p>
           <div className="mb-5 flex flex-wrap items-center gap-3">{statusBadge}<Button size="sm" onClick={() => void recheck()}>Check again</Button></div>
           <label className="flex cursor-pointer gap-3">
-            <input type="checkbox" className="mt-1 size-4 accent-[#6b95ff]" checked={settings.demoMode} onChange={(e) => updateSettings({ demoMode: e.target.checked })} />
+            <input type="checkbox" className="mt-1 size-4 accent-accent" checked={settings.demoMode} onChange={(e) => updateSettings({ demoMode: e.target.checked })} />
             <span><span className="block text-text">Demo mode</span><span className="block text-sm text-text-2">Replies come from fixed local guidance, not an AI model, and are labelled as demo. Useful when no key is configured.</span></span>
           </label>
         </Card>

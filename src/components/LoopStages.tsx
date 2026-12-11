@@ -18,7 +18,7 @@ export function stageIndex(status: Status | 'not_started'): number {
 export function LoopStages({ status, compact = false }: { status: Status | 'not_started'; compact?: boolean }) {
   const current = stageIndex(status)
   return (
-    <ol className="flex items-center" aria-label={`Stage ${current + 1} of 5: ${STAGES[current]}`}>
+    <ol className="flex flex-wrap items-center gap-y-2" aria-label={`Stage ${current + 1} of 5: ${STAGES[current]}`}>
       {STAGES.map((s, i) => {
         const done = i < current || status === 'completed'
         const on = i === current && status !== 'completed'
@@ -29,7 +29,7 @@ export function LoopStages({ status, compact = false }: { status: Status | 'not_
                 className={cn(
                   'block size-2.5 rounded-full border',
                   done && 'border-accent bg-accent',
-                  on && 'border-accent bg-ink-card ring-2 ring-[rgba(107,149,255,0.35)]',
+                  on && 'border-accent bg-ink-card ring-2 ring-accent/35',
                   !done && !on && 'border-ink-lineStrong bg-transparent',
                 )}
               />
@@ -37,7 +37,7 @@ export function LoopStages({ status, compact = false }: { status: Status | 'not_
                 <span className={cn('text-xs', on ? 'text-text' : done ? 'text-text-2' : 'text-text-3')}>{s}</span>
               )}
             </span>
-            {i < STAGES.length - 1 && <span className={cn('mx-2 h-px w-4 sm:w-6', i < current ? 'bg-accent' : 'bg-ink-lineStrong')} aria-hidden />}
+            {i < STAGES.length - 1 && <span className={cn('mx-1.5 h-px w-2 sm:mx-2 sm:w-6', i < current ? 'bg-accent' : 'bg-ink-lineStrong')} aria-hidden />}
           </li>
         )
       })}

@@ -1289,5 +1289,568 @@
       "A book or reliable original source for the fact check",
       "AI is optional. Publishing your work is not required."
     ]
+  },
+  {
+    "id": "library-turnout-chart",
+    "title": "Chart which library session people return to",
+    "domainId": "data",
+    "subskillId": "data-visualisation",
+    "level": "Beginner",
+    "context": "A library is comparing three weekly sessions. The fictional records show Sketching: 12 first visits, 6 returns; Coding: 25 first visits, 8 returns; Chess: 10 first visits, 7 returns. Staff want to know where repeat demand is strongest, not simply where the largest group started.",
+    "objective": "Build a labelled rate chart and explain the difference between the highest return count and the highest return rate.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Enter the records",
+        "detail": "Put sessions, first visits and returns in three columns. Keep the original counts so readers can check the result."
+      },
+      {
+        "id": "s2",
+        "title": "Calculate and chart",
+        "detail": "Divide returns by first visits for each session. Draw a bar chart with a zero baseline, a percentage axis and the original sample sizes beside the labels."
+      },
+      {
+        "id": "s3",
+        "title": "Write a recommendation",
+        "detail": "Name the session you would keep running, distinguish the highest rate from the highest count, and note why one week is not enough to conclude a trend."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Rate chart",
+        "detail": "A chart with three sessions, percentage labels and a zero baseline."
+      },
+      {
+        "id": "d2",
+        "label": "Decision note",
+        "detail": "One recommendation that includes the numerator, denominator and the limitation of a single week."
+      }
+    ],
+    "hints": [
+      "Ask which measure answers repeat demand: number of returns or the share of first-time visitors who returned.",
+      "Use returns ÷ first visits, then format the result as a percentage.",
+      "Coding has more returns than Chess. Compare 8 ÷ 25 with 7 ÷ 10 before making the recommendation."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Correct calculations",
+        "description": "All three rates use the right denominators.",
+        "weight": 40,
+        "improvement": "Put the original counts beside each rate and recalculate any mismatches."
+      },
+      {
+        "id": "r2",
+        "label": "Readable chart",
+        "description": "Labels, units and baseline make the comparison fair.",
+        "weight": 35,
+        "improvement": "Label the axis as return rate and start bars from zero."
+      },
+      {
+        "id": "r3",
+        "label": "Sound interpretation",
+        "description": "The note separates rate from count and acknowledges limits.",
+        "weight": 25,
+        "improvement": "State both leaders and one reason not to generalise from this sample."
+      }
+    ],
+    "tools": [
+      "Spreadsheet or graph paper"
+    ]
+  },
+  {
+    "id": "accessible-event-notice",
+    "title": "Redesign a colour-only event notice",
+    "domainId": "creative",
+    "subskillId": "design-accessibility",
+    "level": "Beginner",
+    "context": "A fictional club announced two workshop slots using only a red dot for unavailable and a green dot for available. Its notice shows 10:00 as unavailable, 14:00 as available, and the sign-up deadline as Friday at 18:00. Some readers missed the statuses and the deadline.",
+    "objective": "Produce a notice whose status labels, deadline and sign-up action remain clear in grayscale and at phone size.",
+    "estimatedMinutes": 35,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Make a rough baseline",
+        "detail": "Sketch the original dot-only notice using the fixed workshop details."
+      },
+      {
+        "id": "s2",
+        "title": "Use more than colour",
+        "detail": "Give each slot a readable status label and add a precise call to action. Group the deadline with the sign-up action."
+      },
+      {
+        "id": "s3",
+        "title": "Check two views",
+        "detail": "Make a grayscale copy and view the design at about 360 pixels wide or the width of a small phone. Record what you checked and what you changed."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Revised notice",
+        "detail": "An image, PDF or clearly legible sketch showing the slots, statuses, deadline and action."
+      },
+      {
+        "id": "d2",
+        "label": "Accessibility check",
+        "detail": "Two observations from the grayscale and narrow-screen checks, including at least one revision."
+      }
+    ],
+    "hints": [
+      "Imagine the dots disappear. What words would still tell a reader what each slot means?",
+      "Put Available or Unavailable on the same line as each time and place the deadline next to the action.",
+      "Shrink the notice or remove colour before reviewing it. Check whether you can still spot the available time and deadline at a glance."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Status without colour",
+        "description": "Both states are identifiable from text or another clear non-colour cue.",
+        "weight": 40,
+        "improvement": "Put a written status directly beside each slot."
+      },
+      {
+        "id": "r2",
+        "label": "Action and hierarchy",
+        "description": "The available time, deadline and next action are easy to find.",
+        "weight": 35,
+        "improvement": "Group the Friday deadline and sign-up instruction."
+      },
+      {
+        "id": "r3",
+        "label": "Review evidence",
+        "description": "The learner describes results of both checks and a corresponding change.",
+        "weight": 25,
+        "improvement": "Record an observation and action from each view."
+      }
+    ],
+    "tools": [
+      "Paper and pen or any design editor",
+      "Phone or browser preview"
+    ]
+  },
+  {
+    "id": "club-room-decision-memo",
+    "title": "Write a one-page room booking recommendation",
+    "domainId": "communication",
+    "subskillId": "decision-memos",
+    "level": "Beginner",
+    "context": "A school club has 28 expected attendees and a budget of 900. Room A costs 600 and seats 24. Room B costs 850, seats 30 and shuts at 17:00. Room C costs 1,050 and seats 40. The event starts at 15:30 and needs 75 minutes plus 15 minutes to tidy up.",
+    "objective": "Recommend one room that fits the constraints and give the committee a fallback and a decision deadline.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "List the hard constraints",
+        "detail": "Write down the budget, seat count and latest time needed. Calculate the finish time, including cleanup."
+      },
+      {
+        "id": "s2",
+        "title": "Compare the options",
+        "detail": "Mark each room pass or fail against each known constraint. Leave any missing detail marked unknown rather than making it up."
+      },
+      {
+        "id": "s3",
+        "title": "Make the decision actionable",
+        "detail": "Lead with your recommendation, explain why the others do not fit, and state one contingency if the preferred room cannot be booked."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "One-page memo",
+        "detail": "The recommendation, its trade-off, a fallback and the decision deadline."
+      },
+      {
+        "id": "d2",
+        "label": "Constraint table",
+        "detail": "An option-by-option comparison with any missing information marked unknown."
+      }
+    ],
+    "hints": [
+      "Separate requirements from nice-to-haves before you compare options.",
+      "Add both the activity and cleanup time to the start time; compare that with Room B's closing time.",
+      "Room B meets the budget and seating constraints with no spare time after cleanup. Make that risk explicit."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Constraint reasoning",
+        "description": "The recommendation respects capacity, budget and the actual end time.",
+        "weight": 45,
+        "improvement": "Show the finish-time calculation alongside each known constraint."
+      },
+      {
+        "id": "r2",
+        "label": "Clear recommendation",
+        "description": "The memo starts with a direct recommendation and compares alternatives succinctly.",
+        "weight": 30,
+        "improvement": "Lead with one sentence saying which room to book and why."
+      },
+      {
+        "id": "r3",
+        "label": "Actionable fallback",
+        "description": "The memo names a feasible next step, owner or decision time.",
+        "weight": 25,
+        "improvement": "Assign someone to confirm availability and name what to do if it falls through."
+      }
+    ],
+    "tools": [
+      "Text editor or paper"
+    ]
+  },
+  {
+    "id": "checklist-qa-pass",
+    "title": "Test a study checklist and write a QA handoff",
+    "domainId": "software",
+    "subskillId": "product-qa",
+    "level": "Intermediate",
+    "context": "A classmate has built a study checklist. A teacher wants to know whether students can create tasks, mark tasks done, and recover progress after a reload. Use your Level 1 checklist prototype or any local checklist you have permission to test. The DOLOOP Try a study checklist demo is deliberately temporary, so do not assume persistence is required there.",
+    "objective": "Run six practical test cases, compare actual and expected results, then write a reproducible handoff for the highest-priority issue or risk.",
+    "estimatedMinutes": 40,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Define expected behaviour",
+        "detail": "Write the intended behaviour for adding, completing and reloading tasks. Note the environment and which features are actually promised."
+      },
+      {
+        "id": "s2",
+        "title": "Test without real data",
+        "detail": "Use fictional tasks. Cover blank input, a normal entry, completion, duplicate entries, reload, and a narrow screen or keyboard-only use."
+      },
+      {
+        "id": "s3",
+        "title": "Write the handoff",
+        "detail": "Record observed behaviour and pass/fail for all six. For a failure include exact steps, expected versus actual and user impact. If all pass, record that and document one remaining risk instead of inventing a bug."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Test matrix",
+        "detail": "Six named cases with environment, expected, actual and pass/fail results."
+      },
+      {
+        "id": "d2",
+        "label": "QA handoff",
+        "detail": "A reproducible issue or a clearly labelled remaining risk, with its priority and rationale."
+      }
+    ],
+    "hints": [
+      "Write the expected outcome before you try each action so observations cannot silently become requirements.",
+      "Use the same short, fictional test tasks in your repeatable steps. State whether saving across reload is expected.",
+      "A useful issue can be repeated by another person. Name the screen, exact action, observed result and impact."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Useful coverage",
+        "description": "Six cases include the main flow, input edge cases and a usability or persistence check.",
+        "weight": 40,
+        "improvement": "Add one test for blank input and one relevant reload or keyboard test."
+      },
+      {
+        "id": "r2",
+        "label": "Evidence",
+        "description": "The matrix records actual observations separately from expectations.",
+        "weight": 35,
+        "improvement": "Fill in one concrete observed output per row."
+      },
+      {
+        "id": "r3",
+        "label": "Clear handoff",
+        "description": "The issue is repeatable or the remaining risk is honestly labelled.",
+        "weight": 25,
+        "improvement": "Add exact steps and the learner impact, or state why the risk was not tested."
+      }
+    ],
+    "tools": [
+      "A local checklist prototype or the DOLOOP demo",
+      "Text editor"
+    ]
+  },
+  {
+    "id": "school-pop-up-break-even",
+    "title": "Find the break-even point for a school pop-up",
+    "domainId": "business",
+    "subskillId": "unit-economics",
+    "level": "Beginner",
+    "context": "A fictional school club wants to sell bookmarks at 30 each. Materials cost 12 per bookmark, packaging costs 3 per bookmark, and the table fee is 450. The club thinks it can sell 20, 30 or 40 bookmarks. Treat all values as the same currency.",
+    "objective": "Build a three-scenario table, calculate the first whole-unit break-even quantity, and make a decision that accounts for demand uncertainty.",
+    "estimatedMinutes": 35,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Separate the costs",
+        "detail": "Put the table fee under fixed costs and identify every cost that increases for each unit sold."
+      },
+      {
+        "id": "s2",
+        "title": "Compare three scenarios",
+        "detail": "Calculate revenue, total variable cost, fixed cost and surplus or loss for sales of 20, 30 and 40 units."
+      },
+      {
+        "id": "s3",
+        "title": "Stress-test the decision",
+        "detail": "Add a second calculation with packaging costing 5 per unit. Explain whether your original recommendation still holds."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Scenario table",
+        "detail": "20, 30 and 40 sales with revenue, costs and surplus or loss."
+      },
+      {
+        "id": "d2",
+        "label": "Recommendation note",
+        "detail": "The original and revised break-even quantities and one decision about the pop-up."
+      }
+    ],
+    "hints": [
+      "Each additional bookmark adds revenue and two variable costs; it does not add another table fee.",
+      "Contribution per unit is selling price minus all variable costs per unit.",
+      "Divide the fixed fee by contribution per unit and round up to the next whole unit when needed. Recalculate when packaging costs 5."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Cost model",
+        "description": "Fixed and variable costs are correctly classified and included.",
+        "weight": 35,
+        "improvement": "Show fixed cost and per-unit cost in separate columns."
+      },
+      {
+        "id": "r2",
+        "label": "Working numbers",
+        "description": "Scenario results and both whole-unit break-even values are correct.",
+        "weight": 45,
+        "improvement": "Recompute costs for each volume and round break-even up."
+      },
+      {
+        "id": "r3",
+        "label": "Decision under uncertainty",
+        "description": "The recommendation addresses demand and the packaging change.",
+        "weight": 20,
+        "improvement": "State what you would do if demand is closer to 20 or packaging costs more."
+      }
+    ],
+    "tools": [
+      "Spreadsheet or calculator"
+    ]
+  },
+  {
+    "id": "paper-drop-uncertainty",
+    "title": "Measure how much a paper-drop result varies",
+    "domainId": "science",
+    "subskillId": "measurement-uncertainty",
+    "level": "Intermediate",
+    "context": "Two sheet shapes might fall at different speeds: one unfolded sheet and one folded once. You are comparing release-to-landing times, but timing by hand has noise. Use spare paper, a clear indoor drop zone and a comfortable release height; do not stand on anything.",
+    "objective": "Collect and report five trials per shape, then decide whether the difference is large relative to the variation of your own measurements.",
+    "estimatedMinutes": 45,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Fix the method",
+        "detail": "Use the same paper type, release height, location and timing method. Alternate shapes and record any missed starts or unusual drops."
+      },
+      {
+        "id": "s2",
+        "title": "Record the observations",
+        "detail": "Log five valid times per shape. Keep individual readings visible and calculate the mean and range for each shape."
+      },
+      {
+        "id": "s3",
+        "title": "Interpret conservatively",
+        "detail": "Compare the means and within-shape ranges. Say whether the data support a clear difference, and propose a better measurement method."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Trial log",
+        "detail": "Ten readings with time units, method and any exclusions explained."
+      },
+      {
+        "id": "d2",
+        "label": "Comparison",
+        "detail": "Means, ranges and a cautious conclusion with one improvement."
+      }
+    ],
+    "hints": [
+      "Before recording, check what will stay the same in every trial.",
+      "Range is the largest time minus the smallest time; calculate it separately for each shape.",
+      "Compare the difference of means with the variation within each shape. A small difference does not prove the shapes are the same."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Method",
+        "description": "Conditions and timing are consistent, with transparent exclusions.",
+        "weight": 30,
+        "improvement": "State release height and record test order and any missed measurements."
+      },
+      {
+        "id": "r2",
+        "label": "Data and calculations",
+        "description": "The two means and ranges match the recorded readings.",
+        "weight": 40,
+        "improvement": "Show all ten readings and show how you computed both measures."
+      },
+      {
+        "id": "r3",
+        "label": "Reasoning about noise",
+        "description": "The conclusion uses the observed variation and does not overclaim.",
+        "weight": 30,
+        "improvement": "Use the difference and ranges in one sentence, then suggest a more precise timing method."
+      }
+    ],
+    "tools": [
+      "Two matching sheets of paper",
+      "Stopwatch or phone"
+    ]
+  },
+  {
+    "id": "library-spreadsheet-planning",
+    "title": "Make a library staffing decision in a spreadsheet",
+    "domainId": "data",
+    "subskillId": "spreadsheet-analysis",
+    "level": "Intermediate",
+    "context": "A library has one extra helper for an hour. Six fictional observations show visitors and the number of helpers: Monday 28/2, Tuesday 18/2, Wednesday 32/2, Thursday 36/3, Friday 30/2, Saturday 42/3. More than 14 visitors per helper triggers a review.",
+    "objective": "Build a spreadsheet that identifies review days, and recommend the single day where an extra helper will do the most to bring the workload below the threshold.",
+    "estimatedMinutes": 40,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Set up the sheet",
+        "detail": "Enter the six rows. Add a calculated visitors-per-helper column and a threshold flag; keep raw counts separate from the formulas."
+      },
+      {
+        "id": "s2",
+        "title": "Test a what-if scenario",
+        "detail": "Calculate the ratio for each flagged day with one more helper. Compare the change and list the original and revised ratios."
+      },
+      {
+        "id": "s3",
+        "title": "Recommend one day",
+        "detail": "Choose the day with the largest useful reduction and note which other days remain flagged under the plan. Explain what your data cannot tell you about service quality."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Formula-driven workbook",
+        "detail": "All six ratios and flags, plus a what-if column for the flagged days."
+      },
+      {
+        "id": "d2",
+        "label": "Decision summary",
+        "detail": "One day, supporting calculations, and a caveat about the visitor count."
+      }
+    ],
+    "hints": [
+      "Compare visitors per helper, not visitors alone.",
+      "The trigger is strictly greater than 14, so exactly 14 should not be flagged.",
+      "For Wednesday, compare 32 ÷ 2 with 32 ÷ 3. Repeat for the other flagged day before choosing."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Correct formulas",
+        "description": "The ratios and flags match all six observations and use the stated threshold.",
+        "weight": 45,
+        "improvement": "Check the formula with a row for exactly 14 and a row above 14."
+      },
+      {
+        "id": "r2",
+        "label": "Scenario reliability",
+        "description": "The revised ratio changes one variable and uses the proposed extra helper.",
+        "weight": 30,
+        "improvement": "Use helpers + 1 as a scenario rather than overwriting the baseline."
+      },
+      {
+        "id": "r3",
+        "label": "Justified decision",
+        "description": "The recommendation explains the largest reduction and what remains unresolved.",
+        "weight": 25,
+        "improvement": "Include the before-and-after numbers and one meaningful limitation."
+      }
+    ],
+    "tools": [
+      "Any spreadsheet app"
+    ]
+  },
+  {
+    "id": "six-frame-club-story",
+    "title": "Storyboard a six-frame club story",
+    "domainId": "creative",
+    "subskillId": "storytelling",
+    "level": "Beginner",
+    "context": "A fictional book club wants a short story for new members. It needs to show a reader arriving unsure, finding one welcoming action they can take, and taking that action. Create a tiny story rather than listing benefits.",
+    "objective": "Build six frames that show a beginning, a change and a pay-off, then revise one frame after a silent walkthrough.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Set the change",
+        "detail": "Write what the reader wants at the start and what they can do by the end."
+      },
+      {
+        "id": "s2",
+        "title": "Draft six frames",
+        "detail": "Sketch what the audience sees in each frame. Show the turning point through an object or action rather than exposition."
+      },
+      {
+        "id": "s3",
+        "title": "Read without narration",
+        "detail": "Review all frames with captions covered. Note the first confusing transition and revise it. Add short captions only where useful."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Six-frame storyboard",
+        "detail": "Ordered, numbered frames that show the same reader and a clear action."
+      },
+      {
+        "id": "d2",
+        "label": "Revision note",
+        "detail": "What was unclear in the silent walkthrough and how the revised frame improves it."
+      }
+    ],
+    "hints": [
+      "Try writing the beginning and ending in one line each before you draw.",
+      "Give the middle frames a bridge: something the reader sees, a choice they make, and a consequence.",
+      "If the transition is unclear without words, show the character handling the same recognisable prop in the two frames."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Coherent story",
+        "description": "The sequence shows the reader's goal, turning point and visible outcome.",
+        "weight": 45,
+        "improvement": "Replace one general club-benefits frame with a decision or action."
+      },
+      {
+        "id": "r2",
+        "label": "Visual clarity",
+        "description": "Frames are ordered and understandable without relying entirely on captions.",
+        "weight": 35,
+        "improvement": "Carry a clear visual cue from one frame to the next."
+      },
+      {
+        "id": "r3",
+        "label": "Useful revision",
+        "description": "The learner identifies a real ambiguity and documents a targeted improvement.",
+        "weight": 20,
+        "improvement": "Describe the change using the two affected frame numbers."
+      }
+    ],
+    "tools": [
+      "Paper or any design editor"
+    ]
   }
 ]

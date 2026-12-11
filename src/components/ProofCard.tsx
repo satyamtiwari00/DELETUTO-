@@ -10,7 +10,7 @@ export function ProofCard({ challenge: c, progress: p }: { challenge: Challenge;
   const last = latestResult(p)
   const domain = getDomain(c.domainId)
   return (
-    <Link to={`/portfolio/${c.id}`} className="print-card block h-full rounded-card border border-ink-lineStrong bg-ink-card p-5 transition-colors duration-150 hover:bg-[#151b30]">
+    <Link to={`/portfolio/${c.id}`} className="print-card block h-full rounded-card border border-ink-lineStrong bg-ink-card p-5 transition-colors duration-150 hover:bg-ink-hover">
       <div className="flex items-center justify-between gap-3 font-mono text-xs text-text-3">
         <span className="truncate">{domain?.name}</span>
         <span>{p.completedAt ? formatDate(p.completedAt) : ''}</span>

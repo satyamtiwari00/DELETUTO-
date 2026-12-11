@@ -5,15 +5,34 @@
 @tailwind utilities;
 
 @layer base {
-  html { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --surface-inset: 15 18 21;
+    --surface-canvas: 21 24 28;
+    --surface-panel: 29 33 38;
+    --surface-hover: 36 41 46;
+    --surface-raised: 44 50 56;
+    --border-subtle: 55 62 69;
+    --border-control: 102 115 127;
+    --content-primary: 242 246 245;
+    --content-secondary: 190 203 207;
+    --content-tertiary: 161 177 185;
+    --brand-action: 126 226 188;
+    --brand-hover: 164 239 210;
+    --brand-ink: 10 26 21;
+    --status-info: 168 193 255;
+    --status-ok: 148 227 159;
+    --status-warn: 246 204 128;
+    --status-bad: 255 166 166;
+  }
   body {
     @apply bg-ink-page text-text font-sans antialiased;
     font-size: 15px;
     line-height: 22px;
   }
   h1, h2, h3 { @apply font-medium text-text; }
-  :focus-visible { outline: 2px solid #8aadff; outline-offset: 2px; border-radius: 6px; }
-  ::selection { background: rgba(107, 149, 255, 0.35); }
+  :focus-visible { outline: 2px solid rgb(var(--brand-hover)); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgb(var(--brand-action) / 0.30); }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   a { color: inherit; }
@@ -25,7 +44,7 @@
   .field {
     @apply w-full rounded-control border border-ink-lineStrong bg-ink-deep px-3 py-2 text-text placeholder:text-text-3 transition-colors duration-150;
   }
-  .field:hover { border-color: rgba(236, 239, 247, 0.28); }
+  .field:hover { border-color: rgb(var(--content-tertiary)); }
   .field[aria-invalid='true'] { @apply border-bad; }
 }
 

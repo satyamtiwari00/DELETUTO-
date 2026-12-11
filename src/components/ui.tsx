@@ -9,8 +9,8 @@ type Size = 'sm' | 'md' | 'lg'
 const base =
   'inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100'
 const variants: Record<Variant, string> = {
-  primary: 'bg-text text-ink-deep hover:bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]',
-  secondary: 'bg-ink-raised text-text border border-ink-lineStrong hover:border-[rgba(236,239,247,0.3)]',
+  primary: 'bg-accent text-accent-ink hover:bg-accent-strong',
+  secondary: 'bg-ink-raised text-text border border-ink-lineStrong hover:border-text-3',
   ghost: 'text-text-2 hover:bg-ink-raised hover:text-text',
   danger: 'bg-ink-raised text-bad border border-ink-lineStrong hover:border-bad',
 }
@@ -36,11 +36,11 @@ export function ButtonLink({
 
 const tones = {
   neutral: 'text-text-2 bg-ink-raised',
-  blue: 'text-accent-strong bg-[rgba(107,149,255,0.14)]',
-  teal: 'text-teal bg-[rgba(60,200,180,0.13)]',
-  green: 'text-ok bg-[rgba(76,195,138,0.13)]',
-  amber: 'text-warn bg-[rgba(224,168,71,0.13)]',
-  red: 'text-bad bg-[rgba(239,107,107,0.13)]',
+  blue: 'text-info bg-info/10',
+  teal: 'text-teal bg-teal/10',
+  green: 'text-ok bg-ok/10',
+  amber: 'text-warn bg-warn/10',
+  red: 'text-bad bg-bad/10',
 }
 export function Badge({ tone = 'neutral', children, className }: { tone?: keyof typeof tones; children: ReactNode; className?: string }) {
   return <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium', tones[tone], className)}>{children}</span>
@@ -54,7 +54,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] leading-[1.15] sm:text-[32px]">{title}</h1>
+        <h1 className="text-[28px] font-semibold leading-[1.15] tracking-tight sm:text-[34px]">{title}</h1>
         {subtitle && <p className="mt-2 max-w-2xl text-text-2">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -75,7 +75,7 @@ export function EmptyState({ title, body, action, icon }: { title: string; body?
 
 export function ErrorState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
   return (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-card border border-[rgba(239,107,107,0.35)] bg-[rgba(239,107,107,0.06)] p-6">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-card border border-bad/40 bg-bad/5 p-6">
       <AlertTriangle size={20} strokeWidth={1.5} className="text-bad" aria-hidden />
       <h2 className="text-lg">{title}</h2>
       {body && <p className="max-w-xl text-text-2">{body}</p>}
@@ -125,15 +125,25 @@ export function Segmented<T extends string>({
   label, value, options, onChange,
 }: { label: string; value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-card border border-ink-line bg-ink-deep p-1">
-      {options.map((o) => {
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-card border border-ink-line bg-ink-deep p-1">
+      {options.map((o, index) => {
         const on = o.value === value
         return (
           <button
-            key={o.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)}
+            key={o.value} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
+            onClick={() => onChange(o.value)}
+            onKeyDown={(e) => {
+              const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
+                : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+              if (!delta) return
+              e.preventDefault()
+              const next = (index + delta + options.length) % options.length
+              e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus()
+              onChange(options[next].value)
+            }}
             className={cn(
-              'h-8 rounded-control px-3 text-[13px] transition-colors duration-150',
-              on ? 'bg-ink-raised text-text shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]' : 'text-text-2 hover:text-text',
+              'h-10 rounded-control px-3 text-[13px] sm:h-8 transition-colors duration-150',
+              on ? 'bg-accent/15 text-accent-strong ring-1 ring-inset ring-accent/35' : 'text-text-2 hover:text-text',
             )}
           >
             {o.label}

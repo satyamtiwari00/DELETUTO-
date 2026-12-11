@@ -101,7 +101,7 @@ export default function ProjectDetail() {
               <legend className="mb-1 text-base">Visibility</legend>
               <p className="mb-4 text-[13px] leading-5 text-text-3">Controls whether this project is in the portfolio summary you copy or print. Public links need an account system, which is on the roadmap.</p>
               {([['portfolio', 'Include in portfolio summary'], ['private', 'Private, keep it to myself']] as const).map(([v, l]) => (
-                <label key={v} className="mb-2 flex cursor-pointer items-center gap-3"><input type="radio" name="vis" className="size-4 accent-[#6b95ff]" checked={p.visibility === v} onChange={() => setV(v)} /> {l}</label>
+                <label key={v} className="mb-2 flex cursor-pointer items-center gap-3"><input type="radio" name="vis" className="size-4 accent-accent" checked={p.visibility === v} onChange={() => setV(v)} /> {l}</label>
               ))}
             </fieldset>
           </Card>

@@ -74,7 +74,7 @@ export default function SkillDetails() {
             action={<>{level && <Button onClick={() => set({ level: '' })}>Show all levels</Button>}{sub && <Button onClick={() => set({ sub: '', level: '' })}>Show all subskills</Button>}</>}
           />
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <li key={c.id}><ChallengeCard challenge={c} /></li>)}</ul>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <li key={c.id}><ChallengeCard challenge={c} /></li>)}</ul>
         )}
       </section>
     </>

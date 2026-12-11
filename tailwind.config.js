@@ -4,29 +4,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Navy-tinted neutral ramp. Surfaces stay quiet, the accent is used rarely.
+        // Semantic theme tokens from src/index.css. Tailwind keeps opacity modifiers available.
         ink: {
-          deep: '#080b17',
-          page: '#0c1020',
-          card: '#121729',
-          raised: '#1b2136',
-          line: 'rgba(236, 239, 247, 0.08)',
-          lineStrong: 'rgba(236, 239, 247, 0.16)',
+          deep: 'rgb(var(--surface-inset) / <alpha-value>)',
+          page: 'rgb(var(--surface-canvas) / <alpha-value>)',
+          card: 'rgb(var(--surface-panel) / <alpha-value>)',
+          raised: 'rgb(var(--surface-raised) / <alpha-value>)',
+          hover: 'rgb(var(--surface-hover) / <alpha-value>)',
+          line: 'rgb(var(--border-subtle) / <alpha-value>)',
+          lineStrong: 'rgb(var(--border-control) / <alpha-value>)',
         },
         text: {
-          DEFAULT: '#eceff7',
-          2: '#a5adc4',
-          3: '#838ca7',
+          DEFAULT: 'rgb(var(--content-primary) / <alpha-value>)',
+          2: 'rgb(var(--content-secondary) / <alpha-value>)',
+          3: 'rgb(var(--content-tertiary) / <alpha-value>)',
         },
         accent: {
-          DEFAULT: '#6b95ff',
-          strong: '#8aadff',
-          ink: '#07091a',
+          DEFAULT: 'rgb(var(--brand-action) / <alpha-value>)',
+          strong: 'rgb(var(--brand-hover) / <alpha-value>)',
+          ink: 'rgb(var(--brand-ink) / <alpha-value>)',
         },
-        teal: { DEFAULT: '#3cc8b4', ink: '#04201c' },
-        ok: '#4cc38a',
-        warn: '#e0a847',
-        bad: '#ef6b6b',
+        info: 'rgb(var(--status-info) / <alpha-value>)',
+        teal: { DEFAULT: 'rgb(var(--brand-action) / <alpha-value>)', ink: 'rgb(var(--brand-ink) / <alpha-value>)' },
+        ok: 'rgb(var(--status-ok) / <alpha-value>)',
+        warn: 'rgb(var(--status-warn) / <alpha-value>)',
+        bad: 'rgb(var(--status-bad) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['"Geist Variable"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
