@@ -1104,5 +1104,86 @@
       "Household items",
       "Notebook or spreadsheet"
     ]
+  },
+  {
+    "id": "study-checklist-web",
+    "title": "Build a study checklist",
+    "domainId": "software",
+    "subskillId": "frontend",
+    "level": "Beginner",
+    "estimatedMinutes": 45,
+    "context": "A student needs a quick way to remember study tasks and see what is done. Make a small browser page for this one job.",
+    "objective": "Build a one-page checklist that accepts non-empty tasks, lets you mark them done and remembers them when the page reloads.",
+    "steps": [
+      {
+        "id": "plan",
+        "title": "Sketch one screen",
+        "detail": "Include a Study checklist heading, a labelled task input, an Add button and a list. Decide what the empty list should say."
+      },
+      {
+        "id": "add",
+        "title": "Add one task at a time",
+        "detail": "Use an input and a submit event. Trim whitespace; reject a blank task and leave focus in the input. Put the task in a list using textContent."
+      },
+      {
+        "id": "done",
+        "title": "Mark tasks done",
+        "detail": "Give each task a checkbox with a label. Store task text and a done flag in an array so you can render both states."
+      },
+      {
+        "id": "persist",
+        "title": "Remember tasks",
+        "detail": "Write the array to localStorage after each change and read it when the page opens. Start with an empty list if there is no saved data."
+      },
+      {
+        "id": "test",
+        "title": "Run three checks",
+        "detail": "Try a blank task, add a real task and mark it done, then reload and confirm its state stays checked. Write actual outcomes in Working notes; mention one improvement you would make."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "page",
+        "label": "Working checklist",
+        "detail": "Share a project link or describe where the HTML file and screenshots can be found."
+      },
+      {
+        "id": "checks",
+        "label": "Three test outcomes",
+        "detail": "Describe what happened when you tried a blank input, marked a task done and reloaded the page."
+      }
+    ],
+    "hints": [
+      "Start with just the heading, form and an empty list. Get Add working before styling or saving anything.",
+      "Keep each task as an object with text and done fields. When a checkbox changes, update that task’s done flag in your array.",
+      "Use JSON.stringify(tasks) when saving and JSON.parse(saved) when loading, with one key such as study-checklist-v1. Use a fallback empty array if there is no saved value or parsing fails."
+    ],
+    "criteria": [
+      {
+        "id": "behavior",
+        "label": "Checklist behavior",
+        "weight": 40,
+        "description": "Valid tasks can be added and toggled; whitespace-only submissions are rejected.",
+        "improvement": "Try adding a real task and a whitespace-only task. Record both outcomes."
+      },
+      {
+        "id": "persistence",
+        "label": "State after reload",
+        "weight": 30,
+        "description": "The same tasks reappear after reload, with the same checked state.",
+        "improvement": "Mark a task as done, refresh, and verify the checkbox remains checked."
+      },
+      {
+        "id": "evidence",
+        "label": "Test evidence and usability",
+        "weight": 30,
+        "description": "The input and checkboxes have readable labels, and the submission records the three checks and one improvement.",
+        "improvement": "Give each control a visible label and record actual test outcomes instead of just saying it works."
+      }
+    ],
+    "tools": [
+      "Any plain text editor or browser-based HTML editor",
+      "A web browser; no packages or paid tools needed"
+    ]
   }
 ]

@@ -9,7 +9,7 @@ DOLOOP is an all-skills practical learning platform. Learners pick a skill, take
 
 | Area | What is implemented |
 | --- | --- |
-| Skills | 10 domains, 30 subskills, 13 realistic challenges (Beginner, Intermediate, Advanced) in local JSON |
+| Skills | 10 domains, 30 subskills, 14 practical challenges (Beginner, Intermediate, Advanced) in local JSON |
 | Flow | Dashboard → Explore → Skill details (subskill, difficulty) → Challenge details → Workspace → Submission → Evaluation → Revise or Complete → Portfolio |
 | Workspace | Brief, step checklist, deliverables, author-written progressive hints, private notes, embedded AI Mentor |
 | AI Mentor | Chat with history, modes (ask, explain simply, debugging, project guidance), 3-level progressive hints, English / Hindi / Hinglish, loading, error and retry states, labelled demo mode |
@@ -17,6 +17,14 @@ DOLOOP is an all-skills practical learning platform. Learners pick a skill, take
 | Evaluation | Rule-based check (always available) plus optional AI feedback on the submitted text; transparent rubric, strengths, gaps, suggestions, revision loop with versions |
 | Portfolio | Completed projects, skills practised, evidence, feedback, visibility control, copy as Markdown, print |
 | Quality | localStorage persistence with corruption and blocked-storage handling, empty / loading / error states, keyboard and screen-reader support, responsive layout |
+
+## Level 1: Guided
+
+Start at `/level-1`. Choose one of three first projects: **build a study checklist**, **write and test a support triage prompt**, or **design and test an event poster**. The goal is one complete loop: follow the steps, use a hint if needed, submit evidence, use the feedback to revise, then save one project to your portfolio. The Level 1 page links back to your current stage, including completed projects. Existing projects and browser storage are unchanged.
+
+Level 1 does not require a live DOLOOP AI mentor. Rule-based feedback checks the written submission and self-assessment; it does not run code, check external links, independently grade the artifact, or award a certificate. Progress is local to the current browser. The applied AI project needs access to a chat tool to run its prompt tests.
+
+To run the browser smoke check locally, start `npm run dev`, then run `python -m pip install playwright`, `python -m playwright install chromium`, and `python tests/browser/guided.py`. You can set `DOLOOP_TEST_URL` to target a preview build instead.
 
 ## Roadmap (not built, so not claimed)
 
