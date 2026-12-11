@@ -3,6 +3,7 @@ import type {
   ChatMessage, Evaluation, EvalResult, Progress, Settings, Status, Submission, Visibility,
 } from '../types'
 import { getChallenge } from '../data'
+import { readTriageRuns, TRIAGE_CHALLENGE_ID, type TriageRuns } from '../lib/triageLab'
 import { uid } from '../lib/utils'
 
 const KEY = 'doloop:v1'
@@ -28,6 +29,7 @@ type Action =
   | { t: 'notes'; id: string; notes: string }
   | { t: 'hint'; id: string }
   | { t: 'draft'; id: string; draft: Progress['draft'] }
+  | { t: 'triage'; runs: TriageRuns }
   | { t: 'submit'; id: string; submission: Submission; rules: EvalResult }
   | { t: 'aiEval'; id: string; submissionId: string; ai: EvalResult }
   | { t: 'revise'; id: string }
@@ -70,6 +72,8 @@ function reducer(state: State, a: Action): State {
       return upd(a.id, (p) => touch(p, { notes: a.notes }))
     case 'hint':
       return upd(a.id, (p) => touch(p, { hintsRevealed: Math.min(3, p.hintsRevealed + 1) }))
+    case 'triage':
+      return upd(TRIAGE_CHALLENGE_ID, (p) => p.status === 'in_progress' || p.status === 'revision' ? touch(p, { triageRuns: a.runs }) : p)
     case 'draft':
       return upd(a.id, (p) => touch(p, { draft: a.draft }))
     case 'submit':
@@ -117,7 +121,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean } {
     const progress: Record<string, Progress> = {}
     for (const [id, p] of Object.entries(data.progress)) {
       if (p && getChallenge(id) && typeof p.status === 'string') {
-        progress[id] = { ...p, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
+        progress[id] = { ...p, triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
       }
     }
     return {
@@ -146,6 +150,7 @@ interface Ctx {
   setNotes(id: string, notes: string): void
   revealHint(id: string): void
   saveDraft(id: string, draft: Progress['draft']): void
+  saveTriageRun(runs: TriageRuns): void
   submit(id: string, submission: Submission, rules: EvalResult): void
   saveAiEvaluation(id: string, submissionId: string, ai: EvalResult): void
   requestRevision(id: string): void
@@ -203,6 +208,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       toggleStep: (id, stepId) => dispatch({ t: 'toggleStep', id, stepId }),
       setNotes: (id, notes) => dispatch({ t: 'notes', id, notes }),
       revealHint: (id) => dispatch({ t: 'hint', id }),
+      saveTriageRun: (runs) => dispatch({ t: 'triage', runs }),
       saveDraft: (id, draft) => dispatch({ t: 'draft', id, draft }),
       submit: (id, submission, rules) => dispatch({ t: 'submit', id, submission, rules }),
       saveAiEvaluation: (id, submissionId, ai) => dispatch({ t: 'aiEval', id, submissionId, ai }),

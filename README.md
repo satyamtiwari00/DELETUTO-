@@ -26,6 +26,10 @@ Level 1 does not require a live DOLOOP AI mentor. Rule-based feedback checks the
 
 To run the browser smoke check locally, start `npm run dev`, then run `python -m pip install playwright`, `python -m playwright install chromium`, and `python tests/browser/guided.py`. You can set `DOLOOP_TEST_URL` to target a preview build instead.
 
+### Applied AI practice lab
+
+The Level 1 support-triage challenge includes a Hindi practice lab under **एआई जाँच**. Students run their own instructions against six synthetic cases in an AI tool of their choice, paste the structured response, and compare the first valid run with the latest. Feedback is case-specific: it checks both category and priority, including a misleading urgency flag, an ambiguous message, and wording that tries to redirect classification. The check is deterministic in the browser. Only small outcome summaries are stored; pasted text is not persisted or sent by the lab. A learner can attach the result to their existing submission draft without erasing their own notes. The report is practice evidence, not independent proof of prompt authorship or general accuracy.
+
 ## Roadmap (not built, so not claimed)
 
 - Live web research for current documentation (needs a search provider and its own server route)
