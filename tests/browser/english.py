@@ -30,7 +30,8 @@ with sync_playwright() as p:
     page.route("**/api/mentor", mentor)
     page.goto(base + "/mentor")
     expect(page.get_by_role("combobox", name="Language")).to_have_count(0)
-    page.get_by_role("button", name="Explain a concept simply").click()
+    page.get_by_placeholder("Type your question.", exact=False).fill("Explain variables.")
+    page.get_by_role("button", name="Send", exact=True).click()
     expect(page.get_by_text("Start with one small step.", exact=True)).to_be_visible()
     assert captured[-1]["language"] == "en"
     page.wait_for_function("JSON.parse(localStorage.getItem('doloop:v1')).settings.language === 'en'")
