@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Badge, Button, ButtonLink, Card, PageHeader, TextArea, TextInput } from '../components/ui'
+import PilotWalkthrough from '../components/PilotWalkthrough'
 import {
   assessPilot, CODE_LIMIT, emptyInput, hintsFor, nextHistory, PASS_SCORE, PILOT_KEY, PILOT_STORE_LIMIT,
   readPilotData, readPilotInput, webTasks, type PilotData, type PilotInput,
@@ -90,6 +91,7 @@ function PilotView({ taskId }: { taskId?: string }) {
       <p className="mt-1 text-sm text-text-2">Free, English-only, and saved on this browser. No sign-in or upload. Begin with basic HTML and CSS.</p>
       <p className="mt-2 text-sm text-text-2">{Object.keys(history).length} of 6 attempted · {completed} passed local checks. Open a challenge to review its saved first and latest results.</p>
     </Card>
+    {supported && <PilotWalkthrough />}
     <ol className="grid gap-3 sm:grid-cols-2">
       {webTasks.map((item, i) => <li key={item.id}>
         <Card className="h-full space-y-3 p-4 sm:p-6">
