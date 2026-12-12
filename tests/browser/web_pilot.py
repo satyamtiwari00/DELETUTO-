@@ -44,7 +44,7 @@ with sync_playwright() as p:
         page.get_by_label("HTML code").fill("<main><h1>Club</h1><p>Practice reading.</p></main>")
         page.get_by_role("button", name="Check first attempt").click()
         expect(page.get_by_text("100/100 · Passed local checks")).to_be_visible()
-        page.get_by_role("link", name="Web Development Pilot").click()
+        page.get_by_role("main").get_by_role("link", name="Web Development Pilot").click()
         page.get_by_role("link", name="Start Build your first landing page").click()
         page.get_by_label("HTML code").fill("<main><h1>My club</h1></main>")
         page.get_by_role("button", name="Check first attempt").click()
@@ -66,7 +66,7 @@ with sync_playwright() as p:
             page.get_by_role("button", name="Download practice proof").click()
         proof = json.loads(d.value.path().read_text())
         assert proof["first"]["result"]["score"] == 25 and proof["latest"]["result"]["score"] == 100
-        page.get_by_role("link", name="Web Development Pilot").click()
+        page.get_by_role("main").get_by_role("link", name="Web Development Pilot").click()
         expect(page.get_by_text("2 of 6 attempted · 2 passed local checks.", exact=False)).to_be_visible()
         page.close()
     print("Web pilot passed at 360px and 1440px: resettable sample with no saved progress, six tasks, scoring, hints, revision, reload, proof, no execution or network from learner input.")
