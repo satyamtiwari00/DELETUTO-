@@ -1,3 +1,4 @@
+import { PILOT_KEY } from '../lib/webPilot'
 import { WorkspaceRecovery } from '../components/WorkspaceRecovery'
 import { clearEvidence } from '../lib/localEvidence'
 import { useState } from 'react'
@@ -18,6 +19,7 @@ export default function SettingsPage() {
     setDeleting(true)
     try {
       await clearEvidence()
+      localStorage.removeItem(PILOT_KEY)
       resetAll()
       toast('All data deleted')
     } catch {
@@ -60,7 +62,7 @@ export default function SettingsPage() {
         <Card className="p-6" as="section">
           <h2 className="mb-1 text-base">Your data</h2>
           <p className="mb-4 text-sm text-text-2">Progress, notes, submissions and mentor chats live in this browser's local storage. Clearing site data removes them, so export a copy now and then.</p>
-          <p className="mb-4 text-sm text-text-2">The data export does not include evidence files. Download them separately from your project first.</p>
+          <p className="mb-4 text-sm text-text-2">The data export does not include pilot attempts or evidence files. Download them separately from your project first.</p>
           {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Evidence files could not be deleted. Your other data was not removed.</p>}
           <div className="flex flex-wrap gap-3">
             <Button onClick={download}>Export data (JSON)</Button>
@@ -72,7 +74,7 @@ export default function SettingsPage() {
         <p className="text-[13px] leading-5 text-text-3">DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification.</p>
       </div>
       <ConfirmDialog open={confirm} danger title="Delete all DOLOOP data?" confirmLabel="Delete everything"
-        body="This removes your progress, notes, submissions, portfolio, evidence files and mentor chats from this browser. Download the evidence files separately before deleting."
+        body="This removes your progress, notes, submissions, portfolio, pilot attempts, evidence files and mentor chats from this browser. Download the evidence files separately before deleting."
         onCancel={() => setConfirm(false)} onConfirm={() => void deleteAll()} />
     </>
   )
