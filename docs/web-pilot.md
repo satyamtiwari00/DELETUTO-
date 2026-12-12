@@ -10,4 +10,6 @@ Accounts, cross-device history, live AI feedback on pilot code, shared profiles,
 
 ## Pilot protocol (not run)
 
+The optional one-minute walkthrough on the pilot landing page is a separate rehearsal with a garden example, not a curriculum attempt or a measurement of learner improvement. It exercises the same local structure checker without saving the text, increasing progress, or contacting a service.
+
 Start with a short moderated dry run. The planned cohort is 20 learners over seven days. Record whether a learner could start, complete the first challenge, revise based on a named requirement, and complete the capstone. Use comparable independent pre/post tasks if measuring skill gain. The proposed targets are 14/20 first completions, 10/20 capstones, and a median 20-point gain; these are targets, not results. Do not recruit or collect identifiers or code without consent and rules for student privacy. No paid acquisition is needed.
