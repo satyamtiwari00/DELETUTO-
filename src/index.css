@@ -25,6 +25,26 @@
     --status-warn: 246 204 128;
     --status-bad: 255 166 166;
   }
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --surface-inset: 242 245 243;
+    --surface-canvas: 252 253 252;
+    --surface-panel: 255 255 255;
+    --surface-hover: 237 242 239;
+    --surface-raised: 228 236 231;
+    --border-subtle: 214 223 217;
+    --border-control: 118 133 123;
+    --content-primary: 22 34 28;
+    --content-secondary: 52 70 59;
+    --content-tertiary: 74 91 80;
+    --brand-action: 15 102 68;
+    --brand-hover: 9 80 49;
+    --brand-ink: 255 255 255;
+    --status-info: 34 70 144;
+    --status-ok: 30 99 46;
+    --status-warn: 111 71 12;
+    --status-bad: 145 42 42;
+  }
   body {
     @apply bg-ink-page text-text font-sans antialiased;
     font-size: 15px;
