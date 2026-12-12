@@ -6,6 +6,8 @@ import { getChallenge } from '../data'
 import { readTriageRuns, TRIAGE_CHALLENGE_ID, type TriageRuns } from '../lib/triageLab'
 import { MAX_DEBUG_ENTRIES, readDebugEntries, readDebugInput, type DebugInput } from '../lib/debugJournal'
 import { applyWorkspaceRecovery, type WorkspaceRecovery } from '../lib/workspaceRecovery'
+import { readSourceCheck, type SourceCheck } from '../lib/sourceCheck'
+import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
 import { uid } from '../lib/utils'
 
 const KEY = 'doloop:v1'
@@ -33,6 +35,7 @@ type Action =
   | { t: 'draft'; id: string; draft: Progress['draft'] }
   | { t: 'debugAdd'; id: string; input: DebugInput; entryId: string }
   | { t: 'debugRemove'; id: string; entryId: string }
+  | { t: 'sourceCheck'; check?: SourceCheck }
   | { t: 'triage'; runs: TriageRuns }
   | { t: 'submit'; id: string; submission: Submission; rules: EvalResult }
   | { t: 'aiEval'; id: string; submissionId: string; ai: EvalResult }
@@ -90,6 +93,9 @@ function reducer(state: State, a: Action): State {
     case 'debugRemove':
       return upd(a.id, (p) => p.status === 'in_progress' || p.status === 'revision'
         ? touch(p, { debugJournal: p.debugJournal?.filter(entry => entry.id !== a.entryId) }) : p)
+    case 'sourceCheck':
+      return upd(VIDEO_CHALLENGE_ID, (p) => p.status === 'in_progress' || p.status === 'revision'
+        ? touch(p, { sourceCheck: readSourceCheck(a.check) }) : p)
     case 'triage':
       return upd(TRIAGE_CHALLENGE_ID, (p) => p.status === 'in_progress' || p.status === 'revision' ? touch(p, { triageRuns: a.runs }) : p)
     case 'draft':
@@ -140,7 +146,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
     const progress: Record<string, Progress> = {}
     for (const [id, p] of Object.entries(data.progress)) {
       if (p && getChallenge(id) && typeof p.status === 'string') {
-        progress[id] = { ...p, debugJournal: readDebugEntries(p.debugJournal), triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
+        progress[id] = { ...p, sourceCheck: id === VIDEO_CHALLENGE_ID ? readSourceCheck(p.sourceCheck) : undefined, debugJournal: readDebugEntries(p.debugJournal), triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
       }
     }
     return {
@@ -171,6 +177,7 @@ interface Ctx {
   saveDraft(id: string, draft: Progress['draft']): void
   addDebugEntry(id: string, input: DebugInput): void
   removeDebugEntry(id: string, entryId: string): void
+  saveSourceCheck(check?: SourceCheck): void
   saveTriageRun(runs: TriageRuns): void
   submit(id: string, submission: Submission, rules: EvalResult): void
   saveAiEvaluation(id: string, submissionId: string, ai: EvalResult): void
@@ -239,6 +246,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       revealHint: (id) => dispatch({ t: 'hint', id }),
       addDebugEntry: (id, input) => dispatch({ t: 'debugAdd', id, input, entryId: uid() }),
       removeDebugEntry: (id, entryId) => dispatch({ t: 'debugRemove', id, entryId }),
+      saveSourceCheck: check => dispatch({ t: 'sourceCheck', check }),
       saveTriageRun: (runs) => dispatch({ t: 'triage', runs }),
       saveDraft: (id, draft) => dispatch({ t: 'draft', id, draft }),
       submit: (id, submission, rules) => dispatch({ t: 'submit', id, submission, rules }),

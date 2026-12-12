@@ -1,3 +1,4 @@
+import type { SourceCheck } from './lib/sourceCheck'
 import type { DebugEntry } from './lib/debugJournal'
 import type { TriageRuns } from './lib/triageLab'
 
@@ -106,6 +107,7 @@ export interface Progress {
   notes: string
   triageRuns?: TriageRuns
   debugJournal?: DebugEntry[]
+  sourceCheck?: SourceCheck
   hintsRevealed: number
   draft?: Partial<Omit<Submission, 'id' | 'version' | 'submittedAt'>>
   submissions: Submission[]
