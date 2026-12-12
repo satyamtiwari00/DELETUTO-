@@ -1,3 +1,4 @@
+import { SourceCheck } from '../components/SourceCheck'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, Lightbulb, Send } from 'lucide-react'
@@ -18,12 +19,12 @@ import { exercises } from '../lib/dataPractice'
 import { DebugJournal } from '../components/DebugJournal'
 import { TriageLab } from '../components/TriageLab'
 
-type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check'
+type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check' | 'source-check'
 
 export default function Workspace() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, addDebugEntry, removeDebugEntry } = useApp()
+  const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, saveSourceCheck, addDebugEntry, removeDebugEntry } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
@@ -44,7 +45,7 @@ export default function Workspace() {
   const dataCheck = !!exercises[c.id]
   const videoCheck = c.id === VIDEO_CHALLENGE_ID
   const hintCount = c.hints.length
-  const activeTab = (tab === 'triage' && !triage) || (tab === 'data-check' && !dataCheck) || (tab === 'hints' && !hintCount) || (tab === 'video-check' && !videoCheck) ? 'brief' : tab
+  const activeTab = (tab === 'triage' && !triage) || (tab === 'data-check' && !dataCheck) || (tab === 'hints' && !hintCount) || ((tab === 'video-check' || tab === 'source-check') && !videoCheck) ? 'brief' : tab
   const priorSubmission = latestSubmission(p)
   const draft = p.draft ?? (priorSubmission && {
     url: priorSubmission.url, explanation: priorSubmission.explanation, evidence: priorSubmission.evidence,
@@ -90,7 +91,7 @@ export default function Workspace() {
               { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'AI response check' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
               { value: 'deliverables', label: 'Deliverables' }, ...(hintCount ? [{ value: 'hints' as const, label: `Hints ${p.hintsRevealed}/${hintCount}` }] : []),
               ...(dataCheck ? [{ value: 'data-check' as const, label: 'Dataset check' }] : []),
-              ...(videoCheck ? [{ value: 'video-check' as const, label: 'Video check' }] : []),
+              ...(videoCheck ? [{ value: 'source-check' as const, label: 'Source check' }, { value: 'video-check' as const, label: 'Video check' }] : []),
             ]} /></div>
             <div id="ws-panel" role="tabpanel" aria-labelledby={`ws-tab-${activeTab}`} className="p-6">
               {activeTab === 'triage' && triage && (
@@ -99,12 +100,17 @@ export default function Workspace() {
               )}
               {activeTab === 'data-check' && dataCheck && <DataPracticeCheck challengeId={c.id} locked={locked}
                 evidence={draft?.evidence ?? ''} onEvidence={evidence => saveDraft(c.id, { ...draft, evidence })} />}
+              {activeTab === 'source-check' && videoCheck && <SourceCheck saved={p.sourceCheck} locked={locked} evidence={draft?.evidence ?? ''}
+                onSave={saveSourceCheck} onAppend={evidence => saveDraft(c.id, { ...draft, evidence })} />}
               {activeTab === 'video-check' && videoCheck && <VideoCheck />}
               {activeTab === 'brief' && (
                 <div className="space-y-5">
                   {videoCheck && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
-                    <p className="mb-3 text-sm leading-6 text-text-2">Check whether your exported clip is vertical and 25–35 seconds without uploading it.</p>
-                    <Button size="sm" onClick={() => { setTab('video-check'); document.getElementById('ws-tab-video-check')?.focus() }}>Open video check</Button>
+                    <p className="mb-3 text-sm leading-6 text-text-2">Log the original source for one claim before editing. Then check whether your exported clip is vertical and 25–35 seconds without uploading it.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" onClick={() => { setTab('source-check'); document.getElementById('ws-tab-source-check')?.focus() }}>Open source check</Button>
+                      <Button size="sm" onClick={() => { setTab('video-check'); document.getElementById('ws-tab-video-check')?.focus() }}>Open video check</Button>
+                    </div>
                   </div>}
                   {dataCheck && <div className="rounded-card border border-ink-line bg-ink-raised p-4">
                     <p className="mb-3 text-sm text-text-2">{hintCount ? 'Try your own method before looking at the optional hint.' : 'This transfer stage has no written hints. Try your own method first.'} Then check your numbers and choice.</p>
