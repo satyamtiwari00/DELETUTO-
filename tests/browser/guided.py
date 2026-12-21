@@ -18,7 +18,7 @@ with sync_playwright() as p:
         args["executable_path"] = os.environ["CHROMIUM_PATH"]
     browser = p.chromium.launch(**args)
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
-    page.goto(BASE)
+    page.goto(BASE + '/app')
     page.get_by_role("link", name="Start Level 1").click()
     expect(page.get_by_role("heading", name="Level 1 · Guided")).to_be_visible()
     assert page.get_by_role("link", name="Read project brief").count() == 3

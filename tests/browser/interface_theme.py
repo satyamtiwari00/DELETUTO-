@@ -17,7 +17,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(**ARGS)
     for width in (320, 390, 1440):
         page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
-        page.goto(BASE)
+        page.goto(BASE + '/app')
         primary = page.get_by_role("link", name="Start Level 1")
         expect(primary).to_have_css("background-color", "rgb(126, 226, 188)")
         tokens = page.evaluate("""() => Object.fromEntries([

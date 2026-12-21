@@ -10,7 +10,7 @@ const WorkspaceSearch = lazy(() => import('./WorkspaceSearch'))
 const SIDEBAR_KEY = 'doloop:sidebar:v1'
 const groups = [
   { label: 'Practice', items: [
-    { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
+    { to: '/app', label: 'Overview', icon: LayoutGrid, end: true },
     { to: '/journey', label: 'Learning path', icon: Flag },
     { to: '/web-pilot', label: 'Web Development Pilot', icon: Code2 },
     { to: '/level-1', label: 'Level 1 · Guided', icon: Flag },

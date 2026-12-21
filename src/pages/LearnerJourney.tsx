@@ -106,7 +106,7 @@ export default function LearnerJourney() {
               <input type="radio" name="track" checked={track === key} onChange={() => { setTrack(key); setAnswers([]); setIndex(0) }} />{journeyTracks[key].label}
             </label>)}
           </fieldset>
-          <p className="text-sm text-text-2">You can try the path without an account in this preview. The plan and workspace stay in this browser.</p>
+          <p className="text-sm text-text-2">Your learning path and project progress are saved in this browser.</p>
           <Button variant="primary" onClick={() => setStage(1)}>Start level check</Button>
         </>}
         {stage === 1 && <>

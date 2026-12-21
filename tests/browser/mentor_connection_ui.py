@@ -24,7 +24,7 @@ with sync_playwright() as p:
                 route.fulfill(status=200, json={"reply": "Try a small working example.", "model": "private-test-model"})
 
         page.route("**/api/mentor", mentor)
-        page.goto(BASE)
+        page.goto(BASE + '/app')
         expect(page.get_by_text("Mentor:", exact=False)).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         if width < 1024:

@@ -11,7 +11,7 @@ with sync_playwright() as p:
     for width in (360, 1366):
         context = browser.new_context(viewport={"width": width, "height": 900})
         page = context.new_page()
-        page.goto(BASE)
+        page.goto(BASE + '/app')
         expect(page.get_by_role("heading", name="Watched the tutorial? Now build something yourself.")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
         page.get_by_role("button", name="Add task").click()
@@ -28,7 +28,7 @@ with sync_playwright() as p:
         page.get_by_role("heading", name="Build a study checklist").locator("..").get_by_role("link", name="Read project brief").click()
         page.get_by_role("button", name="Start challenge").click()
         expect(page.get_by_role("heading", name="Build a study checklist")).to_be_visible()
-        page.goto(BASE)
+        page.goto(BASE + '/app')
         expect(page.get_by_role("heading", name="Overview")).to_be_visible()
         expect(page.get_by_role("link", name="Open workspace")).to_be_visible()
         expect(page.get_by_role("heading", name="Watched the tutorial? Now build something yourself.")).to_have_count(0)

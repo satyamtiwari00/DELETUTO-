@@ -3,7 +3,9 @@ import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { PageSkeleton } from './components/ui'
 
-const LearnerJourney = lazy(() => import('./pages/LearnerJourney'))
+const LandingPage = lazy(() => import('./pages/LandingPage'))
+const AccountPage = lazy(() => import('./pages/AccountPage'))
+const JourneyEntry = lazy(() => import('./pages/JourneyEntry'))
 const WebPilot = lazy(() => import('./pages/WebPilot'))
 const DataPath = lazy(() => import('./pages/DataPath'))
 const Guided = lazy(() => import('./pages/Guided'))
@@ -25,9 +27,11 @@ export default function App() {
   return (
     <Suspense fallback={<div className="p-8"><PageSkeleton /></div>}>
       <Routes>
+        <Route index element={<LandingPage />} />
+        <Route path="account" element={<AccountPage />} />
         <Route element={<AppShell />}>
-          <Route index element={<Dashboard />} />
-          <Route path="journey" element={<LearnerJourney />} />
+          <Route path="app" element={<Dashboard />} />
+          <Route path="journey" element={<JourneyEntry />} />
           <Route path="web-pilot" element={<WebPilot />} />
           <Route path="web-pilot/:taskId" element={<WebPilot />} />
           <Route path="level-1" element={<Guided />} />
