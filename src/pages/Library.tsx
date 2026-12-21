@@ -1,10 +1,11 @@
-import { useSearchParams } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Clock, Search } from 'lucide-react'
 import { challengeMatchesSkill, challenges, domains, getDomain, getSubskill } from '../data'
 import { useApp } from '../store/AppStore'
 import { LEVELS, type Level } from '../types'
-import { Button, Card, EmptyState, PageHeader, Segmented, TextInput } from '../components/ui'
-import { ChallengeCard } from '../components/ChallengeCard'
+import { Badge, Button, EmptyState, TextInput } from '../components/ui'
+import { StatusBadge } from '../components/StatusBadge'
+import './StitchOverview.css'
 
 const STATUSES = [
   ['', 'Any status'], ['not_started', 'Not started'], ['in_progress', 'In progress'],
@@ -40,49 +41,48 @@ export default function Library() {
   const filtered = Boolean(q || domain || level || status)
 
   return (
-    <>
-      <PageHeader title="Challenges" subtitle="Every challenge shows its rubric before you start, so you know how the work is judged." />
-
-      <Card as="section" className="mb-6 p-4 sm:p-5">
-        <h2 className="mb-3 text-sm font-semibold">Find a challenge</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+    <div className="stitch-overview">
+      <header className="st-intro"><p className="st-eyebrow">Practice Library</p><h1>Challenge Catalog</h1>
+        <p className="st-muted">Choose a practical task. Read the brief and acceptance criteria before you start.</p></header>
+      <section className="st-stack" aria-label="Find a challenge">
+        <div className="st-chipbar" aria-label="Domains">
+          <button type="button" className="st-chip" aria-pressed={!domain} onClick={() => set('domain', '')}>All available ({challenges.length})</button>
+          {domains.map(d => <button type="button" className="st-chip" key={d.id} aria-pressed={domain === d.id} onClick={() => set('domain', d.id)}>{d.name}</button>)}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
           <div className="relative min-w-0">
-            <label htmlFor="q" className="mb-1.5 block text-[13px] text-text-3">Search</label>
+            <label htmlFor="q" className="mb-1 block text-xs text-text-3">Search</label>
             <Search size={16} className="pointer-events-none absolute bottom-3 left-3 text-text-3" aria-hidden />
             <TextInput id="q" value={q} onChange={(e) => set('q', e.target.value)} className="pl-9" placeholder="Search titles or skills" />
           </div>
           <div>
-            <label htmlFor="dom" className="mb-1.5 block text-[13px] text-text-3">Domain</label>
-            <select id="dom" value={domain} onChange={(e) => set('domain', e.target.value)} className="field h-10">
-              <option value="">All domains</option>
-              {domains.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            <label htmlFor="st-level" className="mb-1 block text-xs text-text-3">Difficulty</label>
+            <select id="st-level" value={level} onChange={e => set('level', e.target.value)} className="field h-10">
+              <option value="">All levels</option>{LEVELS.map(l => <option key={l}>{l}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="st" className="mb-1.5 block text-[13px] text-text-3">Status</label>
+            <label htmlFor="st" className="mb-1 block text-xs text-text-3">Status</label>
             <select id="st" value={status} onChange={(e) => set('status', e.target.value)} className="field h-10">
               {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <Segmented<Level | ''> label="Difficulty" value={level} onChange={(v) => set('level', v)}
-            options={[{ value: '', label: 'All levels' }, ...LEVELS.map((l) => ({ value: l, label: l }))]} />
-          {filtered && shown.length > 0 && <Button size="sm" variant="ghost" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
-        </div>
-      </Card>
-
-      <p className="tabular mb-4 font-mono text-[13px] text-text-3" aria-live="polite">{shown.length} of {challenges.length} challenges</p>
-
+      </section>
+      <div className="st-row-head">
+        <p className="st-kbd" aria-live="polite">{shown.length} of {challenges.length} challenges</p>
+        {filtered && <Button size="sm" variant="ghost" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
+      </div>
       {shown.length === 0 ? (
-        <EmptyState
-          title="No challenges match these filters"
-          body={filtered ? 'Loosen a filter to see more.' : 'No challenges are published yet.'}
-          action={filtered ? <Button onClick={() => setParams({}, { replace: true })}>Clear filters</Button> : undefined}
-        />
+        <EmptyState title="No challenges match these filters" body="Loosen a filter to see more." />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{shown.map((c) => <li key={c.id}><ChallengeCard challenge={c} /></li>)}</ul>
+        <ul className="st-tiles">{shown.map(c => <li key={c.id} className="st-panel">
+          <div className="st-row-head"><p className="st-eyebrow st-accent">{getDomain(c.domainId)?.name}</p><span className="st-kbd inline-flex items-center gap-1"><Clock size={13} aria-hidden />{c.estimatedMinutes} min</span></div>
+          <h2>{c.title}</h2><p className="st-muted">{c.objective}</p>
+          <div className="st-chipbar"><Badge>{c.level}</Badge><StatusBadge status={statusOf(c.id)} /></div>
+          <div className="st-panel-footer"><Link className="st-action" to={`/challenges/${c.id}`}>View brief <ArrowRight size={14} aria-hidden /><span className="sr-only">: {c.title}</span></Link></div>
+        </li>)}</ul>
       )}
-    </>
+    </div>
   )
 }

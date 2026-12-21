@@ -1,16 +1,29 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { ArrowDown, ArrowRight, Check, Compass, Flag, Layers3 } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { parabolicSectionOffset } from '../lib/parabolicScroll'
+import { DoloopMark } from '../components/DoloopMark'
 import './landing.css'
 
 const steps = [
-  { title: 'Find a starting point', text: 'Choose a skill and answer five short questions. Get one project at a level you can start with.', icon: Compass },
-  { title: 'Build one small step at a time', text: 'Follow a clear brief. When you get stuck, reveal a hint rather than copying a finished answer.', icon: Layers3 },
-  { title: 'Show what changed', text: 'Submit proof, review the rubric and revise. Keep the finished project in your portfolio.', icon: Flag },
+  { title: 'Attempt a real task', text: 'Start from a realistic brief and build your own solution without copying a video.', icon: PencilLine },
+  { title: 'Check your work', text: 'Run checks against the challenge criteria before submitting.', icon: ClipboardCheck },
+  { title: 'Understand the feedback', text: 'See what worked, what needs attention, and what to try next.', icon: MessageSquare },
+  { title: 'Revise your solution', text: 'Improve your own draft and keep a record of your attempts.', icon: RotateCw },
+  { title: 'Save proof of improvement', text: 'Keep before-and-after evidence of your work in this browser.', icon: BadgeCheck },
 ]
 
-const paths = ['Web development', 'Data and spreadsheets', 'Communication', 'Design and storytelling', 'Applied AI']
+const domains = [
+  { name: 'Web Development', text: 'Semantic HTML, responsive layouts, accessible interactions, and state logic.', route: '/level-1', label: 'View Level 1 path' },
+  { name: 'Communication', text: 'Clear writing, concise updates, and structured recommendations.', route: '/challenges/club-room-decision-memo', label: 'Try a writing challenge' },
+  { name: 'UI/UX Design', text: 'Information hierarchy, accessible components, and layouts that communicate clearly.', route: '/challenges/accessible-event-notice', label: 'Try a design challenge' },
+  { name: 'Data Analysis', text: 'Work with messy tables, compare metrics, and summarize findings accurately.', route: '/data-path', label: 'View the Data Practice Path' },
+  { name: 'Applied AI', text: 'Prompt evaluation, structured extraction, and failure-mode testing.', route: '/challenges/support-triage-prompt', label: 'Try a prompt challenge' },
+  { name: 'Content Creation', text: 'Short-form scripting, visual pacing, and building a finished reel.', route: '/challenges/educational-reel-mission', label: 'Try a content challenge' },
+]
+
+const before = '<div class="nav-toggle" onclick="openMenu()">\n  Menu\n</div>'
+const after = '<button type="button" aria-expanded="false" aria-controls="drawer">\n  Menu\n</button>'
 
 export default function LandingPage() {
   const landing = useRef<HTMLDivElement>(null)
@@ -59,54 +72,101 @@ export default function LandingPage() {
   return <div className="land-root" ref={landing}>
     <a className="land-skip" href="#main-content">Skip to content</a>
     <header className="land-header">
-      <Link className="land-wordmark" to="/" aria-label="DOLOOP home"><span aria-hidden>◈</span> DOLOOP</Link>
-      <nav aria-label="Site navigation">
-        <a className="land-link" href="#how-it-works">How it works</a>
-        <Link className="land-outline" to="/account?mode=signup">Sign up</Link>
-      </nav>
+      <div className="land-container land-bar">
+        <Link className="land-wordmark" to="/" aria-label="DOLOOP home">
+          <DoloopMark />
+          DOLOOP
+        </Link>
+        <nav aria-label="Primary">
+          <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Challenges</a>
+        </nav>
+        <div className="land-account-links"><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Start practicing</Link></div>
+      </div>
     </header>
     <main id="main-content" tabIndex={-1}>
-      <section className="land-hero" aria-labelledby="land-heading">
-        <div className="land-studio" aria-hidden="true"><i /><i /><i /></div>
+      <section className="land-container land-hero" aria-labelledby="land-heading">
         <div className="land-hero-copy">
-          <p className="land-kicker">PRACTICAL LEARNING</p>
-          <h1 id="land-heading">You watched the tutorial.<br /><em>Now build it yourself.</em></h1>
-          <p className="land-intro">DOLOOP helps you turn what you learned into something you can show. Pick a skill, build a real project in small steps, and keep proof of how you improved.</p>
+          <p className="land-kicker">Learn less passively. Build more independently.</p>
+          <h1 id="land-heading">Stop watching.<br />Start building.</h1>
+          <p className="land-intro">Turn what you already know into skills you can actually use. Practice real tasks, receive focused feedback, and build proof of your progress.</p>
           <div className="land-actions">
-            <Link className="land-button" to="/account">Get Started <ArrowRight size={18} aria-hidden /></Link>
-            <a className="land-secondary" href="#how-it-works">See how it works <ArrowDown size={16} aria-hidden /></a>
+            <Link className="land-button" to="/account">Start practicing <ArrowRight size={18} aria-hidden /></Link>
+            <Link className="land-button land-button-secondary" to="/challenges">Explore challenges</Link>
           </div>
         </div>
+        <figure className="land-preview">
+          <figcaption className="land-preview-caption">Example practice workspace</figcaption>
+          <div className="land-preview-lid">
+            <div className="land-preview-camera" aria-hidden="true" />
+            <div className="land-preview-screen">
+              <div className="land-preview-toolbar"><span>DOLOOP / Web Development / Level 1</span><strong>Accessible Navigation Drawer</strong><span>Sample draft</span></div>
+              <div className="land-preview-panes">
+                <div className="land-preview-brief">
+                  <span className="land-preview-label">Challenge brief</span>
+                  <strong>Accessible Navigation Drawer</strong>
+                  <p>Build a keyboard-navigable mobile drawer. Keep focus inside it while open and return focus to the trigger on Escape.</p>
+                  <p className="land-preview-criterion"><CircleCheck size={16} aria-hidden /> State uses aria-expanded</p>
+                  <p className="land-preview-criterion"><CircleCheck size={16} aria-hidden /> Escape restores focus</p>
+                </div>
+                <div className="land-preview-editor">
+                  <div className="land-preview-editor-head"><span>drawer.js</span><span>Example revision</span></div>
+                  <pre><code><span>function</span>{' closeDrawer() {\n  drawer.hidden = true;\n  trigger.setAttribute(\'aria-expanded\', \'false\');\n  trigger.focus(); '}<em>// Return keyboard focus</em>{'\n}'}</code></pre>
+                  <div className="land-preview-check"><CircleCheck size={15} aria-hidden /> The trigger receives focus again.</div>
+                </div>
+                <div className="land-preview-hint"><span className="land-preview-label">Guided hint</span><p>What happens when a keyboard user presses Tab on the last link inside the open drawer?</p></div>
+              </div>
+            </div>
+          </div>
+          <div className="land-preview-base" aria-hidden="true" />
+        </figure>
       </section>
-      <section className="land-section land-reveal" id="how-it-works" aria-labelledby="how-heading">
-        <div className="land-reveal-content">
-          <p className="land-kicker">THE LEARNING LOOP</p>
-          <h2 id="how-heading">From “I watched it” to “I built it.”</h2>
-          <ol className="land-grid">
+      <section className="land-band land-reveal" id="how-it-works" aria-labelledby="how-heading">
+        <div className="land-container land-reveal-content">
+          <p className="land-kicker">The Learning Loop</p>
+          <h2 id="how-heading">Learning is not complete until you can apply it independently.</h2>
+          <ol className="land-loop">
             {steps.map(({ title, text, icon: Icon }, i) => <li key={title}>
-              <div className="land-card-top"><Icon size={23} aria-hidden /><span>0{i + 1}</span></div>
+              <div className="land-card-top"><span>Step {i + 1}</span><Icon size={19} aria-hidden /></div>
               <h3>{title}</h3><p>{text}</p>
             </li>)}
           </ol>
         </div>
       </section>
-      <section className="land-section land-reveal land-paths" aria-labelledby="paths-heading">
-        <div className="land-reveal-content">
-          <div><p className="land-kicker">MORE THAN CODING</p><h2 id="paths-heading">Choose what you want to practise.</h2>
-            <p>Build a study checklist, make a spreadsheet decision, write a recommendation, design a poster, or test a prompt. Start with one project, not a list of courses.</p></div>
-          <ul>{paths.map(path => <li key={path}><Check size={16} aria-hidden />{path}</li>)}</ul>
+      <section className="land-band land-band-flat land-reveal" id="skills" aria-labelledby="paths-heading">
+        <div className="land-container land-reveal-content">
+          <div className="land-section-head">
+            <div><p className="land-kicker">Practice Domains</p><h2 id="paths-heading">Skills built through doing</h2></div>
+            <p>Try an available path or open a real challenge in the domain you want to practice.</p>
+          </div>
+          <div className="land-domain-grid">
+            {domains.map(({ name, text, route, label }) => <article key={name}>
+              <div className="land-card-top"><h3>{name}</h3><span className="land-chip">Available</span></div>
+              <p>{text}</p><Link to={route}>{label} <ArrowRight size={15} aria-hidden /></Link>
+            </article>)}
+          </div>
         </div>
       </section>
-      <section className="land-section land-reveal land-final" aria-labelledby="start-heading">
-        <div className="land-reveal-content">
-          <p className="land-kicker">START SMALL</p>
-          <h2 id="start-heading">Make something you can show.</h2>
-          <p>Pick your skill, build at your own pace, and take the next project when you’re ready.</p>
-          <Link className="land-button" to="/account">Get Started <ArrowRight size={18} aria-hidden /></Link>
+      <section className="land-band land-reveal" id="demonstration" aria-labelledby="evidence-heading">
+        <div className="land-container land-reveal-content">
+          <p className="land-kicker">Real Practice Evidence</p>
+          <h2 id="evidence-heading">See how one challenge turns into saved proof.</h2>
+          <div className="land-evidence">
+            <article><div className="land-card-top"><h3>1. First attempt</h3><span className="land-chip land-chip-warning">Needs revision</span></div>
+              <pre><code>{before}</code></pre><p><strong>Feedback identified:</strong> A clickable div is not keyboard-accessible by default.</p>
+            </article>
+            <article><div className="land-card-top"><h3>2. Revised solution &amp; saved proof</h3><span className="land-chip land-chip-success">Revised</span></div>
+              <pre><code>{after}</code></pre><p><strong>Before-and-after evidence:</strong> Use a native button and indicate open or closed state with aria-expanded.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section className="land-band land-band-flat land-final land-reveal" aria-labelledby="start-heading">
+        <div className="land-container land-reveal-content">
+          <h2 id="start-heading">Your next skill starts with your first attempt.</h2>
+          <Link className="land-button" to="/account">Start your first challenge <ArrowRight size={18} aria-hidden /></Link>
         </div>
       </section>
     </main>
-    <footer className="land-footer"><strong>DOLOOP</strong><Link to="/web-pilot">Try the free web pilot</Link><Link to="/app">Open existing workspace</Link></footer>
+    <footer className="land-footer"><div className="land-container"><strong>DOLOOP — Practical learning workspace</strong><a href="#how-it-works">How it works</a><Link to="/account">Sign in</Link><Link to="/web-pilot">Free web pilot</Link></div></footer>
   </div>
 }
-

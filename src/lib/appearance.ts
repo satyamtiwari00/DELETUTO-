@@ -17,12 +17,12 @@ export function resolveTheme(theme: Theme, systemDark: boolean): 'dark' | 'light
 export function applyTheme(theme: Theme) {
   const choice = resolveTheme(theme, window.matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.dataset.theme = choice
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', choice === 'light' ? '#fcfdfc' : '#15181c')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', choice === 'light' ? '#fafafa' : '#0a0a0b')
 }
 
 export function chooseTheme(theme: Theme): boolean {
   applyTheme(theme)
-  try { localStorage.setItem(THEME_KEY, theme); return true } catch { return false }
+  try { localStorage.setItem(THEME_KEY, theme); window.dispatchEvent(new CustomEvent('doloop:themechange', { detail: theme })); return true } catch { return false }
 }
 
 export function initTheme() {

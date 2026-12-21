@@ -2,7 +2,9 @@ import { JOURNEY_KEY } from '../lib/learnerJourney'
 import { PILOT_KEY } from '../lib/webPilot'
 import { WorkspaceRecovery } from '../components/WorkspaceRecovery'
 import { clearEvidence } from '../lib/localEvidence'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useAccountState, signOutHere } from '../services/doloopAuth'
 import { Database, Monitor, Moon, Sparkles, Sun, UserRound } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { Button, Card, ConfirmDialog, Field, PageHeader, TextInput } from '../components/ui'
@@ -30,6 +32,27 @@ export default function SettingsPage() {
   const [deleteError, setDeleteError] = useState(false)
   const [theme, setTheme] = useState(getTheme)
   const [themeWarning, setThemeWarning] = useState(false)
+  const account = useAccountState()
+  const navigate = useNavigate()
+  const { hash } = useLocation()
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState(false)
+  useEffect(() => {
+    const change = () => setTheme(getTheme())
+    window.addEventListener('doloop:themechange', change)
+    return () => window.removeEventListener('doloop:themechange', change)
+  }, [])
+  useEffect(() => {
+    if (!hash) return
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [hash])
+
+  async function leaveAccount() {
+    setSigningOut(true)
+    setSignOutError(false)
+    if (await signOutHere()) navigate('/account', { replace: true })
+    else { setSigningOut(false); setSignOutError(true) }
+  }
 
   function updateTheme(next: Theme) {
     setTheme(next)
@@ -65,12 +88,24 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" subtitle="Your progress is stored in this browser. Mentor questions and requests for AI feedback send text to the mentor service." />
+      <PageHeader title="Settings" subtitle="Manage your workspace preferences, appearance and local evidence." />
       <div className="grid max-w-5xl items-start gap-5 md:grid-cols-[12.5rem_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="no-print flex flex-wrap gap-1 rounded-card border border-ink-line bg-ink-deep p-2 md:sticky md:top-20 md:flex-col">
           {sections.map(({ id, name, icon: Icon }) => <a key={id} href={`#${id}`} className="flex min-h-10 items-center gap-2 rounded-control px-2.5 text-sm text-text-2 hover:bg-ink-hover hover:text-text"><Icon size={16} aria-hidden />{name}</a>)}
         </nav>
         <div className="min-w-0 space-y-4">
+        <Card as="section" className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-6" aria-labelledby="workspace-account">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent"><UserRound size={19} /></span>
+            <div className="min-w-0">
+              <h2 id="workspace-account" className="truncate text-base">{settings.displayName.trim() || 'Your workspace'}</h2>
+              <p className="text-sm text-text-2">{account === 'signed-in' ? 'Google account connected · Work stored locally' : 'Local workspace'}</p>
+            </div>
+          </div>
+          {account === 'signed-in' && <Button size="sm" onClick={() => void leaveAccount()} disabled={signingOut}>Sign out</Button>}
+          {account === 'signed-out' && <Link to="/account" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">Sign in</Link>}
+          {signOutError && <p role="alert" className="text-sm text-bad">Could not sign out. Please try again.</p>}
+        </Card>
         <Card className="p-4 sm:p-6" as="section">
           <h2 id="appearance" tabIndex={-1} className="scroll-mt-20 text-base">Appearance</h2>
           <p className="mt-1 text-sm text-text-2">Choose how DOLOOP looks in this browser. System follows the device's theme.</p>
@@ -101,9 +136,9 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-4 sm:p-6" as="section">
-          <h2 id="your-data" tabIndex={-1} className="mb-1 scroll-mt-20 text-base">Your data</h2>
+          <h2 id="your-data" tabIndex={-1} className="mb-1 scroll-mt-20 text-base">Local storage &amp; privacy</h2>
           <p className="mb-4 text-sm text-text-2">Progress, notes, submissions and mentor chats live in this browser's local storage. Clearing site data removes them, so export a copy now and then.</p>
-          <p className="mb-4 text-sm text-text-2">The data export does not include pilot attempts or evidence files. Download them separately from your project first.</p>
+          <p className="mb-4 text-sm text-text-2">This export includes workspace history and evidence text, but not separate pilot or Learning Path progress or attached files. Download those separately where available.</p>
           {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Evidence files could not be deleted. Your other data was not removed.</p>}
           <div className="flex flex-wrap gap-3">
             <Button onClick={download}>Export data (JSON)</Button>
@@ -112,7 +147,7 @@ export default function SettingsPage() {
           <WorkspaceRecovery />
         </Card>
 
-        <p className="text-[13px] leading-5 text-text-3">DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification.</p>
+        <p className="text-[13px] leading-5 text-text-3">AI requests send the submitted text to the mentor service. DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification.</p>
         </div>
       </div>
       <ConfirmDialog open={confirm} danger title="Delete all DOLOOP data?" confirmLabel="Delete everything"

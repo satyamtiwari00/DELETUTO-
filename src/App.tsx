@@ -20,6 +20,7 @@ const Submission = lazy(() => import('./pages/Submission'))
 const Evaluation = lazy(() => import('./pages/Evaluation'))
 const Portfolio = lazy(() => import('./pages/Portfolio'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
+const Progress = lazy(() => import('./pages/Progress'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="evaluation/:id" element={<Evaluation />} />
           <Route path="portfolio" element={<Portfolio />} />
           <Route path="portfolio/:id" element={<ProjectDetail />} />
+          <Route path="progress" element={<Progress />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
@@ -53,3 +55,4 @@ export default function App() {
     </Suspense>
   )
 }
+

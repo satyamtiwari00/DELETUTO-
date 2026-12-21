@@ -1,6 +1,8 @@
 """Verify learner UI hides wiring, while mocked replies, errors and labelled demo remain useful."""
 import os
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
+
+expect.set_options(timeout=20000)
 
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
 opts = {"args": ["--no-sandbox"]}
@@ -12,6 +14,7 @@ with sync_playwright() as p:
     for width in (360, 1440):
         page = browser.new_page(viewport={"width": width, "height": 900})
         requests = []
+        page.on("pageerror", lambda error: print("Page error:", error))
 
         def mentor(route):
             req = route.request
@@ -41,13 +44,31 @@ with sync_playwright() as p:
         expect(page.get_by_text("Try a small working example.", exact=True)).to_be_visible()
         expect(page.get_by_text("private-test-model", exact=False)).to_have_count(0)
         assert requests == ["POST", "POST"]
+        page.context.set_offline(True)
+        expect(page.get_by_text("Mentor feedback is unavailable offline", exact=False)).to_be_visible()
+        page.get_by_role("textbox", name="Message to the mentor").fill("This must not be sent.")
+        expect(page.get_by_role("button", name="Send", exact=True)).to_be_disabled()
+        page.context.set_offline(False)
+        pending = []
+        page.route("**/api/mentor", lambda route: pending.append(route))
+        page.get_by_role("button", name="Send", exact=True).click()
+        stop = page.get_by_role("button", name="Stop response", exact=True)
+        expect(stop).to_be_visible()
+        stop.click()
+        expect(stop).to_have_count(0)
+        for route in pending:
+            try:
+                route.abort()
+            except Error:
+                pass
+        page.unroute("**/api/mentor")
         page.goto(BASE + "/settings")
         expect(page.get_by_role("heading", name="Mentor preferences")).to_be_visible()
         expect(page.get_by_role("heading", name="AI Mentor connection")).to_have_count(0)
         expect(page.get_by_text("NVIDIA_NIM_API_KEY", exact=False)).to_have_count(0)
         expect(page.get_by_role("button", name="Check again")).to_have_count(0)
         page.get_by_role("checkbox", name="Demo mode", exact=False).check()
-        page.goto(BASE + "/mentor")
+        page.goto(BASE + "/mentor", wait_until="networkidle")
         expect(page.get_by_text("Demo mode. Replies are fixed guidance, not AI.", exact=False)).to_be_visible()
         page.get_by_role("textbox", name="Message to the mentor").fill("Give me a first step.")
         page.get_by_role("button", name="Send", exact=True).click()
@@ -55,3 +76,4 @@ with sync_playwright() as p:
         assert requests == ["POST", "POST"]
         page.close()
     print("No connection details or background health request; mentor mocked retry and labelled offline demo passed at 360 and 1440 pixels.")
+

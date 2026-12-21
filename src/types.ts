@@ -65,6 +65,7 @@ export interface Submission {
   deliverablesDone: string[]
   selfScores: Record<string, number>
   submittedAt: string
+  practiceSource?: { html: string; css: string }
 }
 
 export interface CriterionResult {
@@ -113,6 +114,7 @@ export interface Progress {
   submissions: Submission[]
   evaluations: Record<string, Evaluation>
   completedAt?: string
+  practiceReflection?: string
   visibility: Visibility
   events: ActivityEvent[]
 }

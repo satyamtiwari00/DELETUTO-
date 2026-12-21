@@ -25,10 +25,13 @@ with sync_playwright() as p:
         page = ctx.new_page()
         page.set_default_timeout(30000)
         page.goto(BASE + "/")
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Now build it yourself.")
-        expect(page.get_by_role("link", name="Sign up", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", level=1)).to_contain_text("Start building.")
+        expect(page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True)).to_be_visible()
         expect(page.locator('#doloop-opening')).to_be_hidden()
-        assert page.locator('.land-laptop').count() == 0, 'No separate laptop in the hero'
+        expect(page.locator('.land-preview')).to_be_visible()
+        assert page.locator('.land-preview button').count() == 0, 'Sample workspace must not look interactive'
+        assert page.locator('#skills article').count() == 6
+        assert page.locator('#demonstration article').count() == 2
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
 
         section = page.locator("#how-it-works")
@@ -41,32 +44,38 @@ with sync_playwright() as p:
                     window.scrollTo(0, top - entry + .29 * innerHeight * fraction);
                 }""", fraction)
             scroll_fraction(.24)
-            page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) > 15")
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) > 15")
             first = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
             scroll_fraction(.76)
-            page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) < 6")
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) < 6")
             later = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
             assert 0 <= later < first
             pitch = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-pitch'))")
             assert 0 <= pitch <= 4
             scroll_fraction(.24)
-            page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) > 15")
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) > 15")
         else:
             section.scroll_into_view_if_needed()
             assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).transform") == "none"
         assert not routes, "Homepage should not request account service"
-        page.get_by_role("link", name="Sign up", exact=True).click()
-        expect(page.get_by_role("heading", name="Create your DOLOOP account")).to_be_visible()
-        page.get_by_role("link", name="Sign in", exact=True).click()
-        expect(page.get_by_role("heading", name="Sign in to DOLOOP")).to_be_visible()
+        page.locator(".land-actions").get_by_role("link", name="Explore challenges").click()
+        expect(page).to_have_url(BASE + "/challenges")
         page.goto(BASE + "/")
-        page.get_by_role("link", name="Get Started", exact=True).first.click()
+        page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True).click()
+        expect(page.get_by_role("heading", name="Create your account")).to_be_visible()
+        page.get_by_role("link", name="Sign in", exact=True).click()
+        expect(page.get_by_role("heading", name="Welcome back")).to_be_visible()
+        page.goto(BASE + "/")
+        page.locator(".land-actions").get_by_role("link", name="Start practicing", exact=True).click()
         expect(page).to_have_url(BASE + "/account")
         page.goto(BASE + "/journey")
         expect(page).to_have_url(BASE + "/account")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "account horizontal overflow"
         assert page.locator('.auth-content').evaluate("(el) => Math.abs(el.getBoundingClientRect().left + el.offsetWidth / 2 - innerWidth / 2) < 2")
-        expect(page.get_by_role("link", name="DOLOOP", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="DOLOOP home", exact=True)).to_be_visible()
+        page.goto(BASE + "/account?error=denied&error_description=raw-provider-data")
+        expect(page.get_by_role("alert")).to_contain_text("Sign-in did not complete")
+        expect(page.get_by_text("raw-provider-data")).to_have_count(0)
         if CONFIGURED:
             assert page.get_by_role("button", name="Continue with Google").bounding_box()["height"] >= 48
             page.get_by_role("button", name="Continue with Google").click()

@@ -9,6 +9,8 @@ import { formatDate } from '../lib/utils'
 import type { Visibility } from '../types'
 import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, ProgressBar } from '../components/ui'
 import { useToast } from '../components/Toast'
+import { readStitchSource, stitchChanges, stitchSourceText } from '../lib/StitchPractice'
+import './StitchPractice.css'
 
 export default function ProjectDetail() {
   const { id } = useParams()
@@ -28,14 +30,18 @@ export default function ProjectDetail() {
   const { submission: s, result: r } = last
   const attachedVersion = p.submissions.some(sub => sub.version === evidenceVersion) ? evidenceVersion! : s.version
   const domain = getDomain(c.domainId)
+  const first = p.submissions[0]
+  const priorRules = p.evaluations[first.id]?.rules
+  const finalRules = last.evaluation.rules
+  const changes = stitchChanges(first, s)
   const setV = (v: Visibility) => { setVisibility(c.id, v); toast(v === 'portfolio' ? 'Included in portfolio summary' : 'Marked private') }
 
   return (
-    <>
-      <ButtonLink to="/portfolio" variant="ghost" size="sm" className="no-print -ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> Portfolio</ButtonLink>
+    <div className="stitch-practice sp-review">
+      <ButtonLink to="/portfolio" variant="ghost" size="sm" className="no-print -ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> My Evidence</ButtonLink>
       <ButtonLink to="/journey" variant="ghost" size="sm" className="no-print mb-4">Open learning path</ButtonLink>
 
-      <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <header className="sp-review-header flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
           <p className="mb-3 text-[13px] text-text-3">{domain?.name} · {getSubskill(c.domainId, c.subskillId)?.name} · {c.level}</p>
           <h1 className="text-[28px] leading-[1.15] sm:text-[32px]">{c.title}</h1>
@@ -46,6 +52,32 @@ export default function ProjectDetail() {
           <Badge className="mt-2" tone={r.kind === 'ai' ? 'teal' : 'neutral'}>{r.kind === 'ai' ? 'AI feedback' : 'Rule-based check'}</Badge>
         </div>
       </header>
+
+      <section id="comparison" aria-labelledby="comparison-title" className="mb-6">
+        <h2 id="comparison-title" className="mb-3 text-lg">Before &amp; after</h2>
+        {first.version !== s.version ? <div className="sp-comparison">
+          <Card as="article">
+            <h2>First Attempt</h2>
+            <p className="sp-caption">Attempt #{first.version} · {formatDate(first.submittedAt)}</p>
+            {priorRules && <Badge className="mt-2" tone={priorRules.passed ? 'green' : 'amber'}>Rule-based: {priorRules.percent}%</Badge>}
+            <pre aria-label="First attempt snapshot">{stitchSourceText(first)}</pre>
+            {!!priorRules?.gaps.length && <div><h3 className="mb-1 text-sm">Feedback received</h3><ul className="list-disc space-y-1 pl-4 text-sm text-text-2">{priorRules.gaps.map((gap, index) => <li key={index}>{gap}</li>)}</ul></div>}
+          </Card>
+          <Card as="article">
+            <h2>Revised Solution</h2>
+            <p className="sp-caption">Attempt #{s.version} · {formatDate(s.submittedAt)}</p>
+            <Badge className="mt-2" tone={finalRules.passed ? 'green' : 'amber'}>Rule-based: {finalRules.percent}%</Badge>
+            <pre aria-label="Revised attempt snapshot">{stitchSourceText(s)}</pre>
+            {changes.length > 0 && <div><h3 className="mb-1 text-sm">What changed</h3><ul className="list-disc space-y-1 pl-4 text-sm text-text-2">{changes.map(change => <li key={change}>{change}</li>)}</ul></div>}
+          </Card>
+        </div> : <Card className="mb-4 p-4" as="article"><p className="text-sm text-text-2">One attempt was saved. A side-by-side comparison needs two submitted attempts.</p>
+          {readStitchSource(s.practiceSource) && <div className="sp-comparison mt-2"><pre aria-label="Submitted attempt snapshot">{stitchSourceText(s)}</pre></div>}
+        </Card>}
+        <Card className="print-card p-4" as="article">
+          <h2 className="mb-2 text-base">Learner Reflection</h2>
+          {p.practiceReflection ? <p className="whitespace-pre-wrap break-words text-text-2">{p.practiceReflection}</p> : <p className="text-sm text-text-3">No reflection was saved for this project.</p>}
+        </Card>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
@@ -100,7 +132,7 @@ export default function ProjectDetail() {
           <Card className="p-6" as="section">
             <fieldset>
               <legend className="mb-1 text-base">Visibility</legend>
-              <p className="mb-4 text-[13px] leading-5 text-text-3">Controls whether this project is in the portfolio summary you copy or print. Public links need an account system, which is on the roadmap.</p>
+              <p className="mb-4 text-[13px] leading-5 text-text-3">Controls whether this project is in the portfolio summary you copy or print. This does not publish your project or create a public link.</p>
               {([['portfolio', 'Include in portfolio summary'], ['private', 'Private, keep it to myself']] as const).map(([v, l]) => (
                 <label key={v} className="mb-2 flex cursor-pointer items-center gap-3"><input type="radio" name="vis" className="size-4 accent-accent" checked={p.visibility === v} onChange={() => setV(v)} /> {l}</label>
               ))}
@@ -118,6 +150,6 @@ export default function ProjectDetail() {
           <Button onClick={() => window.print()}>Print this project</Button>
         </div>
       </div>
-    </>
+    </div>
   )
 }

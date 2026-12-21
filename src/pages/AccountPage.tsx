@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { DoloopMark } from '../components/DoloopMark'
 import './account.css'
 import { startGoogle, useAccountState } from '../services/doloopAuth'
 
@@ -22,13 +22,16 @@ export default function AccountPage() {
     }
   }
 
-  return <main className="auth-page">
+  return <div className="auth-page">
     <header className="auth-header">
-      <Link to="/" className="auth-home"><ArrowLeft size={18} aria-hidden /> DOLOOP</Link>
+      <Link to="/" className="auth-home" aria-label="DOLOOP home">
+        <DoloopMark />
+        DOLOOP
+      </Link>
     </header>
-    <section className="auth-content" aria-labelledby="account-title">
-      <h1 id="account-title">{signup ? 'Create your DOLOOP account' : 'Sign in to DOLOOP'}</h1>
-      <p className="auth-intro">Continue to your learning path.</p>
+    <main className="auth-content" aria-labelledby="account-title">
+      <h1 id="account-title">{signup ? 'Create your account' : 'Welcome back'}</h1>
+      <p className="auth-intro">{signup ? 'Your attempts and evidence stay local by default.' : 'Sign in to continue your practice loop.'}</p>
       {status === 'loading' && <p role="status" className="auth-notice">Checking your session…</p>}
       {status === 'unavailable' && <p role="status" className="auth-notice">Account sign-in is not configured for this deployment yet.</p>}
       {status === 'signed-out' && <button type="button" className="auth-google" disabled={busy} aria-busy={busy} onClick={connect}>
@@ -42,11 +45,11 @@ export default function AccountPage() {
       </button>}
       {(error || callbackError) && <p role="alert" className="auth-error">{error || 'Sign-in did not complete. Please try again.'}</p>}
       {signup ? <p className="auth-switch">Already have an account? <Link to="/account">Sign in</Link></p>
-        : <p className="auth-switch">New to DOLOOP? <Link to="/account?mode=signup">Sign up</Link></p>}
-    </section>
+        : <p className="auth-switch">Don’t have an account? <Link to="/account?mode=signup">Sign up</Link></p>}
+    </main>
     <footer className="auth-footer">
       <Link to="/web-pilot">Try the free web pilot without an account</Link>
       <p>Signing in does not sync practice or hide it on a shared browser.</p>
     </footer>
-  </main>
+  </div>
 }

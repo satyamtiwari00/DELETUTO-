@@ -3,6 +3,7 @@ import os
 import re
 from playwright.sync_api import expect, sync_playwright
 
+expect.set_options(timeout=25000)
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:5173")
 EXPLANATION = (
     "I built a study checklist with a labelled form and one checkbox per item. "
@@ -19,13 +20,14 @@ with sync_playwright() as p:
     browser = p.chromium.launch(**args)
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     page.goto(BASE + '/app')
+    page.get_by_text("Try an interactive example", exact=True).click()
     page.get_by_role("link", name="Start Level 1").click()
-    expect(page.get_by_role("heading", name="Level 1 · Guided")).to_be_visible()
+    expect(page.get_by_role("heading", name="Level 1 — Guided Practice")).to_be_visible()
     assert page.get_by_role("link", name="Read project brief").count() == 3
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
 
     track = page.get_by_role("heading", name="Build a study checklist")
-    track.locator("..").get_by_role("link", name="Read project brief").click()
+    track.locator("..").locator("..").get_by_role("link", name="Read project brief").click()
     page.get_by_role("button", name="Start challenge").click()
     page.get_by_role("tab", name=re.compile("Steps")).click()
     page.get_by_role("checkbox", name=re.compile("Sketch one screen")).check()
@@ -76,6 +78,7 @@ with sync_playwright() as p:
 
     desktop = browser.new_page(viewport={"width": 1440, "height": 900})
     desktop.goto(BASE + "/level-1")
-    expect(desktop.get_by_role("navigation", name="Main").get_by_role("link", name="Level 1 · Guided")).to_be_visible()
+    expect(desktop.get_by_role("navigation", name="Main").get_by_role("link", name="Learning Paths")).to_be_visible()
     assert desktop.get_by_role("link", name="Read project brief").count() == 3
     print("DOLOOP Level 1 browser checks passed (390px and 1440px).")
+

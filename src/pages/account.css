@@ -1,20 +1,23 @@
-.auth-page{color-scheme:light;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:#fff;color:#171917;padding-inline:clamp(1.25rem,4vw,3rem)}
-.auth-header{display:flex;align-items:center;min-height:74px}
-.auth-home{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;font-weight:730;letter-spacing:.095em;font-size:.86rem}
-.auth-content{width:min(100%,330px);margin:auto;text-align:center;padding:2.75rem 0 3.25rem}
-.auth-content h1{margin:0;font-size:clamp(1.8rem,6.5vw,2.15rem);letter-spacing:-.046em;font-weight:630;line-height:1.12;text-wrap:balance}
-.auth-intro,.auth-switch,.auth-notice,.auth-error{font-size:.9rem;line-height:1.5}
-.auth-intro{color:#555a56;margin:.7rem 0 1.55rem}
-.auth-google{width:100%;min-height:52px;position:relative;display:flex;align-items:center;justify-content:center;gap:.7rem;border:1px solid #c4cac5;border-radius:999px;padding:.6rem 1rem;background:#fff;color:#171917;font:inherit;font-weight:560;cursor:pointer;transition:background .18s,border-color .18s}
-.auth-google:hover:not(:disabled){background:#f5f7f5;border-color:#989f99}
+.auth-page{color-scheme:dark;--auth-bg:#0a0a0b;--auth-panel:#141416;--auth-hover:#1c1c1f;--auth-text:#f5f5f5;--auth-muted:#a1a1aa;--auth-line:#3f3f46;--auth-accent:#8b9dff;--auth-error:#ffc3c5;--auth-error-bg:#31181b;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--auth-bg);color:var(--auth-text);padding-inline:clamp(1rem,4vw,1.5rem)}
+:root[data-theme="light"] .auth-page{color-scheme:light;--auth-bg:#fafafa;--auth-panel:#fff;--auth-hover:#f4f4f5;--auth-text:#18181b;--auth-muted:#595963;--auth-line:#d4d4d8;--auth-accent:#4457b3;--auth-error:#8b211f;--auth-error-bg:#fff0ef}
+.auth-header{display:flex;align-items:center;min-height:68px}
+.auth-home{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;font-size:1rem;font-weight:600;letter-spacing:-.02em}
+.auth-content{width:min(100%,380px);margin:auto;text-align:center;padding:2.5rem 0 3.25rem}
+.auth-content h1{margin:0;font-size:1.5rem;letter-spacing:-.025em;font-weight:620;line-height:1.25;text-wrap:balance}
+.auth-intro,.auth-switch,.auth-notice,.auth-error{font-size:.875rem;line-height:1.5}
+.auth-intro{color:var(--auth-muted);margin:.5rem 0 1.5rem}
+.auth-google{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:.65rem;border:1px solid var(--auth-line);border-radius:6px;padding:.55rem .85rem;background:var(--auth-panel);color:var(--auth-text);font:inherit;font-size:.875rem;font-weight:560;cursor:pointer;transition:background .18s,border-color .18s}
+.auth-google:hover:not(:disabled){background:var(--auth-hover)}
 .auth-google:disabled{cursor:wait;opacity:.72}
 .auth-google svg{flex:none}
-.auth-switch{margin:1.05rem 0 0}
-.auth-switch a,.auth-footer a{text-decoration:underline;text-underline-offset:.19em}
-.auth-switch a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.24rem;font-weight:620}
-.auth-notice,.auth-error{border-radius:.65rem;padding:.65rem .8rem;background:#f2f4f2}
-.auth-error{margin-top:.85rem;background:#fff0ef;color:#8b211f}
-.auth-footer{text-align:center;color:#555a56;font-size:.78rem;line-height:1.5;padding:0 0 max(1.4rem,env(safe-area-inset-bottom))}
+.auth-switch{margin:1rem 0 0;color:var(--auth-muted)}
+.auth-switch a,.auth-footer a{text-decoration:underline;text-underline-offset:.19em;color:var(--auth-accent)}
+.auth-switch a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.24rem;font-weight:600}
+.auth-notice,.auth-error{border-radius:.4rem;padding:.65rem .8rem;border:1px solid var(--auth-line);background:var(--auth-panel)}
+.auth-error{margin-top:.85rem;background:var(--auth-error-bg);color:var(--auth-error)}
+.auth-footer{text-align:center;color:var(--auth-muted);font-size:.78rem;line-height:1.5;padding:0 0 max(1.4rem,env(safe-area-inset-bottom))}
 .auth-footer a{display:inline-flex;align-items:center;min-height:44px}
-.auth-page :where(a,button):focus-visible{outline:2px solid #28734d;outline-offset:4px}
+.auth-page :where(a,button):focus-visible{outline:2px solid var(--auth-accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.auth-google{transition:none}}
+
+.auth-home .doloop-identity{width:24px;height:22px}

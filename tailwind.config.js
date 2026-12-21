@@ -31,8 +31,8 @@ export default {
         bad: 'rgb(var(--status-bad) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['"Geist Variable"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        mono: ['"Geist Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['"Inter Variable"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: { control: '8px', card: '12px', panel: '16px' },
       transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },

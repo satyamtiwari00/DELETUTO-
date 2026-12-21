@@ -44,7 +44,7 @@ export function WorkspaceRecovery() {
   return <section aria-labelledby="recovery-heading" className="mt-6 space-y-3 border-t border-ink-line pt-5">
     <h3 id="recovery-heading" className="text-base">Recover working notes and steps</h3>
     <p className="text-sm text-text-2">Choose a DOLOOP JSON export (up to 2 MiB). Preview before saving. Nothing is uploaded.</p>
-    <p className="text-sm text-text-2">This creates new private workspaces for challenges you have not started in this browser. It does not restore drafts, submissions, evaluations, journals, evidence files, mentor chats or preferences. Close other DOLOOP tabs before recovering.</p>
+    <p className="text-sm text-text-2">This recovers notes, steps and local HTML/CSS drafts into workspaces you have not started in this browser. It does not restore submission drafts, submitted versions, evaluations, journals, evidence files, mentor chats or preferences. Close other DOLOOP tabs before recovering.</p>
     <label className="block text-sm text-text">
       <span className="mb-2 block">Choose a backup file</span>
       <input type="file" accept=".json,application/json" className="block w-full min-w-0 max-w-full text-sm"
@@ -56,7 +56,7 @@ export function WorkspaceRecovery() {
     {plan && backup && <div className="space-y-3 rounded-card border border-ink-line p-3">
       <p className="text-sm text-text" role="status">Ready to recover: {plan.add.length}. Already in this browser: {plan.existing}. Unsupported, empty or invalid: {backup.skipped}.</p>
       {!!plan.add.length && <ul className="max-h-40 list-disc space-y-1 overflow-auto pl-5 text-sm text-text-2">
-        {plan.add.map(record => <li key={record.id}>{getChallenge(record.id)?.title} · {record.stepsDone.length} checked {record.stepsDone.length === 1 ? 'step' : 'steps'}{record.notes.trim() ? ' · notes' : ''}</li>)}
+        {plan.add.map(record => <li key={record.id}>{getChallenge(record.id)?.title} · {record.stepsDone.length} checked {record.stepsDone.length === 1 ? 'step' : 'steps'}{record.notes.trim() ? ' · notes' : ''}{record.practiceSource ? ' · HTML/CSS draft' : ''}</li>)}
       </ul>}
       <div className="flex flex-wrap gap-2">
         {plan.add.length > 0 && <Button variant="primary" size="sm" onClick={apply}>Recover workspaces</Button>}

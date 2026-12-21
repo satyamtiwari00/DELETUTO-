@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Search } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Compass, Layers3, Search } from 'lucide-react'
 import { challenges, challengesFor, domains } from '../data'
 import { useApp } from '../store/AppStore'
-import { Button, ButtonLink, Card, EmptyState, PageHeader, ProgressBar, TextInput } from '../components/ui'
+import { Button, ButtonLink, Card, EmptyState, ProgressBar, TextInput } from '../components/ui'
 import { DomainIcon } from '../components/domainIcons'
+import './StitchOverview.css'
 
 export default function Explore() {
   const { state } = useApp()
@@ -17,8 +18,20 @@ export default function Explore() {
   }, [q])
 
   return (
-    <>
-      <PageHeader title="Explore skills" subtitle="Pick a skill, then build something that puts it to work." actions={<ButtonLink to="/data-path">Data practice path <ArrowUpRight size={15} aria-hidden /></ButtonLink>} />
+    <div className="stitch-overview">
+      <header className="st-intro"><p className="st-eyebrow">Structured Progression</p><h1>Learning Paths</h1><p className="st-muted">Start with guided practice, then take on more independent challenges.</p></header>
+      <div className="st-stack" aria-label="Practice levels">
+        {[
+          { tag: 'Level 1', title: 'Guided Practice', icon: BookOpen, about: 'Build your first project with steps, hints, and clear acceptance criteria.', to: '/level-1', action: 'Open guided practice' },
+          { tag: 'Level 2', title: 'Independent Practice', icon: Layers3, about: 'Try intermediate challenges with a brief and a rubric. Decide your own approach before using a hint.', to: '/challenges?level=Intermediate', action: 'Browse intermediate challenges' },
+          { tag: 'Level 3', title: 'Transfer Practice', icon: Compass, about: 'Explore advanced challenges that apply familiar skills to less familiar constraints.', to: '/challenges?level=Advanced', action: 'Browse advanced challenges' },
+        ].map(({ tag, title, icon: Icon, about, to, action }) => <section key={tag} className="st-panel">
+          <div className="st-row-head"><span className="st-distinct"><Icon size={19} aria-hidden /></span><span className="st-eyebrow st-accent">{tag}</span></div>
+          <h2>{tag} — {title}</h2><p className="st-muted">{about}</p>
+          <div className="st-panel-footer"><Link to={to} className="st-action">{action} <ArrowRight size={15} aria-hidden /></Link></div>
+        </section>)}
+      </div>
+      <div className="st-row-head"><h2>Explore skills</h2><ButtonLink to="/data-path">Data practice path <ArrowUpRight size={15} aria-hidden /></ButtonLink></div>
       <div className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-2" aria-label="Catalog size">
         <span><strong className="tabular text-text">{domains.length}</strong> domains</span>
         <span><strong className="tabular text-text">{domains.reduce((sum, domain) => sum + domain.subskills.length, 0)}</strong> subskills</span>
@@ -62,6 +75,6 @@ export default function Explore() {
           })}
         </ul>
       )}
-    </>
+    </div>
   )
 }
