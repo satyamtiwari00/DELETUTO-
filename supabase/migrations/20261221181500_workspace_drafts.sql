@@ -10,6 +10,8 @@ create table public.workspace_drafts (
     and jsonb_typeof(snapshot->'notes') = 'string'
     and length(snapshot->>'notes') <= 8000
     and jsonb_typeof(snapshot->'stepsDone') = 'array'
+    and jsonb_array_length(snapshot->'stepsDone') <= 200
+    and not jsonb_path_exists(snapshot, '$.stepsDone[*] ? (@.type() != "string")')
     and (
       snapshot->'practiceSource' = 'null'::jsonb or (
         jsonb_typeof(snapshot->'practiceSource') = 'object'
