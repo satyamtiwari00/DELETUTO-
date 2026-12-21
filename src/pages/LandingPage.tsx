@@ -33,7 +33,10 @@ export default function LandingPage() {
       const height = window.innerHeight
       const compact = window.innerWidth <= 760
       // Measure the section wrapper, never the child being translated.
-      const offsets = sections.map((section, index) => parabolicSectionOffset(section.getBoundingClientRect().top, height, index % 2 === 0 ? -1 : 1, compact))
+      const offsets = sections.map((section, index) => {
+        const top = section.getBoundingClientRect().top
+        return parabolicSectionOffset(top, height, index % 2 === 0 ? -1 : 1, compact, top + window.scrollY)
+      })
       sections.forEach((section, index) => {
         section.style.setProperty('--land-x', offsets[index].x.toFixed(2) + 'px')
         section.style.setProperty('--land-y', offsets[index].y.toFixed(2) + 'px')

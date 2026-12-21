@@ -11,6 +11,10 @@ describe('parabolic section scroll', () => {
     expect(mid.x).toBeCloseTo(12)
     expect(mid.y).toBeCloseTo(11)
   })
+  it('starts the curve correctly for a section already partially visible on opening', () => {
+    expect(parabolicSectionOffset(636, 900, -1, false, 636)).toEqual({ x: -24, y: 44 })
+    expect(parabolicSectionOffset(480, 900, -1, false, 636).y).toBeLessThan(8)
+  })
   it('limits motion on smaller screens and handles no viewport', () => {
     expect(parabolicSectionOffset(1000, 900, 1, true)).toEqual({ x: 12, y: 29 })
     expect(parabolicSectionOffset(200, 0, 1, true)).toEqual({ x: 0, y: 0 })

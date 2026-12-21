@@ -36,7 +36,9 @@ with sync_playwright() as p:
             def scroll_fraction(fraction):
                 page.evaluate("""fraction => {
                     const section = document.querySelector('#how-it-works');
-                    window.scrollTo(0, window.scrollY + section.getBoundingClientRect().top - innerHeight * (0.92 - 0.29 * fraction));
+                    const top = window.scrollY + section.getBoundingClientRect().top;
+                    const entry = Math.min(top, .92 * innerHeight);
+                    window.scrollTo(0, top - entry + .29 * innerHeight * fraction);
                 }""", fraction)
             scroll_fraction(.24)
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) > 15")
