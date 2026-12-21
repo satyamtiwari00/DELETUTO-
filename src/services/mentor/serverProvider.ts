@@ -18,6 +18,7 @@ export function challengeContext(c: Challenge, domain: Domain | undefined = getD
 
 const CODE_MAP: Record<string, MentorErrorCode> = {
   not_configured: 'not_configured',
+  daily_quota: 'daily_quota',
   rate_limited: 'rate_limited',
   upstream_rate_limited: 'rate_limited',
   invalid_request: 'invalid_request',

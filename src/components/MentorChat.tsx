@@ -159,7 +159,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             <p className="mt-1 text-text-2">{mentorFeedbackMessage(error.code)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
-              {(error.code === 'not_configured' || error.code === 'unavailable') && (
+              {(error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}
             </div>
@@ -171,6 +171,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         className="border-t border-ink-line p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
+        {!settings.demoMode && <p className="mb-2 text-xs text-text-2">Messages and related challenge text go to the AI service when you send. Don’t share passwords or personal details.</p>}
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
           id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={3}

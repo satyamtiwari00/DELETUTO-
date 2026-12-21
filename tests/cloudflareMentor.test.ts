@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { onRequest } from '../functions/api/mentor'
 
 const url = 'https://doloop.example.test/api/mentor'
@@ -21,3 +21,45 @@ describe('Cloudflare Mentor adapter', () => {
   })
 })
 
+
+describe('Workers AI provider', () => {
+  const chat = (body = JSON.stringify({ mode: 'hint', messages: [{ role: 'user', content: 'How do I start this layout?' }] })) =>
+    new Request(url, { method: 'POST', body, headers: { 'CF-Connecting-IP': 'worker-test' } })
+
+  it('reports binding without inference and generates a bounded English mentor reply', async () => {
+    const run = vi.fn().mockResolvedValue({ response: 'Start with the main heading.' })
+    const env = { AI: { run } }
+    expect(await (await onRequest({ request: new Request(url), env })).json()).toEqual({ configured: true })
+    expect(run).not.toHaveBeenCalled()
+    const res = await onRequest({ request: chat(), env })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ reply: 'Start with the main heading.' })
+    expect(run).toHaveBeenCalledWith(expect.stringContaining('@cf/'), {
+      messages: [
+        { role: 'system', content: expect.stringContaining('Reply in simple English only') },
+        { role: 'user', content: 'How do I start this layout?' },
+      ],
+      max_tokens: 500, temperature: 0.4, stream: false,
+    })
+  })
+
+  it('validates before inference', async () => {
+    const run = vi.fn()
+    expect((await onRequest({ request: chat('{}'), env: { AI: { run } } })).status).toBe(400)
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('reports exhausted allowance without leaking the upstream error', async () => {
+    const run = vi.fn().mockRejectedValue(new Error('3036: PRIVATE details'))
+    const res = await onRequest({ request: chat(), env: { AI: { run } } })
+    expect(res.status).toBe(429)
+    expect(await res.json()).toEqual({ error: 'daily_quota', message: expect.stringContaining('demo mode') })
+  })
+
+  it('keeps capacity limits and empty results distinct', async () => {
+    const run = vi.fn().mockRejectedValueOnce({ status: 429 }).mockResolvedValueOnce({ response: '   ' })
+    const env = { AI: { run } }
+    expect(await (await onRequest({ request: chat(), env })).json()).toMatchObject({ error: 'upstream_rate_limited' })
+    expect(await (await onRequest({ request: chat(), env })).json()).toMatchObject({ error: 'upstream_bad_reply' })
+  })
+})
