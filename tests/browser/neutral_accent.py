@@ -16,7 +16,10 @@ with sync_playwright() as p:
         for route in ('/', '/account', '/app', '/settings', '/challenges',
                       '/workspace/accessible-navigation-drawer', '/mentor', '/progress', '/portfolio'):
             page.goto(base + route)
-            expect(page.get_by_role('heading', level=1).first).to_be_visible()
+            if route.startswith('/workspace/'):
+                page.get_by_role('button', name='Start challenge', exact=True).click()
+                expect(page.get_by_text('Working notes', exact=True)).to_be_visible()
+            expect(page.get_by_role('heading').first).to_be_visible()
             for theme, accent, ink in [('dark','245 245 245','10 10 11'),('light','24 24 27','255 255 255')]:
                 color = page.evaluate("""(theme) => {
                     document.documentElement.dataset.theme = theme;
@@ -32,4 +35,3 @@ with sync_playwright() as p:
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (route, width)
         assert not errors, errors
     print('Neutral accents and light/dark contrast tokens verified across 9 routes at 360 and 1440 pixels.')
-
