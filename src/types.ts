@@ -106,6 +106,9 @@ export interface Progress {
   updatedAt: string
   stepsDone: string[]
   notes: string
+  /** Prevents account switching from uploading a cloud-restored draft to another account. */
+  workspaceCloudOwner?: string
+  workspaceCloudAppliedAt?: string
   triageRuns?: TriageRuns
   debugJournal?: DebugEntry[]
   sourceCheck?: SourceCheck

@@ -19,6 +19,7 @@ import { exercises } from '../lib/dataPractice'
 import { DebugJournal } from '../components/DebugJournal'
 import { TriageLab } from '../components/TriageLab'
 import { StitchPracticeEditor } from '../components/StitchPracticeEditor'
+import { WorkspaceDraftSync } from '../components/WorkspaceDraftSync'
 import { readStitchSource } from '../lib/StitchPractice'
 import './StitchPractice.css'
 
@@ -36,11 +37,14 @@ export default function Workspace() {
   if (!c) return <ErrorState title="Challenge not found" action={<ButtonLink to="/challenges" variant="primary">Browse challenges</ButtonLink>} />
   if (!p) {
     return (
+      <>
+      <WorkspaceDraftSync key={c.id} challengeId={c.id} />
       <EmptyState
         title="Start this challenge to open its workspace"
         body="Starting creates a workspace in this browser with your steps, notes and mentor chat."
         action={<><Button variant="primary" onClick={() => { startChallenge(c.id) }}>Start challenge</Button><ButtonLink to={`/challenges/${c.id}`}>Read the brief first</ButtonLink></>}
       />
+      </>
     )
   }
 
@@ -77,6 +81,8 @@ export default function Workspace() {
           {!locked && <Button variant="primary" onClick={() => nav(`/submit/${c.id}`)}><Send size={16} aria-hidden /> Submit project</Button>}
         </div>
       </header>
+
+      <WorkspaceDraftSync key={c.id} challengeId={c.id} progress={p} />
 
       {p.status === 'submitted' && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-text-2">Version {p.submissions.length} is submitted and waiting on your review.</p><ButtonLink to={`/evaluation/${c.id}`} variant="primary" size="sm">View evaluation</ButtonLink></Card>
@@ -193,7 +199,7 @@ export default function Workspace() {
           </Card>
         </div>
         <div className="sp-work-pane min-w-0 space-y-4">
-          {codeChallenge && <StitchPracticeEditor key={`${c.id}:${version}:${locked}`} challenge={c.id} version={version} locked={locked} source={source}
+          {codeChallenge && <StitchPracticeEditor key={`${c.id}:${version}:${locked}:${p.workspaceCloudAppliedAt ?? ''}`} challenge={c.id} version={version} locked={locked} source={source}
             onSave={practiceSource => saveDraft(c.id, { ...draft, practiceSource })} />}
           <Card className="p-6" as="section">
             <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -201,7 +207,7 @@ export default function Workspace() {
               <span className="font-mono text-xs text-text-3">Saved in this browser · {formatDate(p.updatedAt, true)}</span>
             </div>
             <TextArea id="notes" value={p.notes} disabled={p.status === 'completed'} onChange={(e) => setNotes(c.id, e.target.value)} rows={7} maxLength={8000}
-              placeholder="Links, drafts, test results, questions for later. Notes stay on this device." />
+              placeholder="Links, drafts, test results, questions for later. Saved here unless you choose to sync." />
           </Card>
           <DebugJournal key={c.id} entries={p.debugJournal} locked={locked}
             onAdd={input => addDebugEntry(c.id, input)} onRemove={entryId => removeDebugEntry(c.id, entryId)} />
