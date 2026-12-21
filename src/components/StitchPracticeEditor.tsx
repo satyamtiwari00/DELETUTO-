@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { CircleCheck, Code2, FileText, Monitor, RotateCcw, Save } from 'lucide-react'
 import { EvidenceFiles } from './EvidenceFiles'
 import { Button, Card, ConfirmDialog, Tabs } from './ui'
@@ -17,9 +17,12 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
   const [file, setFile] = useState<'html' | 'css'>('html')
   const starter = stitchStarter(challenge)
   const [code, setCode] = useState(source ?? starter)
+  const currentCode = useRef(code)
+  currentCode.current = code
   const [saved, setSaved] = useState(source ?? starter)
   const [confirm, setConfirm] = useState(false)
   const [message, setMessage] = useState('')
+  const [fileNotice, setFileNotice] = useState('')
   const [checks, setChecks] = useState<ReturnType<typeof checkStitchSource> | null>(null)
   const editorId = useId()
   const dirty = code.html !== saved.html || code.css !== saved.css
@@ -28,7 +31,28 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
     setSaved(data)
     setMessage('Draft saved locally.')
   }
-  function display(next: EditorTab) { setTab(next); setMessage('') }
+  function display(next: EditorTab) { setTab(next); setMessage(''); setFileNotice('') }
+  async function importSource(upload: File) {
+    const match = /\.(html?|css)$/i.exec(upload.name)
+    if (!match || upload.size > STITCH_SOURCE_LIMIT * 4) {
+      setFileNotice('Choose an HTML or CSS text file up to 48,000 bytes.')
+      return
+    }
+    try {
+      const contents = await upload.text()
+      if (contents.length > STITCH_SOURCE_LIMIT || contents.includes('\0')) {
+        setFileNotice('This file is not readable text or exceeds 12,000 characters.')
+        return
+      }
+      const field = match[1].toLowerCase() === 'css' ? 'css' : 'html'
+      const next = { ...currentCode.current, [field]: contents }
+      setCode(next)
+      save(next)
+      setChecks(null)
+      setFile(field)
+      setFileNotice(`Imported ${field.toUpperCase()} into this draft. Nothing was uploaded.`)
+    } catch { setFileNotice('This browser could not read the file.') }
+  }
 
   return <Card className="sp-editor" as="section">
     <div className="sp-panel-label"><Code2 size={17} aria-hidden /><h2>Workspace</h2><span className="sp-status">{locked ? 'Read-only' : dirty ? 'Draft changes' : 'Local draft'}</span></div>
@@ -51,6 +75,14 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
         <iframe title="Local HTML and CSS preview" className="sp-preview" sandbox="" referrerPolicy="no-referrer" srcDoc={stitchPreview(code)} />
       </div>}
       {tab === 'files' && <div className="sp-editor-body">
+        {!locked && <div className="mb-4">
+          <label className="block text-sm">Import an HTML or CSS file
+            <input type="file" accept=".html,.htm,.css,text/html,text/css" className="mt-2 block w-full min-w-0 max-w-full text-sm"
+              onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) void importSource(file) }} />
+          </label>
+          <p className="mt-1 sp-caption">Replaces the matching draft file. JavaScript is not imported or run.</p>
+          {fileNotice && <p role="status" className="mt-2 text-sm">{fileNotice}</p>}
+        </div>}
         <p className="sp-caption">Screenshots and PDFs stay on this device, linked to this attempt.</p>
         <EvidenceFiles key={`${challenge}:${version}`} challenge={challenge} version={version} editable={!locked} />
       </div>}

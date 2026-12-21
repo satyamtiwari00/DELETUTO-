@@ -30,6 +30,9 @@ with sync_playwright() as playwright:
         if width == 390:
             page.get_by_role("button", name="Workspace", exact=True).click()
         expect(page.get_by_role("textbox", name="HTML code")).to_have_value(SAMPLE)
+        page.get_by_role("tab", name="Local Files").click()
+        page.get_by_label("Import an HTML or CSS file").set_input_files({"name": "styles.css", "mimeType": "text/css", "buffer": b"main { padding: 2px; }"})
+        expect(page.get_by_text("Imported CSS into this draft. Nothing was uploaded.")).to_be_visible()
         page.get_by_role("tab", name="Live Preview").click()
         preview = page.frame_locator('iframe[title="Local HTML and CSS preview"]')
         expect(preview.get_by_role("heading", name="My first checklist")).to_be_visible()
