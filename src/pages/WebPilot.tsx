@@ -248,6 +248,7 @@ function PilotView({ taskId, initialCloud, userId }: { taskId?: string; initialC
           <label className="block text-sm"><span className="mb-1 block">HTTPS project URL (optional)</span><TextInput type="url" value={input.url} maxLength={1200} onChange={e => setInput({ ...input, url: e.target.value })} /></label>
           <Button type="submit" variant="primary" disabled={!supported || saved.blocked || sending}>{record ? 'Check revised attempt' : 'Check first attempt'}</Button>
         </form>
+        {userId && <Button type="button" onClick={refresh} disabled={sending}>Refresh progress</Button>}
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
         <p role="status" className="text-sm text-text-2">{notice}</p>
       </Card>
