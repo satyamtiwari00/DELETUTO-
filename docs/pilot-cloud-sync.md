@@ -8,7 +8,7 @@ missing local challenges after reviewing the scope; existing cloud attempts
 win on overlap, and the local copy stays available after signing out.
 Never put private credentials in example code.
 
-Use a dedicated Supabase project. Set deploy variables
+Use Node 22 or later to build this preview. Use a dedicated Supabase project. Set deploy variables
 `VITE_DOLOOP_SUPABASE_URL` and `VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY`
 with the project HTTPS API URL and publishable key. Do not use a service role key.
 Enable Google Auth and configure the project’s OAuth callback in Google Cloud.
