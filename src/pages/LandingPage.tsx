@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ArrowDown, ArrowRight, Check, Compass, Flag, Layers3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { parabolicSectionOffset } from '../lib/parabolicScroll'
 import './landing.css'
 
 const steps = [
@@ -16,18 +17,39 @@ export default function LandingPage() {
   useLayoutEffect(() => { document.dispatchEvent(new Event('doloop:landing-ready')) }, [])
   useEffect(() => {
     const root = landing.current
-    if (!root || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed')
-          observer.unobserve(entry.target)
-        }
+    if (!root || !window.matchMedia) return
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.land-reveal'))
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      if (motion.matches) {
+        sections.forEach(section => {
+          section.style.removeProperty('--land-x')
+          section.style.removeProperty('--land-y')
+        })
+        return
       }
-    }, { threshold: 0.13 })
-    const items = root.querySelectorAll('.land-reveal')
-    items.forEach(item => observer.observe(item))
-    return () => observer.disconnect()
+      const height = window.innerHeight
+      const compact = window.innerWidth <= 760
+      // Measure the section wrapper, never the child being translated.
+      const offsets = sections.map((section, index) => parabolicSectionOffset(section.getBoundingClientRect().top, height, index % 2 === 0 ? -1 : 1, compact))
+      sections.forEach((section, index) => {
+        section.style.setProperty('--land-x', offsets[index].x.toFixed(2) + 'px')
+        section.style.setProperty('--land-y', offsets[index].y.toFixed(2) + 'px')
+      })
+    }
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    motion.addEventListener?.('change', schedule)
+    schedule()
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      motion.removeEventListener?.('change', schedule)
+    }
   }, [])
   return <div className="land-root" ref={landing}>
     <a className="land-skip" href="#main-content">Skip to content</a>
@@ -51,25 +73,31 @@ export default function LandingPage() {
         </div>
       </section>
       <section className="land-section land-reveal" id="how-it-works" aria-labelledby="how-heading">
-        <p className="land-kicker">THE LEARNING LOOP</p>
-        <h2 id="how-heading">From “I watched it” to “I built it.”</h2>
-        <ol className="land-grid">
-          {steps.map(({ title, text, icon: Icon }, i) => <li key={title}>
-            <div className="land-card-top"><Icon size={23} aria-hidden /><span>0{i + 1}</span></div>
-            <h3>{title}</h3><p>{text}</p>
-          </li>)}
-        </ol>
+        <div className="land-reveal-content">
+          <p className="land-kicker">THE LEARNING LOOP</p>
+          <h2 id="how-heading">From “I watched it” to “I built it.”</h2>
+          <ol className="land-grid">
+            {steps.map(({ title, text, icon: Icon }, i) => <li key={title}>
+              <div className="land-card-top"><Icon size={23} aria-hidden /><span>0{i + 1}</span></div>
+              <h3>{title}</h3><p>{text}</p>
+            </li>)}
+          </ol>
+        </div>
       </section>
       <section className="land-section land-reveal land-paths" aria-labelledby="paths-heading">
-        <div><p className="land-kicker">MORE THAN CODING</p><h2 id="paths-heading">Choose what you want to practise.</h2>
-          <p>Build a study checklist, make a spreadsheet decision, write a recommendation, design a poster, or test a prompt. Start with one project, not a list of courses.</p></div>
-        <ul>{paths.map(path => <li key={path}><Check size={16} aria-hidden />{path}</li>)}</ul>
+        <div className="land-reveal-content">
+          <div><p className="land-kicker">MORE THAN CODING</p><h2 id="paths-heading">Choose what you want to practise.</h2>
+            <p>Build a study checklist, make a spreadsheet decision, write a recommendation, design a poster, or test a prompt. Start with one project, not a list of courses.</p></div>
+          <ul>{paths.map(path => <li key={path}><Check size={16} aria-hidden />{path}</li>)}</ul>
+        </div>
       </section>
       <section className="land-section land-reveal land-final" aria-labelledby="start-heading">
-        <p className="land-kicker">START SMALL</p>
-        <h2 id="start-heading">Make something you can show.</h2>
-        <p>Pick your skill, build at your own pace, and take the next project when you’re ready.</p>
-        <Link className="land-button" to="/account">Get Started <ArrowRight size={18} aria-hidden /></Link>
+        <div className="land-reveal-content">
+          <p className="land-kicker">START SMALL</p>
+          <h2 id="start-heading">Make something you can show.</h2>
+          <p>Pick your skill, build at your own pace, and take the next project when you’re ready.</p>
+          <Link className="land-button" to="/account">Get Started <ArrowRight size={18} aria-hidden /></Link>
+        </div>
       </section>
     </main>
     <footer className="land-footer"><strong>DOLOOP</strong><Link to="/web-pilot">Try the free web pilot</Link><Link to="/app">Open existing workspace</Link></footer>

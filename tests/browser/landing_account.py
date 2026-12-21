@@ -30,9 +30,26 @@ with sync_playwright() as p:
         expect(page.locator('#doloop-opening')).to_be_hidden()
         assert page.locator('.land-laptop').count() == 0, 'No separate laptop in the hero'
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
-        page.locator("#how-it-works").scroll_into_view_if_needed()
+
+        section = page.locator("#how-it-works")
         if reduced == "no-preference":
-            expect(page.locator("#how-it-works")).to_have_class("land-section land-reveal revealed")
+            def scroll_fraction(fraction):
+                page.evaluate("""fraction => {
+                    const section = document.querySelector('#how-it-works');
+                    window.scrollTo(0, window.scrollY + section.getBoundingClientRect().top - innerHeight * (0.92 - 0.29 * fraction));
+                }""", fraction)
+            scroll_fraction(.24)
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) > 15")
+            first = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
+            scroll_fraction(.76)
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) < 6")
+            later = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
+            assert 0 <= later < first
+            scroll_fraction(.24)
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) > 15")
+        else:
+            section.scroll_into_view_if_needed()
+            assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).transform") == "none"
         assert not routes, "Homepage should not request account service"
         page.get_by_role("link", name="Sign up", exact=True).click()
         expect(page.get_by_role("heading", name="Create your DOLOOP account")).to_be_visible()
