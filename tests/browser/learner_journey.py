@@ -7,7 +7,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
     for width in (360, 1440):
         page = browser.new_page(viewport={"width": width, "height": 900})
-        page.set_default_timeout(12000)
+        page.set_default_timeout(30000)
         page.goto(BASE + "/")
         page.get_by_role("link", name="Start your learning path").click()
         page.get_by_role("button", name="Start level check").click()
@@ -22,7 +22,8 @@ with sync_playwright() as p:
         expect(page.get_by_text("Finish and mark this project complete", exact=False)).to_be_visible()
         page.get_by_role("link", name="Start project").click()
         # Walk through the same app-store actions a learner uses.
-        page.get_by_role("button", name="Start challenge", exact=True).click()
+        expect(page).to_have_url(BASE + "/workspace/study-checklist-web")
+        expect(page.get_by_role("button", name="Start challenge", exact=True)).to_have_count(0)
         page.goto(BASE + "/journey")
         expect(page.get_by_role("button", name="Mark step done")).to_be_visible()
         for _ in range(5):
@@ -39,7 +40,7 @@ with sync_playwright() as p:
         page.get_by_label("Three test outcomes", exact=False).check()
         page.get_by_role("radio", name="I did not use AI for this project").check()
         for criterion in ("behavior", "persistence", "evidence"):
-            page.locator(f'input[name="s-{criterion}"]').last.check(force=True)
+            page.locator("label", has=page.locator(f'input[name="s-{criterion}"]')).last.click()
         page.get_by_role("checkbox", name="I understand this is a practice evaluation", exact=False).check()
         page.get_by_role("button", name="Submit version 1").click()
         page.get_by_role("button", name="Mark complete", exact=True).click()

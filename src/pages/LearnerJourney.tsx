@@ -13,7 +13,7 @@ function readSaved() {
 }
 
 export default function LearnerJourney() {
-  const { state, statusOf, toggleStep } = useApp()
+  const { state, statusOf, startChallenge, toggleStep } = useApp()
   const [saved, setSaved] = useState(readSaved)
   const [editing, setEditing] = useState(false)
   const [stage, setStage] = useState(0)
@@ -55,7 +55,7 @@ export default function LearnerJourney() {
           <p className="text-sm text-accent">{journeyTracks[saved.track].label} · {project.level}</p>
           <h2 className="text-xl">{project.title}</h2>
           <p className="text-sm text-text-2">{project.objective}</p>
-          <ButtonLink to={destination.to} variant="primary">{destination.label}<ArrowRight size={15} aria-hidden /></ButtonLink>
+          <ButtonLink to={destination.to} variant="primary" onClick={event => { if (status === 'not_started' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) startChallenge(project.id) }}>{destination.label}<ArrowRight size={15} aria-hidden /></ButtonLink>
         </Card>
         <Card as="section" className="space-y-3 p-5">
           <h2 className="text-base">Today’s small task</h2>
