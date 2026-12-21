@@ -33,6 +33,7 @@ export default function ProjectDetail() {
   return (
     <>
       <ButtonLink to="/portfolio" variant="ghost" size="sm" className="no-print -ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> Portfolio</ButtonLink>
+      <ButtonLink to="/journey" variant="ghost" size="sm" className="no-print mb-4">Open learning path</ButtonLink>
 
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">

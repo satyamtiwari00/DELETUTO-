@@ -60,7 +60,7 @@ export default function Portfolio() {
         <EmptyState
           title="Your portfolio is empty"
           body="Complete a challenge and it appears here with its rubric result, your explanation and your evidence."
-          action={<><ButtonLink to="/challenges" variant="primary">Browse challenges</ButtonLink><ButtonLink to="/explore">Explore skills</ButtonLink></>}
+          action={<><ButtonLink to="/journey" variant="primary">Start your learning path</ButtonLink><ButtonLink to="/challenges">Browse challenges</ButtonLink><ButtonLink to="/explore">Explore skills</ButtonLink></>}
         />
       ) : (
         <>

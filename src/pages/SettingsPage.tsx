@@ -1,3 +1,4 @@
+import { JOURNEY_KEY } from '../lib/learnerJourney'
 import { PILOT_KEY } from '../lib/webPilot'
 import { WorkspaceRecovery } from '../components/WorkspaceRecovery'
 import { clearEvidence } from '../lib/localEvidence'
@@ -41,6 +42,7 @@ export default function SettingsPage() {
     try {
       await clearEvidence()
       localStorage.removeItem(PILOT_KEY)
+      localStorage.removeItem(JOURNEY_KEY)
       resetAll()
       toast('All data deleted')
     } catch {

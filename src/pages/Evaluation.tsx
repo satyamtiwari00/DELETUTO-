@@ -161,7 +161,7 @@ export default function Evaluation() {
         )}
         {p.status === 'revision' && <ButtonLink to={`/workspace/${c.id}`} variant="primary" size="lg">Continue revising</ButtonLink>}
         {p.status === 'in_progress' && <ButtonLink to={`/workspace/${c.id}`} variant="primary" size="lg">Back to workspace</ButtonLink>}
-        {p.status === 'completed' && <ButtonLink to={`/portfolio/${c.id}`} variant="primary" size="lg">View in portfolio</ButtonLink>}
+        {p.status === 'completed' && <><ButtonLink to={`/portfolio/${c.id}`} variant="primary" size="lg">View in portfolio</ButtonLink><ButtonLink to="/journey">Open learning path</ButtonLink></>}
       </div>
 
       <ConfirmDialog open={confirm} title="Mark this challenge complete?" confirmLabel="Mark complete"

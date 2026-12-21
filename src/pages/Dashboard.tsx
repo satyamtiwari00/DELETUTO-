@@ -29,7 +29,8 @@ export default function Dashboard() {
   if (list.length === 0) return <>
     <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
       <div><h2 className="text-base">Web Development Pilot</h2><p className="text-sm text-text-2">Start with one beginner challenge, then build your first landing page.</p></div>
-      <ButtonLink to="/web-pilot" variant="primary">Try the free web pilot</ButtonLink>
+      <ButtonLink to="/journey" variant="primary">Start your learning path</ButtonLink>
+          <ButtonLink to="/web-pilot">Try the free web pilot</ButtonLink>
     </Card>
     <FirstProjectIntro />
   </>
@@ -65,7 +66,8 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title={name ? `${name}'s overview` : 'Overview'} subtitle={todayLabel()} />
-      <ButtonLink to="/web-pilot" variant="primary" size="sm" className="mb-6 mr-2">Web Development Pilot</ButtonLink>
+      <ButtonLink to="/journey" variant="primary" size="sm" className="mb-6 mr-2">Your learning path</ButtonLink>
+      <ButtonLink to="/web-pilot" variant="secondary" size="sm" className="mb-6 mr-2">Web Development Pilot</ButtonLink>
       <ButtonLink to="/level-1" size="sm" className="mb-6">Level 1 · Guided <ArrowRight size={14} aria-hidden /></ButtonLink>
 
       {current && currentChallenge && (
