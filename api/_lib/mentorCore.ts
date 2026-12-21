@@ -264,7 +264,7 @@ export const DEFAULT_BASE_URL = 'https://integrate.api.nvidia.com/v1'
 export const DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b'
 
 export class UpstreamError extends Error {
-  constructor(public status: number, public kind: 'auth' | 'rate' | 'server' | 'bad_reply' | 'timeout' | 'network') {
+  constructor(public status: number, public kind: 'auth' | 'rate' | 'quota' | 'server' | 'bad_reply' | 'timeout' | 'network') {
     super(kind)
   }
 }
@@ -331,7 +331,7 @@ const err = (status: number, error: string, message: string, headers?: Record<st
 
 export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
   const { method, env } = args
-  const keyConfigured = Boolean(env.NVIDIA_NIM_API_KEY && env.NVIDIA_NIM_API_KEY.trim())
+  const keyConfigured = Boolean(args.provider || (env.NVIDIA_NIM_API_KEY && env.NVIDIA_NIM_API_KEY.trim()))
 
   if (method === 'GET') return { status: 200, body: { configured: keyConfigured } }
   if (method !== 'POST') return err(405, 'method_not_allowed', 'Use POST.', { Allow: 'GET, POST' })
@@ -364,7 +364,7 @@ export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
     return err(
       503,
       'not_configured',
-      'The AI Mentor is not configured on the server. Set NVIDIA_NIM_API_KEY in the server environment (Vercel project settings or .env.local) and redeploy or restart.',
+      'The live mentor is currently unavailable. You can continue in demo mode.',
     )
   }
 
@@ -393,7 +393,8 @@ export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
     const kind = e instanceof UpstreamError ? e.kind : 'unknown'
     console.error(`[mentor] upstream failure: ${kind}`)
     if (e instanceof UpstreamError) {
-      if (e.kind === 'auth') return err(502, 'upstream_auth', 'The AI provider rejected the server credentials. Check that NVIDIA_NIM_API_KEY is valid.')
+      if (e.kind === 'auth') return err(502, 'upstream_auth', 'The live mentor is temporarily unavailable.')
+      if (e.kind === 'quota') return err(429, 'daily_quota', 'The daily AI limit has been reached. Use demo mode or try again tomorrow.')
       if (e.kind === 'rate') return err(429, 'upstream_rate_limited', 'The AI provider is rate limiting requests. Wait a moment and retry.', { 'Retry-After': '30' })
       if (e.kind === 'timeout') return err(504, 'timeout', 'The AI provider took too long to answer. Retry, or ask a shorter question.')
       if (e.kind === 'network') return err(502, 'upstream_unreachable', 'The server could not reach the AI provider. Retry shortly.')

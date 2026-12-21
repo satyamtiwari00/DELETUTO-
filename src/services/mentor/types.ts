@@ -17,6 +17,7 @@ export interface MentorReply {
 export type MentorErrorCode =
   | 'not_configured'
   | 'rate_limited'
+  | 'daily_quota'
   | 'invalid_request'
   | 'timeout'
   | 'unavailable'
@@ -47,6 +48,7 @@ export function mentorFeedbackMessage(code: MentorErrorCode): string {
     case 'not_configured':
     case 'unavailable': return 'The mentor is temporarily unavailable. You can keep working without it.'
     case 'network': return 'Check your internet connection and try again.'
+    case 'daily_quota': return 'The daily AI limit was reached. Try demo mode or come back tomorrow.'
     case 'rate_limited': return 'Too many requests. Wait a moment and try again.'
     case 'timeout': return 'That took too long. Try again in a moment.'
     case 'invalid_request': return 'Try again with a shorter message.'
