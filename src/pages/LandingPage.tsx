@@ -32,43 +32,76 @@ export default function LandingPage() {
     if (!root || !window.matchMedia) return
     const sections = Array.from(root.querySelectorAll<HTMLElement>('.land-reveal'))
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const viewport = root.querySelector<HTMLElement>('.land-viewport-measure')
+    const mobile = window.matchMedia('(max-width: 760px)')
     let frame = 0
+    let layoutDirty = true
+    let compact = mobile.matches
+    let viewportHeight = 0
+    let tops: number[] = []
+    const previous = Array<string | undefined>(sections.length).fill(undefined)
+    let disposed = false
+
     const update = () => {
       frame = 0
       if (motion.matches) {
-        sections.forEach(section => {
+        sections.forEach((section, index) => {
+          if (previous[index] === undefined) return
           section.style.removeProperty('--land-x')
           section.style.removeProperty('--land-y')
-          section.style.removeProperty('--land-pitch')
+          previous[index] = undefined
         })
         return
       }
-      const height = window.innerHeight
-      const compact = window.innerWidth <= 760
-      // Measure the section wrapper, never the child being translated.
-      const offsets = sections.map((section, index) => {
-        const top = section.getBoundingClientRect().top
-        return parabolicSectionOffset(top, height, index % 2 === 0 ? -1 : 1, compact, top + window.scrollY)
-      })
+      const scroll = Math.max(0, window.scrollY)
+      if (layoutDirty) {
+        // Measure layout once per resize/content change, not on the scroll path.
+        // 100svh stays stable as a mobile browser's controls collapse.
+        const layoutScroll = window.scrollY
+        viewportHeight = viewport?.offsetHeight || window.innerHeight
+        compact = mobile.matches
+        tops = sections.map(section => section.getBoundingClientRect().top + layoutScroll)
+        layoutDirty = false
+      }
+      const scale = Math.min(4, Math.max(1, window.devicePixelRatio || 1))
+      const snap = (value: number) => Math.round(value * scale) / scale
       sections.forEach((section, index) => {
-        section.style.setProperty('--land-x', offsets[index].x.toFixed(2) + 'px')
-        section.style.setProperty('--land-y', offsets[index].y.toFixed(2) + 'px')
-        section.style.setProperty('--land-pitch', Math.min(compact ? 2 : 4, offsets[index].y / 12).toFixed(2) + 'deg')
+        const top = tops[index]
+        const offset = parabolicSectionOffset(top - scroll, viewportHeight, index % 2 === 0 ? -1 : 1, compact, top)
+        const x = snap(offset.x) + 'px'
+        const y = snap(offset.y) + 'px'
+        const key = x + '/' + y
+        if (previous[index] === key) return
+        previous[index] = key
+        section.style.setProperty('--land-x', x)
+        section.style.setProperty('--land-y', y)
       })
     }
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
+    const schedule = () => { if (!disposed && !frame) frame = window.requestAnimationFrame(update) }
+    const invalidate = () => { layoutDirty = true; schedule() }
+    const resize = () => { if (!viewport || !window.ResizeObserver) invalidate() }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(invalidate)
+    observer?.observe(root)
+    if (viewport) observer?.observe(viewport)
+    sections.forEach(section => observer?.observe(section))
+    void document.fonts?.ready.then(invalidate, () => {})
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    motion.addEventListener?.('change', schedule)
+    window.addEventListener('resize', resize)
+    mobile.addEventListener?.('change', invalidate)
+    motion.addEventListener?.('change', invalidate)
     schedule()
     return () => {
+      disposed = true
       if (frame) window.cancelAnimationFrame(frame)
+      observer?.disconnect()
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      motion.removeEventListener?.('change', schedule)
+      window.removeEventListener('resize', resize)
+      mobile.removeEventListener?.('change', invalidate)
+      motion.removeEventListener?.('change', invalidate)
     }
   }, [])
   return <div className="land-root" ref={landing}>
+    <span className="land-viewport-measure" aria-hidden="true" />
     <a className="land-skip" href="#main-content">Skip to content</a>
     <header className="land-header">
       <div className="land-container land-bar">
@@ -166,6 +199,7 @@ export default function LandingPage() {
         </div>
       </section>
     </main>
-    <footer className="land-footer"><div className="land-container"><strong>DOLOOP — Practical learning workspace</strong><a href="#how-it-works">How it works</a><Link to="/account">Sign in</Link><Link to="/web-pilot">Free web pilot</Link></div></footer>
+    <footer className="land-footer"><div className="land-container"><strong>DOLOOP — Practical learning workspace</strong><a href="#how-it-works">How it works</a><Link to="/account">Sign in</Link><Link to="/web-pilot">Free web pilot</Link><a href="/font-licenses.html">Font licenses</a></div></footer>
   </div>
 }
+
