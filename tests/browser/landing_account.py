@@ -52,13 +52,12 @@ with sync_playwright() as p:
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) < 6")
             later = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
             assert 0 <= later < first
-            pitch = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-pitch'))")
-            assert 0 <= pitch <= 4
+            assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).transform") == "none"
             scroll_fraction(.24)
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) > 15")
         else:
             section.scroll_into_view_if_needed()
-            assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).transform") == "none"
+            assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).translate") == "none"
         assert not routes, "Homepage should not request account service"
         page.locator(".land-actions").get_by_role("link", name="Explore challenges").click()
         expect(page).to_have_url(BASE + "/challenges")
@@ -112,4 +111,5 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Sign out").click()
         expect(page).to_have_url(BASE + "/account")
     print(f"Landing and account passed at phone and desktop widths (mock auth: {CONFIGURED}).")
+
 

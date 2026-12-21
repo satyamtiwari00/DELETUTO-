@@ -99,7 +99,7 @@ export default function SettingsPage() {
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent"><UserRound size={19} /></span>
             <div className="min-w-0">
               <h2 id="workspace-account" className="truncate text-base">{settings.displayName.trim() || 'Your workspace'}</h2>
-              <p className="text-sm text-text-2">{account === 'signed-in' ? 'Google account connected · Work stored locally' : 'Local workspace'}</p>
+              <p className="text-sm text-text-2">{account === 'signed-in' ? 'Google account connected · Saved in this browser' : 'Saved in this browser'}</p>
             </div>
           </div>
           {account === 'signed-in' && <Button size="sm" onClick={() => void leaveAccount()} disabled={signingOut}>Sign out</Button>}
@@ -118,6 +118,7 @@ export default function SettingsPage() {
               </label>)}
             </div>
           </fieldset>
+          <p className="mt-3 text-sm"><a href="/font-licenses.html" className="text-accent underline">Font licenses</a></p>
           {themeWarning && <p role="status" className="mt-3 text-sm text-warn">This browser cannot save the theme. It applies for this visit only.</p>}
         </Card>
         <Card className="space-y-4 p-4 sm:p-6" as="section">
@@ -137,8 +138,8 @@ export default function SettingsPage() {
 
         <Card className="p-4 sm:p-6" as="section">
           <h2 id="your-data" tabIndex={-1} className="mb-1 scroll-mt-20 text-base">Local storage &amp; privacy</h2>
-          <p className="mb-4 text-sm text-text-2">Progress, notes, submissions and mentor chats live in this browser's local storage. Clearing site data removes them, so export a copy now and then.</p>
-          <p className="mb-4 text-sm text-text-2">This export includes workspace history and evidence text, but not separate pilot or Learning Path progress or attached files. Download those separately where available.</p>
+          <p className="mb-4 text-sm text-text-2">Signing in identifies your account. It does not sync your work to another device yet. Progress, notes, submissions and mentor chats are saved in this browser.</p>
+          <p className="mb-4 text-sm text-text-2">Clearing this browser’s site data removes those local copies. This export includes workspace history and evidence text, but not separate pilot or Learning Path progress or attached files. Download those separately where available.</p>
           {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Evidence files could not be deleted. Your other data was not removed.</p>}
           <div className="flex flex-wrap gap-3">
             <Button onClick={download}>Export data (JSON)</Button>
