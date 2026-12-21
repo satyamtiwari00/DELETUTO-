@@ -138,7 +138,7 @@ export default function SettingsPage() {
 
         <Card className="p-4 sm:p-6" as="section">
           <h2 id="your-data" tabIndex={-1} className="mb-1 scroll-mt-20 text-base">Local storage &amp; privacy</h2>
-          <p className="mb-4 text-sm text-text-2">Signing in identifies your account. It does not sync your work to another device yet. Progress, notes, submissions and mentor chats are saved in this browser.</p>
+          <p className="mb-4 text-sm text-text-2">Signing in does not copy your work. Use Workspace draft sync in a challenge workspace to copy notes, checked steps and HTML/CSS between this browser and your account. Other records stay here.</p>
           <p className="mb-4 text-sm text-text-2">Clearing this browser’s site data removes those local copies. This export includes workspace history and evidence text, but not separate pilot or Learning Path progress or attached files. Download those separately where available.</p>
           {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Evidence files could not be deleted. Your other data was not removed.</p>}
           <div className="flex flex-wrap gap-3">
@@ -152,8 +152,9 @@ export default function SettingsPage() {
         </div>
       </div>
       <ConfirmDialog open={confirm} danger title="Delete all DOLOOP data?" confirmLabel="Delete everything"
-        body="This removes your progress, notes, submissions, portfolio, pilot attempts, evidence files and mentor chats from this browser. Download the evidence files separately before deleting."
+        body="This removes your progress, notes, submissions, portfolio, pilot attempts, evidence files and mentor chats from this browser. Download the evidence files separately before deleting. This does not remove your cloud drafts."
         onCancel={() => setConfirm(false)} onConfirm={() => void deleteAll()} />
     </>
   )
 }
+

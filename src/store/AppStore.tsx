@@ -5,6 +5,7 @@ import type {
 import { getChallenge } from '../data'
 import { readTriageRuns, TRIAGE_CHALLENGE_ID, type TriageRuns } from '../lib/triageLab'
 import { MAX_DEBUG_ENTRIES, readDebugEntries, readDebugInput, type DebugInput } from '../lib/debugJournal'
+import { applyCloudWorkspaceDraft, type WorkspaceSnapshot } from '../lib/workspaceDraftSync'
 import { applyWorkspaceRecovery, type WorkspaceRecovery } from '../lib/workspaceRecovery'
 import { readSourceCheck, type SourceCheck } from '../lib/sourceCheck'
 import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
@@ -189,6 +190,7 @@ interface Ctx {
   setVisibility(id: string, v: Visibility): void
   updateSettings(patch: Partial<Settings>): void
   setChat(key: string, messages: ChatMessage[]): void
+  applyCloudDraft(id: string, owner: string, draft: WorkspaceSnapshot, expected: WorkspaceSnapshot | null): boolean
   resetAll(): void
   restoreWorkspaces(recovery: WorkspaceRecovery): number | string
   exportJson(): string
@@ -259,6 +261,21 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setVisibility: (id, visibility) => dispatch({ t: 'visibility', id, visibility }),
       updateSettings: (patch) => dispatch({ t: 'settings', patch }),
       setChat: (key, messages) => dispatch({ t: 'chat', key, messages }),
+      applyCloudDraft: (id, owner, draft, expected) => {
+        const current = latest.current
+        const progress = applyCloudWorkspaceDraft(current.progress[id], id, owner, draft, expected, now())
+        if (!progress) return false
+        const next = { ...current, progress: { ...current.progress, [id]: progress } }
+        try {
+          save(next)
+          latest.current = next
+          dispatch({ t: 'replace', state: next })
+          return true
+        } catch {
+          setIssue(cur => cur ?? 'write_failed')
+          return false
+        }
+      },
       resetAll: () => {
         dispatch({ t: 'reset' })
         try { localStorage.removeItem(KEY); lastSaved.current = null } catch { /* ignore */ }
