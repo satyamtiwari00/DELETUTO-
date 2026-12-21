@@ -25,12 +25,12 @@ with sync_playwright() as p:
         page = ctx.new_page()
         page.set_default_timeout(30000)
         page.goto(BASE + "/")
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Start building.")
-        expect(page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", level=1)).to_contain_text("Keep the proof.")
+        expect(page.locator(".land-account-links").get_by_role("link", name="Sign in", exact=True)).to_be_visible()
         expect(page.locator('#doloop-opening')).to_be_hidden()
-        expect(page.locator('.land-preview')).to_be_visible()
-        assert page.locator('.land-preview button').count() == 0, 'Sample workspace must not look interactive'
-        assert page.locator('#skills article').count() == 6
+        expect(page.locator('.land-example')).to_be_visible()
+        assert page.locator('.land-example button').count() == 0
+        assert page.locator('#skills li').count() == 6
         assert page.locator('#demonstration article').count() == 2
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
 
@@ -58,15 +58,15 @@ with sync_playwright() as p:
             section.scroll_into_view_if_needed()
             assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).transform") == "none"
         assert not routes, "Homepage should not request account service"
-        page.locator(".land-actions").get_by_role("link", name="Explore challenges").click()
+        page.locator(".land-footer").get_by_role("link", name="Challenges", exact=True).click()
         expect(page).to_have_url(BASE + "/challenges")
         page.goto(BASE + "/")
-        page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True).click()
+        page.goto(BASE + "/account?mode=signup")
         expect(page.get_by_role("heading", name="Create your account")).to_be_visible()
         page.get_by_role("link", name="Sign in", exact=True).click()
         expect(page.get_by_role("heading", name="Welcome back")).to_be_visible()
         page.goto(BASE + "/")
-        page.locator(".land-actions").get_by_role("link", name="Start practicing", exact=True).click()
+        page.locator(".land-actions").get_by_role("link", name="Start first challenge", exact=True).click()
         expect(page).to_have_url(BASE + "/account")
         page.goto(BASE + "/journey")
         expect(page).to_have_url(BASE + "/account")

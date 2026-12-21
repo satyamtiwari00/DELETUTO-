@@ -4,7 +4,7 @@ This change adapts the owner's DOLOOP Stitch export to the existing React app. T
 
 | Reference screens | Working DOLOOP entry points |
 | --- | --- |
-| Landing | `/` opens with the existing dismissible laptop intro, then shows the Stitch hero, practice loop and sample workspace. |
+| Landing | `/` opens directly to the mobile-first hero, worked challenge example, interactive five-stage loop, practice domains and before/after proof. No laptop video or intro overlay is loaded. |
 | Sign in and sign up | `/account` and `/account?mode=signup` use Supabase Google sign-in and retain the account gate before `/journey`. |
 | Desktop and mobile dashboard | `/app` shows actual recent/resumable work and challenge links. |
 | Challenge catalog, learning paths and Level 1 | `/challenges`, `/explore` and `/level-1` use the existing live catalog and guided path. |
