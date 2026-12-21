@@ -15,7 +15,7 @@
 .land-button{color:#11271c;background:var(--mint)}
 .land-button:hover{background:#d5ffe4}
 .land-outline:hover,.land-link:hover,.land-secondary:hover,.land-footer a:hover{color:var(--mint)}
-.land-hero{display:grid;place-items:center;text-align:center;max-width:1260px;margin:auto;min-height:560px;padding:clamp(3rem,7vw,6rem) clamp(1.1rem,5vw,4rem)}
+.land-hero{position:relative;isolation:isolate;display:grid;place-items:center;text-align:center;max-width:1260px;margin:auto;min-height:560px;padding:clamp(3rem,7vw,6rem) clamp(1.1rem,5vw,4rem)}
 .land-kicker{font-size:.76rem;font-weight:760;letter-spacing:.17em;color:var(--mint);margin:0 0 .8rem}
 .land-hero .land-actions{justify-content:center}
 .land-hero h1,.land-section h2{color:#f2f4f3;letter-spacing:-.052em;line-height:1.07;font-weight:660}
@@ -38,7 +38,17 @@
 .land-final p:not(.land-kicker){margin:0 auto 1.4rem;max-width:45ch}
 .land-footer{border-top:1px solid #26332c;padding-block:1.5rem;display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center}
 .land-footer strong{margin-right:auto;letter-spacing:.1em}
-.land-reveal-content{transform:translate3d(var(--land-x,0px),var(--land-y,0px),0)}
+.land-reveal-content{transform:perspective(1000px) translate3d(var(--land-x,0px),var(--land-y,0px),0) rotateX(var(--land-pitch,0deg));transform-origin:center bottom}
 .land-reveal:focus-within .land-reveal-content{transform:none}
 @media(max-width:760px){ .land-paths > .land-reveal-content{grid-template-columns:1fr}.land-hero{min-height:460px}.land-grid{grid-template-columns:1fr}.land-link{display:none}.land-hero h1{font-size:clamp(2.2rem,9vw,3.7rem)}}
 @media(prefers-reduced-motion:reduce){.land-reveal-content{transform:none}.land-root *, .land-root *::before,.land-root *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Layered studio surfaces; decorative and independent of the actual controls. */
+.land-hero-copy{position:relative;z-index:1}
+.land-studio{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 55%,#29473a 0%,#17251e 44%,transparent 73%);mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent)}
+.land-studio i{position:absolute;width:80%;height:61%;border:1px solid #a7d9bf30;border-radius:50%;transform:perspective(600px) rotateX(63deg) rotateZ(-17deg);box-shadow:inset 0 1px 34px #a7d9bf14}
+.land-studio i:nth-child(2){width:67%;height:51%;transform:perspective(600px) rotateX(63deg) rotateZ(16deg)}
+.land-studio i:nth-child(3){width:54%;height:40%;transform:perspective(600px) rotateX(63deg) rotateZ(-8deg)}
+.land-root:has(.land-hero){overflow-x:clip}
+@media(max-width:760px){.land-studio i{width:115%}.land-studio i:nth-child(2){width:94%}.land-studio i:nth-child(3){width:78%}}

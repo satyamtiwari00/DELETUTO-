@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { Button, Card } from '../components/ui'
+import './account.css'
 import { startGoogle, useAccountState } from '../services/doloopAuth'
 
 export default function AccountPage() {
@@ -22,22 +22,31 @@ export default function AccountPage() {
     }
   }
 
-  return <main className="mx-auto grid min-h-screen max-w-md content-center px-5 py-10">
-    <Link to="/" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-text-2"><ArrowLeft size={17} aria-hidden /> Back to DOLOOP</Link>
-    <Card className="space-y-4 p-5 sm:p-7" as="section">
-      <p className="text-sm font-semibold tracking-widest text-accent">DOLOOP</p>
-      <h1 className="text-2xl font-semibold">{signup ? 'Create your DOLOOP account' : 'Sign in to DOLOOP'}</h1>
-      <p className="text-sm text-text-2">Continue with Google to open your learning path. If this is your first time, Google sign-in creates an account.</p>
-      {status === 'loading' && <p role="status" className="text-sm">Checking your session…</p>}
-      {status === 'unavailable' && <p role="status" className="text-sm text-text-2">Account sign-in is not configured for this deployment yet.</p>}
-      {status === 'signed-out' && <Button type="button" className="w-full" variant="primary" disabled={busy} onClick={connect}>{busy ? 'Connecting to Google…' : 'Continue with Google'}</Button>}
-      {(error || callbackError) && <p role="alert" className="text-sm text-bad">{error || 'Sign-in did not complete. Please try again.'}</p>}
-      <div className="space-y-2 border-t border-ink-line pt-4 text-sm text-text-2">
-        {signup ? <p>Already have an account? <Link className="text-accent underline" to="/account">Sign in</Link></p>
-          : <p>New to DOLOOP? <Link className="text-accent underline" to="/account?mode=signup">Sign up</Link></p>}
-        <p>Your current practice stays in this browser. Sign-in alone does not sync projects or make browser-local data private on a shared device.</p>
-        <Link className="inline-flex min-h-11 items-center text-text underline" to="/web-pilot">Try the free web pilot without an account</Link>
-      </div>
-    </Card>
+  return <main className="auth-page">
+    <header className="auth-header">
+      <Link to="/" className="auth-home"><ArrowLeft size={18} aria-hidden /> DOLOOP</Link>
+    </header>
+    <section className="auth-content" aria-labelledby="account-title">
+      <h1 id="account-title">{signup ? 'Create your DOLOOP account' : 'Sign in to DOLOOP'}</h1>
+      <p className="auth-intro">Continue to your learning path.</p>
+      {status === 'loading' && <p role="status" className="auth-notice">Checking your session…</p>}
+      {status === 'unavailable' && <p role="status" className="auth-notice">Account sign-in is not configured for this deployment yet.</p>}
+      {status === 'signed-out' && <button type="button" className="auth-google" disabled={busy} aria-busy={busy} onClick={connect}>
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+          <path fill="#4285f4" d="M21.35 12.4c0-.69-.06-1.35-.17-2H12v3.79h5.24a4.48 4.48 0 0 1-1.94 2.94l3.14 2.44c1.84-1.7 2.91-4.2 2.91-7.17z"/>
+          <path fill="#34a853" d="M12 22c2.62 0 4.82-.86 6.44-2.43l-3.14-2.44c-.86.58-1.96.93-3.3.93-2.53 0-4.68-1.71-5.45-4.02L3.3 16.56A10 10 0 0 0 12 22z"/>
+          <path fill="#fbbc05" d="M6.55 14.04a6.01 6.01 0 0 1 0-4.08L3.3 7.44a10 10 0 0 0 0 9.12l3.25-2.52z"/>
+          <path fill="#ea4335" d="M12 5.94c1.44 0 2.71.5 3.73 1.47l2.78-2.78C16.82 3.05 14.62 2 12 2A10 10 0 0 0 3.3 7.44l3.25 2.52c.77-2.31 2.92-4.02 5.45-4.02z"/>
+        </svg>
+        {busy ? 'Connecting to Google…' : 'Continue with Google'}
+      </button>}
+      {(error || callbackError) && <p role="alert" className="auth-error">{error || 'Sign-in did not complete. Please try again.'}</p>}
+      {signup ? <p className="auth-switch">Already have an account? <Link to="/account">Sign in</Link></p>
+        : <p className="auth-switch">New to DOLOOP? <Link to="/account?mode=signup">Sign up</Link></p>}
+    </section>
+    <footer className="auth-footer">
+      <Link to="/web-pilot">Try the free web pilot without an account</Link>
+      <p>Signing in does not sync practice or hide it on a shared browser.</p>
+    </footer>
   </main>
 }

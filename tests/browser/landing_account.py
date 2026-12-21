@@ -47,6 +47,8 @@ with sync_playwright() as p:
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) < 6")
             later = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
             assert 0 <= later < first
+            pitch = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-pitch'))")
+            assert 0 <= pitch <= 4
             scroll_fraction(.24)
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works').style.getPropertyValue('--land-y')) > 15")
         else:
@@ -62,7 +64,11 @@ with sync_playwright() as p:
         expect(page).to_have_url(BASE + "/account")
         page.goto(BASE + "/journey")
         expect(page).to_have_url(BASE + "/account")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "account horizontal overflow"
+        assert page.locator('.auth-content').evaluate("(el) => Math.abs(el.getBoundingClientRect().left + el.offsetWidth / 2 - innerWidth / 2) < 2")
+        expect(page.get_by_role("link", name="DOLOOP", exact=True)).to_be_visible()
         if CONFIGURED:
+            assert page.get_by_role("button", name="Continue with Google").bounding_box()["height"] >= 48
             page.get_by_role("button", name="Continue with Google").click()
             page.wait_for_url(API + "/auth/v1/authorize**")
             req = urlsplit(routes[-1])
@@ -95,3 +101,4 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Sign out").click()
         expect(page).to_have_url(BASE + "/account")
     print(f"Landing and account passed at phone and desktop widths (mock auth: {CONFIGURED}).")
+

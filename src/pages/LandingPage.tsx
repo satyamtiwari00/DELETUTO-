@@ -27,6 +27,7 @@ export default function LandingPage() {
         sections.forEach(section => {
           section.style.removeProperty('--land-x')
           section.style.removeProperty('--land-y')
+          section.style.removeProperty('--land-pitch')
         })
         return
       }
@@ -40,6 +41,7 @@ export default function LandingPage() {
       sections.forEach((section, index) => {
         section.style.setProperty('--land-x', offsets[index].x.toFixed(2) + 'px')
         section.style.setProperty('--land-y', offsets[index].y.toFixed(2) + 'px')
+        section.style.setProperty('--land-pitch', Math.min(compact ? 2 : 4, offsets[index].y / 12).toFixed(2) + 'deg')
       })
     }
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
@@ -65,6 +67,7 @@ export default function LandingPage() {
     </header>
     <main id="main-content" tabIndex={-1}>
       <section className="land-hero" aria-labelledby="land-heading">
+        <div className="land-studio" aria-hidden="true"><i /><i /><i /></div>
         <div className="land-hero-copy">
           <p className="land-kicker">PRACTICAL LEARNING</p>
           <h1 id="land-heading">You watched the tutorial.<br /><em>Now build it yourself.</em></h1>
@@ -106,3 +109,4 @@ export default function LandingPage() {
     <footer className="land-footer"><strong>DOLOOP</strong><Link to="/web-pilot">Try the free web pilot</Link><Link to="/app">Open existing workspace</Link></footer>
   </div>
 }
+
