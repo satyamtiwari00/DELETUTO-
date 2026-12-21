@@ -11,9 +11,10 @@ const shortcuts: SearchEntry[] = [
   { to: '/web-pilot', title: 'Web Development Pilot', label: 'Practice path', terms: 'HTML CSS beginner' },
   { to: '/level-1', title: 'Level 1 · Guided', label: 'Practice path', terms: 'start beginner' },
   { to: '/data-path', title: 'Data Practice Path', label: 'Practice path' },
-  { to: '/explore', title: 'Explore skills', label: 'Page', terms: 'catalog' },
+  { to: '/explore', title: 'Learning Paths', label: 'Page', terms: 'catalog' },
   { to: '/challenges', title: 'Challenges', label: 'Page', terms: 'catalog' },
-  { to: '/portfolio', title: 'Portfolio', label: 'Page', terms: 'proof projects' },
+  { to: '/portfolio', title: 'My Evidence', label: 'Page', terms: 'proof projects' },
+  { to: '/progress', title: 'Progress', label: 'Page', terms: 'activity timeline attempts' },
   { to: '/settings', title: 'Settings', label: 'Page', terms: 'profile theme appearance export backup' },
   { to: '/mentor', title: 'AI Mentor', label: 'Page', terms: 'help' },
 ]

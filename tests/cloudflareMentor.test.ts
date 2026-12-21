@@ -20,3 +20,4 @@ describe('Cloudflare Mentor adapter', () => {
     expect(response.status).toBe(405)
   })
 })
+

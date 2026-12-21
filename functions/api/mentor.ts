@@ -46,3 +46,4 @@ export async function onRequest({ request, env }: Context) {
     return Response.json({ error: 'internal', message: 'Unexpected server error.' }, { status: 500, headers })
   }
 }
+

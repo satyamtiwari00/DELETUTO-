@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Lightbulb, Loader2, RotateCcw, SendHorizonal, Trash2 } from 'lucide-react'
+import { Lightbulb, Loader2, RotateCcw, SendHorizonal, Square, Trash2, WifiOff } from 'lucide-react'
 import type { Challenge, ChatMessage, MentorMode } from '../types'
 import { useApp } from '../store/AppStore'
 import { getMentorProvider, mentorFeedbackMessage, MentorError } from '../services/mentor'
@@ -25,6 +25,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<MentorError | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
+  const [online, setOnline] = useState(() => navigator.onLine)
   const abortRef = useRef<AbortController | null>(null)
   const logRef = useRef<HTMLDivElement>(null)
   const latest = useRef(messages)
@@ -35,7 +36,19 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
   useEffect(() => () => abortRef.current?.abort(), [])
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
+    const change = () => setOnline(navigator.onLine)
+    window.addEventListener('online', change)
+    window.addEventListener('offline', change)
+    return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
+  }, [])
+  const canSend = online || settings.demoMode
+  function stop() {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setLoading(false)
+  }
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [messages.length, loading, error])
 
   async function run(history: ChatMessage[], useMode: MentorMode, level: 1 | 2 | 3) {
@@ -49,8 +62,9 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         { mode: useMode, language: 'en', hintLevel: level, history, challenge },
         controller.signal,
       )
+      if (controller.signal.aborted || abortRef.current !== controller) return
       const reply: ChatMessage = { id: uid(), role: 'assistant', content: out.reply, at: new Date().toISOString(), source: out.source, model: out.model, mode: useMode }
-      setChat(chatKey, [...latest.current, reply])
+      setChat(chatKey, [...history, reply])
     } catch (e) {
       if (controller.signal.aborted) return
       setError(e instanceof MentorError ? e : new MentorError('upstream', 'Something went wrong. Retry.'))
@@ -61,7 +75,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
   function send(content: string, useMode: MentorMode) {
     const clean = content.trim()
-    if (!clean || loading) return
+    if (!clean || loading || !canSend) return
     const level = (useMode === 'hint' ? nextHint : Math.max(1, Math.min(3, hintsUsed))) as 1 | 2 | 3
     const userMsg: ChatMessage = { id: uid(), role: 'user', content: clean, at: new Date().toISOString(), mode: useMode }
     const history = [...latest.current, userMsg]
@@ -72,8 +86,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
   function retry() {
     const lastUser = [...latest.current].reverse().find((m) => m.role === 'user')
-    if (!lastUser || loading) return
-    const level = (lastUser.mode === 'hint' ? Math.max(1, Math.min(3, hintsUsed)) : Math.max(1, Math.min(3, hintsUsed))) as 1 | 2 | 3
+    if (!lastUser || loading || !canSend) return
+    const level = Math.max(1, Math.min(3, hintsUsed)) as 1 | 2 | 3
     void run(latest.current, lastUser.mode ?? 'ask', level)
   }
 
@@ -94,6 +108,10 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         <Segmented label="Mentor mode" value={mode} options={MODES} onChange={setMode} />
       </div>
 
+      {!online && !settings.demoMode && <div role="status" className="flex flex-wrap items-center gap-2 border-b border-ink-line px-4 py-2 text-sm text-text-2">
+        <WifiOff size={16} aria-hidden /> Mentor feedback is unavailable offline. Local practice and automated checks still work.
+        <Button size="sm" onClick={() => updateSettings({ demoMode: true })}>Switch to demo mode</Button>
+      </div>}
       {settings.demoMode && (
         <p className="border-b border-ink-line bg-[rgba(224,168,71,0.08)] px-4 py-2 text-[13px] text-warn">
           Demo mode. Replies are fixed guidance, not AI. Turn it off in Settings to ask the AI mentor.
@@ -102,7 +120,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
       <div
         ref={logRef} role="log" aria-live="polite" aria-label="Mentor conversation" tabIndex={0}
-        className={cn('space-y-4 overflow-y-auto p-4', tall ? 'h-[min(60vh,560px)]' : 'h-[420px]')}
+        className={cn('space-y-4 overflow-y-auto p-4', tall ? 'h-[clamp(17rem,51dvh,34rem)]' : 'h-[420px]')}
       >
         {messages.length === 0 && !loading && (
           <div className="flex h-full flex-col items-start justify-center gap-3">
@@ -111,7 +129,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             </p>
             <div className="flex flex-wrap gap-2">
               {starters.map((s) => (
-                <Button key={s.label} size="sm" onClick={() => { setMode(s.mode); send(s.text, s.mode) }}>{s.label}</Button>
+                <Button key={s.label} size="sm" disabled={!canSend} onClick={() => { setMode(s.mode); send(s.text, s.mode) }}>{s.label}</Button>
               ))}
             </div>
           </div>
@@ -119,7 +137,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
         {messages.map((m) => (
           <div key={m.id} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div className={cn('max-w-[92%] rounded-card px-4 py-3 text-sm leading-6', m.role === 'user' ? 'bg-ink-raised text-text' : 'border border-ink-line bg-ink-deep text-text-2')}>
+            <div className={cn('max-w-[92%] min-w-0 break-words rounded-card px-4 py-3 text-sm leading-6', m.role === 'user' ? 'bg-ink-raised text-text' : 'border border-ink-line bg-ink-deep text-text-2')}>
+              {m.role === 'assistant' && tall && <p className="mb-1 text-xs font-medium text-accent">{m.mode === 'hint' ? 'Mentor · Progressive hint' : 'Mentor guidance'}</p>}
               {m.role === 'assistant' ? <Markdown text={m.content} /> : <p className="whitespace-pre-wrap">{m.content}</p>}
               {m.role === 'assistant' && m.source === 'demo' && (
                 <div className="mt-3"><Badge tone="amber">Demo reply, not AI</Badge></div>
@@ -139,7 +158,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             <p className="font-medium text-text">The mentor could not answer</p>
             <p className="mt-1 text-text-2">{mentorFeedbackMessage(error.code)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
+              <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
               {(error.code === 'not_configured' || error.code === 'unavailable') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}
@@ -156,14 +175,14 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         <textarea
           id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={3}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text, mode) } }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
           placeholder={mode === 'debug' ? 'Paste the error message and the code around it' : 'Type your question. Enter sends, Shift+Enter adds a line.'}
           className="field resize-none leading-6"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {challenge && (
-              <Button size="sm" disabled={loading || hintsUsed >= 3} onClick={() => send(`Give me hint ${nextHint} of 3 for this challenge.`, 'hint')}>
+              <Button size="sm" disabled={loading || !canSend || hintsUsed >= 3} onClick={() => send(`Give me hint ${nextHint} of 3 for this challenge.`, 'hint')}>
                 <Lightbulb size={14} aria-hidden /> {hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`}
               </Button>
             )}
@@ -173,9 +192,9 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           </div>
           <div className="flex items-center gap-3">
             {text.length > MAX_CHARS - 300 && <span className="tabular font-mono text-xs text-text-3">{text.length}/{MAX_CHARS}</span>}
-            <Button variant="primary" size="sm" type="submit" disabled={!text.trim()} loading={loading}>
+            {loading ? <Button size="sm" type="button" onClick={stop}><Square size={14} aria-hidden /> Stop response</Button> : <Button variant="primary" size="sm" type="submit" disabled={!text.trim() || !canSend}>
               <SendHorizonal size={14} aria-hidden /> Send
-            </Button>
+            </Button>}
           </div>
         </div>
       </form>
@@ -184,7 +203,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         open={confirmClear} title="Clear this conversation?" confirmLabel="Clear" danger
         body="The messages are removed from this browser and the hint counter resets."
         onCancel={() => setConfirmClear(false)}
-        onConfirm={() => { abortRef.current?.abort(); setLoading(false); setError(null); setChat(chatKey, []); setConfirmClear(false) }}
+        onConfirm={() => { stop(); setError(null); setChat(chatKey, []); setConfirmClear(false) }}
       />
     </div>
   )

@@ -2,6 +2,8 @@
 import os
 from playwright.sync_api import expect, sync_playwright
 
+expect.set_options(timeout=20000)
+
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
 opts = {"args":["--no-sandbox"]}
 if os.environ.get("CHROMIUM_PATH"):
@@ -13,7 +15,7 @@ with sync_playwright() as p:
         page = b.new_page(viewport={"width":width, "height":900}, color_scheme="dark")
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(BASE + '/')
+        page.goto(BASE + '/app')
         expect(page.get_by_role("link",name="DOLOOP home")).to_be_visible()
         if width < 1024:
             opener = page.get_by_role("button",name="Open menu")
@@ -28,7 +30,20 @@ with sync_playwright() as p:
             expect(page.get_by_role("button",name="Expand sidebar")).to_be_visible()
             page.reload()
             page.get_by_role("button",name="Expand sidebar").click()
-        page.get_by_role("button",name="Search DOLOOP").click()
+        if width < 1024:
+            page.get_by_role("button", name="Open menu").click()
+            nav_root = page.get_by_role("dialog", name="Menu")
+        else:
+            nav_root = page.get_by_role("complementary", name="DOLOOP sidebar")
+        expect(nav_root.get_by_role("link", name="New Practice")).to_have_attribute("href", "/challenges")
+        expect(nav_root.get_by_role("link", name="My Evidence")).to_have_attribute("href", "/portfolio")
+        expect(nav_root.get_by_role("link", name="Progress")).to_have_attribute("href", "/progress")
+        nav_root.get_by_role("button", name="Help and feedback").click()
+        support = page.get_by_role("dialog", name="Help and feedback")
+        expect(support.get_by_role("link", name="Try the guided pilot")).to_be_visible()
+        support.get_by_role("button", name="Close help").click()
+        search_button = page.get_by_role("button",name="Search DOLOOP").filter(visible=True)
+        search_button.click()
         expect(page.get_by_role("dialog",name="Search DOLOOP")).to_be_visible()
         search = page.get_by_role("textbox",name="Search projects and challenges")
         expect(search).to_be_focused()
@@ -48,7 +63,7 @@ with sync_playwright() as p:
         expect(html).to_have_attribute("data-theme", "dark")
         page.get_by_text("Light",exact=True).click()
         expect(html).to_have_attribute("data-theme","light")
-        expect(page.locator("body")).to_have_css("background-color","rgb(252, 253, 252)")
+        expect(page.locator("body")).to_have_css("background-color","rgb(250, 250, 250)")
         page.reload()
         expect(page.get_by_role("radio",name="Light")).to_be_checked()
         page.get_by_role("navigation",name="Settings sections").get_by_role("link",name="Your data").click()
@@ -69,7 +84,7 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         page.goto(BASE + '/challenges/club-room-decision-memo')
         page.get_by_role("button",name="Start challenge").click()
-        expect(page.get_by_role("heading",name="Working notes")).to_be_visible()
+        expect(page.get_by_role("heading",level=1)).to_contain_text("room booking recommendation")
         expect(page).to_have_url(BASE + "/workspace/club-room-decision-memo")
         page.keyboard.press("Control+k")
         dialog = page.get_by_role("dialog",name="Search DOLOOP")

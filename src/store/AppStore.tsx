@@ -9,6 +9,8 @@ import { applyWorkspaceRecovery, type WorkspaceRecovery } from '../lib/workspace
 import { readSourceCheck, type SourceCheck } from '../lib/sourceCheck'
 import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
 import { uid } from '../lib/utils'
+import { latestResult } from '../lib/progress'
+import { readStitchSource, STITCH_REFLECTION_LIMIT } from '../lib/StitchPractice'
 
 const KEY = 'doloop:v1'
 
@@ -40,7 +42,7 @@ type Action =
   | { t: 'submit'; id: string; submission: Submission; rules: EvalResult }
   | { t: 'aiEval'; id: string; submissionId: string; ai: EvalResult }
   | { t: 'revise'; id: string }
-  | { t: 'complete'; id: string }
+  | { t: 'complete'; id: string; reflection?: string }
   | { t: 'visibility'; id: string; visibility: Visibility }
   | { t: 'settings'; patch: Partial<Settings> }
   | { t: 'chat'; key: string; messages: ChatMessage[] }
@@ -121,9 +123,10 @@ function reducer(state: State, a: Action): State {
         p.status === 'submitted' ? touch(p, { status: 'revision', events: [...p.events, { type: 'revision', at: now() }] }) : p)
     case 'complete':
       return upd(a.id, (p) => {
-        if (p.status === 'completed') return p
+        if (p.status !== 'submitted' || !latestResult(p)?.result.passed) return p
         const at = now()
-        return touch(p, { status: 'completed', completedAt: at, visibility: 'portfolio', events: [...p.events, { type: 'completed', at }] })
+        const practiceReflection = a.reflection?.trim().slice(0, STITCH_REFLECTION_LIMIT) || undefined
+        return touch(p, { status: 'completed', completedAt: at, practiceReflection, visibility: 'portfolio', events: [...p.events, { type: 'completed', at }] })
       })
     case 'visibility':
       return upd(a.id, (p) => touch(p, { visibility: a.visibility }))
@@ -146,7 +149,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
     const progress: Record<string, Progress> = {}
     for (const [id, p] of Object.entries(data.progress)) {
       if (p && getChallenge(id) && typeof p.status === 'string') {
-        progress[id] = { ...p, sourceCheck: id === VIDEO_CHALLENGE_ID ? readSourceCheck(p.sourceCheck) : undefined, debugJournal: readDebugEntries(p.debugJournal), triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: p.submissions ?? [], evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
+        progress[id] = { ...p, sourceCheck: id === VIDEO_CHALLENGE_ID ? readSourceCheck(p.sourceCheck) : undefined, debugJournal: readDebugEntries(p.debugJournal), triageRuns: id === TRIAGE_CHALLENGE_ID ? readTriageRuns(p.triageRuns) : undefined, submissions: (p.submissions ?? []).map(submission => ({ ...submission, practiceSource: readStitchSource(submission.practiceSource) })), draft: p.draft && { ...p.draft, practiceSource: readStitchSource(p.draft.practiceSource) }, practiceReflection: typeof p.practiceReflection === 'string' ? p.practiceReflection.slice(0, STITCH_REFLECTION_LIMIT) : undefined, evaluations: p.evaluations ?? {}, stepsDone: p.stepsDone ?? [], events: p.events ?? [], notes: p.notes ?? '', hintsRevealed: p.hintsRevealed ?? 0, visibility: p.visibility ?? 'private' }
       }
     }
     return {
@@ -182,7 +185,7 @@ interface Ctx {
   submit(id: string, submission: Submission, rules: EvalResult): void
   saveAiEvaluation(id: string, submissionId: string, ai: EvalResult): void
   requestRevision(id: string): void
-  complete(id: string): void
+  complete(id: string, reflection?: string): void
   setVisibility(id: string, v: Visibility): void
   updateSettings(patch: Partial<Settings>): void
   setChat(key: string, messages: ChatMessage[]): void
@@ -252,7 +255,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       submit: (id, submission, rules) => dispatch({ t: 'submit', id, submission, rules }),
       saveAiEvaluation: (id, submissionId, ai) => dispatch({ t: 'aiEval', id, submissionId, ai }),
       requestRevision: (id) => dispatch({ t: 'revise', id }),
-      complete: (id) => dispatch({ t: 'complete', id }),
+      complete: (id, reflection) => dispatch({ t: 'complete', id, reflection }),
       setVisibility: (id, visibility) => dispatch({ t: 'visibility', id, visibility }),
       updateSettings: (patch) => dispatch({ t: 'settings', patch }),
       setChat: (key, messages) => dispatch({ t: 'chat', key, messages }),

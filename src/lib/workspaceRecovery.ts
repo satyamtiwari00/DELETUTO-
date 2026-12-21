@@ -1,9 +1,10 @@
 import { getChallenge } from '../data'
 import type { Progress } from '../types'
+import { readStitchSource, type StitchSource } from './StitchPractice'
 
 export const MAX_BACKUP_BYTES = 2 * 1024 * 1024
 const MAX_CHALLENGES = 200
-type Candidate = { id: string; notes: string; stepsDone: string[] }
+type Candidate = { id: string; notes: string; stepsDone: string[]; practiceSource?: StitchSource }
 export type WorkspaceRecovery = { records: Candidate[]; skipped: number }
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -25,8 +26,9 @@ export function readWorkspaceRecovery(text: string): WorkspaceRecovery {
     }
     const steps = new Set(raw.stepsDone)
     const stepsDone = challenge.steps.filter(step => steps.has(step.id)).map(step => step.id)
-    if (!raw.notes.trim() && !stepsDone.length) { skipped++; continue }
-    records.push({ id, notes: raw.notes, stepsDone })
+    const practiceSource = object(raw.draft) ? readStitchSource(raw.draft.practiceSource) : undefined
+    if (!raw.notes.trim() && !stepsDone.length && !practiceSource?.html && !practiceSource?.css) { skipped++; continue }
+    records.push({ id, notes: raw.notes, stepsDone, ...(practiceSource ? { practiceSource } : {}) })
   }
   return { records, skipped }
 }
@@ -45,6 +47,7 @@ export function applyWorkspaceRecovery(progress: Record<string, Progress>, recov
     next[record.id] = {
       challengeId: record.id, status: 'in_progress', startedAt: at, updatedAt: at,
       notes: record.notes, stepsDone: record.stepsDone, hintsRevealed: 0,
+      ...(record.practiceSource ? { draft: { practiceSource: record.practiceSource } } : {}),
       submissions: [], evaluations: {}, visibility: 'private', events: [{ type: 'started', at }],
     }
   }

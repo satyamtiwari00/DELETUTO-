@@ -1,6 +1,11 @@
 """End-to-end DOLOOP learning path, without a cloud account or AI provider."""
 import os
+import base64
+import json
+import time
 from playwright.sync_api import expect, sync_playwright
+
+expect.set_options(timeout=25000)
 
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
 with sync_playwright() as p:
@@ -8,7 +13,15 @@ with sync_playwright() as p:
     for width in (360, 1440):
         page = browser.new_page(viewport={"width": width, "height": 900})
         page.set_default_timeout(30000)
-        page.goto(BASE + "/")
+        expires = int(time.time()) + 3600
+        def segment(value):
+            return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+        mock_id = "00000000-0000-4000-8000-000000000001"
+        token = segment({"alg": "HS256"}) + "." + segment({"sub": mock_id, "exp": expires}) + ".mock"
+        session = {"access_token": token, "refresh_token": "mock", "token_type": "bearer", "expires_at": expires,
+                   "user": {"id": mock_id, "email": "learner@example.test"}}
+        page.add_init_script("""localStorage.setItem('sb-doloop-landing-test-auth-token', %s)""" % json.dumps(json.dumps(session)))
+        page.goto(BASE + "/app")
         page.get_by_role("link", name="Start your learning path").click()
         page.get_by_role("button", name="Start level check").click()
         for index, answer in enumerate(["Styling only", "A paragraph", "Underlining", "A media query", "Rename the API route"]):

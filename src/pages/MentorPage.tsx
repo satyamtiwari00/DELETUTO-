@@ -1,54 +1,40 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, MessageSquareText } from 'lucide-react'
 import { challenges, getChallenge } from '../data'
 import { useApp } from '../store/AppStore'
-import { Card, PageHeader } from '../components/ui'
+import { Card } from '../components/ui'
 import { MentorChat } from '../components/MentorChat'
 
 export default function MentorPage() {
   const { state } = useApp()
   const [params, setParams] = useSearchParams()
   const started = challenges.filter((c) => state.progress[c.id])
-  const requested = params.get('challenge') ?? ''
-  const challenge = getChallenge(requested)
-  const key = challenge ? challenge.id : 'general'
+  const challenge = getChallenge(params.get('challenge') ?? '')
+  const key = challenge?.id ?? 'general'
+  const progress = challenge && state.progress[challenge.id]
 
-  return (
-    <>
-      <PageHeader title="AI Mentor" subtitle="A mentor for your projects. It explains, guides, gives progressive hints and helps debug. It coaches rather than writing the finished work for you." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <Card as="section">
-          <div className="flex flex-wrap items-center gap-3 border-b border-ink-line px-4 py-3">
-            <label htmlFor="ctx" className="text-[13px] text-text-3">Talking about</label>
-            <select id="ctx" value={challenge ? challenge.id : ''} onChange={(e) => setParams(e.target.value ? { challenge: e.target.value } : {}, { replace: true })} className="field h-8 w-auto max-w-full py-0 text-[13px]">
-              <option value="">General question</option>
-              {started.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-              {challenge && !state.progress[challenge.id] && <option value={challenge.id}>{challenge.title}</option>}
-            </select>
-          </div>
-          <MentorChat key={key} chatKey={key} challenge={challenge} tall />
-        </Card>
-
-        <div className="space-y-4">
-          <Card className="p-5" as="section">
-            <h2 className="mb-3 text-base">Modes</h2>
-            <dl className="space-y-3 text-sm">
-              <div><dt className="text-text">Ask anything</dt><dd className="text-text-2">Direct answers with a short example.</dd></div>
-              <div><dt className="text-text">Explain simply</dt><dd className="text-text-2">Plain words and one analogy.</dd></div>
-              <div><dt className="text-text">Debugging</dt><dd className="text-text-2">Asks for your code and error, then explains causes and small checks.</dd></div>
-              <div><dt className="text-text">Project guidance</dt><dd className="text-text-2">The next small step toward your deliverables.</dd></div>
-              <div><dt className="text-text">Hint</dt><dd className="text-text-2">Three levels: nudge, outline, partial example.</dd></div>
-            </dl>
-          </Card>
-          <Card className="p-5" as="section">
-            <h2 className="mb-3 text-base">What it cannot do</h2>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm text-text-2">
-              <li>It cannot browse the web, so it cannot check the latest documentation. Use official docs for recent changes.</li>
-              <li>It cannot run your code or open your links.</li>
-              <li>It can be wrong. Check answers against a trusted source.</li>
-            </ul>
-          </Card>
-        </div>
+  return <section className="mx-auto max-w-5xl space-y-4" aria-labelledby="mentor-title">
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        {challenge && <Link to={progress ? `/workspace/${challenge.id}` : `/challenges/${challenge.id}`} className="mb-2 inline-flex min-h-9 items-center gap-1.5 text-sm text-text-2 hover:text-text">
+          <ArrowLeft size={16} aria-hidden /> Back to {progress ? 'workspace' : 'challenge'}
+        </Link>}
+        <h1 id="mentor-title" className="flex items-center gap-2.5 text-[clamp(1.8rem,4vw,2.3rem)] font-semibold leading-tight tracking-tight"><MessageSquareText size={25} className="text-accent" aria-hidden /> AI Mentor</h1>
+        <p className="mt-1 text-sm text-text-2">{challenge ? `Context: ${challenge.title}${progress ? ` · Attempt #${progress.submissions.length + (progress.status === 'submitted' || progress.status === 'completed' ? 0 : 1)}` : ''}` : 'Get unstuck without being handed a finished answer.'}</p>
       </div>
-    </>
-  )
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <label htmlFor="ctx" className="text-sm text-text-2">Talking about</label>
+        <select id="ctx" value={challenge?.id ?? ''} onChange={(e) => setParams(e.target.value ? { challenge: e.target.value } : {}, { replace: true })} className="field min-h-11 w-auto max-w-full py-0 text-sm">
+          <option value="">General question</option>
+          {started.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+          {challenge && !progress && <option value={challenge.id}>{challenge.title}</option>}
+        </select>
+      </div>
+    </header>
+    <Card as="section" aria-label="Mentor chat"><MentorChat key={key} chatKey={key} challenge={challenge} tall /></Card>
+    <details className="rounded-card border border-ink-line bg-ink-card px-4 text-sm text-text-2">
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium text-text">Privacy &amp; limitations</summary>
+      <p className="pb-3">Online requests send your recent messages and the active challenge brief for guidance, not your local evidence archive or attached files. The mentor cannot browse the web or run your work. Check suggestions yourself before using them.</p>
+    </details>
+  </section>
 }

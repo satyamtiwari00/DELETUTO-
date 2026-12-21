@@ -8,6 +8,8 @@ import { evaluateRules } from '../lib/evaluation'
 import { latestSubmission } from '../lib/progress'
 import { cn, isHttpUrl, uid, wordCount } from '../lib/utils'
 import type { Submission as SubmissionT } from '../types'
+import { readStitchSource } from '../lib/StitchPractice'
+import './StitchPractice.css'
 import { Button, ButtonLink, Card, EmptyState, ErrorState, Field, PageHeader, TextArea, TextInput } from '../components/ui'
 
 const MIN_WORDS = 40
@@ -31,6 +33,7 @@ export default function Submission() {
   const { state, saveDraft, submit } = useApp()
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
+  const practiceSource = readStitchSource(p?.draft?.practiceSource ?? latestSubmission(p || undefined)?.practiceSource)
 
   const seed = (): Form => {
     const prev = latestSubmission(p)
@@ -57,7 +60,7 @@ export default function Submission() {
     saveDraft(c.id, {
       url: form.url, explanation: form.explanation, evidence: form.evidence,
       aiUse: { used: form.aiUsed === 'yes', tools: form.aiTools, how: form.aiHow },
-      deliverablesDone: form.deliverablesDone, selfScores: form.selfScores,
+      deliverablesDone: form.deliverablesDone, selfScores: form.selfScores, practiceSource,
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form])
@@ -95,7 +98,7 @@ export default function Submission() {
     const sub: SubmissionT = {
       id: uid(), version, url: form.url.trim(), explanation: form.explanation.trim(), evidence: form.evidence.trim(),
       aiUse: { used: form.aiUsed === 'yes', tools: form.aiUsed === 'yes' ? form.aiTools.trim() : '', how: form.aiUsed === 'yes' ? form.aiHow.trim() : '' },
-      deliverablesDone: form.deliverablesDone, selfScores: form.selfScores, submittedAt: new Date().toISOString(),
+      deliverablesDone: form.deliverablesDone, selfScores: form.selfScores, practiceSource, submittedAt: new Date().toISOString(),
     }
     submit(c!.id, sub, evaluateRules(c!, sub))
     nav(`/evaluation/${c!.id}`)
@@ -104,8 +107,9 @@ export default function Submission() {
   const errorList = Object.entries(errors)
 
   return (
-    <>
+    <div className="stitch-practice sp-review">
       <ButtonLink to={`/workspace/${c.id}`} variant="ghost" size="sm" className="-ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> Back to workspace</ButtonLink>
+      <p className="sp-eyebrow">WORKSPACE / SUBMIT ATTEMPT</p>
       <PageHeader title={`Submit: ${c.title}`} subtitle={version > 1 ? `Version ${version}. Your previous answers are filled in so you can edit them.` : 'Describe what you built and how you did it. A draft is saved in this browser as you type.'} />
 
       {errorList.length > 0 && (
@@ -115,9 +119,10 @@ export default function Submission() {
         </div>
       )}
 
-      <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-6">
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
         <Card className="space-y-6 p-6" as="section">
           <h2 className="text-base">Your project</h2>
+          {practiceSource && (practiceSource.html || practiceSource.css) && <p className="text-sm text-text-2">Your local HTML and CSS are included in the attempt snapshot. They are not run by the rubric check or sent to the mentor.</p>}
           <Field label="Project link" hint="Repository, hosted page, shared document or folder. Optional if you describe your evidence below." error={errors.url}>
             {(f) => <TextInput {...f} aria-describedby={f.describedBy} aria-invalid={f.invalid} type="url" inputMode="url" value={form.url} onChange={(e) => patch({ url: e.target.value })} placeholder="https://" />}
           </Field>
@@ -204,6 +209,6 @@ export default function Submission() {
           <ButtonLink to={`/workspace/${c.id}`} size="lg">Keep working</ButtonLink>
         </div>
       </form>
-    </>
+    </div>
   )
 }

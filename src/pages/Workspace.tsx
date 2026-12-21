@@ -1,7 +1,7 @@
 import { SourceCheck } from '../components/SourceCheck'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, Lightbulb, Send } from 'lucide-react'
+import { ArrowLeft, Check, Code2, FileText, History, Lightbulb, MessageCircle, Send } from 'lucide-react'
 import { getChallenge } from '../data'
 import { useApp } from '../store/AppStore'
 import { latestResult, latestSubmission } from '../lib/progress'
@@ -18,6 +18,9 @@ import { DataPracticeCheck } from '../components/DataPracticeCheck'
 import { exercises } from '../lib/dataPractice'
 import { DebugJournal } from '../components/DebugJournal'
 import { TriageLab } from '../components/TriageLab'
+import { StitchPracticeEditor } from '../components/StitchPracticeEditor'
+import { readStitchSource } from '../lib/StitchPractice'
+import './StitchPractice.css'
 
 type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check' | 'source-check'
 
@@ -26,6 +29,7 @@ export default function Workspace() {
   const nav = useNavigate()
   const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, saveSourceCheck, addDebugEntry, removeDebugEntry } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
+  const [pane, setPane] = useState<'brief' | 'workspace' | 'mentor'>('brief')
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
 
@@ -34,7 +38,7 @@ export default function Workspace() {
     return (
       <EmptyState
         title="Start this challenge to open its workspace"
-        body="Starting creates a private workspace in this browser with your steps, notes and mentor chat."
+        body="Starting creates a workspace in this browser with your steps, notes and mentor chat."
         action={<><Button variant="primary" onClick={() => { startChallenge(c.id) }}>Start challenge</Button><ButtonLink to={`/challenges/${c.id}`}>Read the brief first</ButtonLink></>}
       />
     )
@@ -50,22 +54,28 @@ export default function Workspace() {
   const draft = p.draft ?? (priorSubmission && {
     url: priorSubmission.url, explanation: priorSubmission.explanation, evidence: priorSubmission.evidence,
     aiUse: priorSubmission.aiUse, deliverablesDone: priorSubmission.deliverablesDone, selfScores: priorSubmission.selfScores,
+    practiceSource: priorSubmission.practiceSource,
   })
   const locked = p.status === 'submitted' || p.status === 'completed'
   const pct = (p.stepsDone.length / c.steps.length) * 100
+  const source = readStitchSource(locked ? priorSubmission?.practiceSource : draft?.practiceSource)
+  const version = locked ? (priorSubmission?.version ?? 1) : p.submissions.length + 1
+  const codeChallenge = c.tools.some(tool => /\b(?:html|css|javascript|browser-based HTML)\b/i.test(tool)) || c.id === 'study-checklist-web'
 
   return (
-    <>
+    <div className="stitch-practice" data-pane={pane}>
       <ButtonLink to={`/challenges/${c.id}`} variant="ghost" size="sm" className="-ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> Challenge details</ButtonLink>
 
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <header className="sp-header">
         <div className="min-w-0 max-w-3xl">
           <h1 className="text-[26px] leading-8 sm:text-[30px] sm:leading-9">{c.title}</h1>
+          <p className="sp-eyebrow">Attempt #{version} · {c.id === 'accessible-navigation-drawer' ? 'Level 1 · Guided' : c.level}</p>
           <div className="mt-3 flex flex-wrap items-center gap-4"><LoopStages status={p.status} /><StatusBadge status={p.status} /></div>
         </div>
-        {!locked && (
-          <Button variant="primary" onClick={() => nav(`/submit/${c.id}`)}><Send size={16} aria-hidden /> Submit project</Button>
-        )}
+        <div className="sp-actions">
+          {p.submissions.length > 0 && <ButtonLink to={`/evaluation/${c.id}`}>View feedback</ButtonLink>}
+          {!locked && <Button variant="primary" onClick={() => nav(`/submit/${c.id}`)}><Send size={16} aria-hidden /> Submit project</Button>}
+        </div>
       </header>
 
       {p.status === 'submitted' && (
@@ -84,8 +94,12 @@ export default function Workspace() {
         </Card>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_440px]">
-        <div className="min-w-0 space-y-6">
+      <nav aria-label="Workspace views" className="sp-mobile-nav">
+        {([{ value: 'brief', label: 'Brief', Icon: FileText }, { value: 'workspace', label: 'Workspace', Icon: Code2 }, { value: 'mentor', label: 'Mentor', Icon: MessageCircle }] as const).map(({ value, label, Icon }) => <button type="button" key={value} aria-pressed={pane === value} onClick={() => setPane(value)}><Icon size={16} aria-hidden /> {label}</button>)}
+      </nav>
+      <div className="sp-workspace-grid">
+        <div className="sp-brief-pane min-w-0 space-y-4">
+          <div className="sp-panel-label sp-brief-label"><FileText size={17} aria-hidden /><h2>Challenge Brief</h2></div>
           <Card as="section">
             <div className="px-3"><Tabs<Tab> idPrefix="ws" value={activeTab} onChange={setTab} tabs={[
               { value: 'brief', label: 'Brief' }, ...(triage ? [{ value: 'triage' as const, label: 'AI response check' }] : []), { value: 'steps', label: `Steps ${p.stepsDone.length}/${c.steps.length}` },
@@ -120,9 +134,9 @@ export default function Workspace() {
                     <p className="mb-3 text-sm leading-6 text-text-2">Test your AI response on six customer messages. Compare what changed between attempts.</p>
                     <Button size="sm" onClick={() => { setTab('triage'); document.getElementById('ws-tab-triage')?.focus() }}>Open AI response check</Button>
                   </div>}
-                  <div><h2 className="mb-1.5 text-base">Context</h2><p className="text-text-2">{c.context}</p></div>
+                  <div><h2 className="mb-1.5 text-base">Real-world scenario</h2><p className="text-text-2">{c.context}</p></div>
                   <div><h2 className="mb-1.5 text-base">Objective</h2><p className="text-text-2">{c.objective}</p></div>
-                  <div><h2 className="mb-2 text-base">How you will be judged</h2>
+                  <div><h2 className="mb-2 text-base">Acceptance criteria</h2>
                     <ul className="space-y-1.5 text-sm text-text-2">{c.criteria.map((r) => <li key={r.id}><span className="text-text">{r.label}</span> ({r.weight}%): {r.description}</li>)}</ul>
                   </div>
                 </div>
@@ -153,7 +167,7 @@ export default function Workspace() {
               )}
               {activeTab === 'hints' && (
                 <div>
-                  <p className="mb-4 text-sm text-text-2">Written hints are optional. Using them does not affect your score. The mentor's Hint button gives hints tied to your own work.</p>
+                  <h2 className="mb-2 text-base">Progressive hints</h2><p className="mb-4 text-sm text-text-2">Written hints are optional. Using them does not affect your score. The mentor's Hint button gives hints tied to your own work.</p>
                   <ol className="space-y-3">
                     {c.hints.slice(0, p.hintsRevealed).map((h, i) => (
                       <li key={i} className="rounded-card border border-ink-line bg-ink-raised p-4 text-sm"><Badge tone="teal">Hint {i + 1}</Badge><p className="mt-2 text-text-2">{h}</p></li>
@@ -167,6 +181,20 @@ export default function Workspace() {
             </div>
           </Card>
 
+          <Card className="sp-attempt-history" as="section">
+            <h2><History size={16} aria-hidden /> Attempt history</h2>
+            <ol>
+              {!locked && <li><span>Attempt #{version} (Current)</span><Badge tone="blue">Active</Badge></li>}
+              {[...p.submissions].reverse().map(sub => {
+                const result = p.evaluations[sub.id]
+                return <li key={sub.id}><span>Attempt #{sub.version}</span><span className="sp-caption">{result ? `${(result.ai ?? result.rules).percent}% · ` : ''}{formatDate(sub.submittedAt)}</span></li>
+              })}
+            </ol>
+          </Card>
+        </div>
+        <div className="sp-work-pane min-w-0 space-y-4">
+          {codeChallenge && <StitchPracticeEditor key={`${c.id}:${version}:${locked}`} challenge={c.id} version={version} locked={locked} source={source}
+            onSave={practiceSource => saveDraft(c.id, { ...draft, practiceSource })} />}
           <Card className="p-6" as="section">
             <div className="mb-2 flex items-baseline justify-between gap-3">
               <h2 className="text-base"><label htmlFor="notes">Working notes</label></h2>
@@ -179,14 +207,15 @@ export default function Workspace() {
             onAdd={input => addDebugEntry(c.id, input)} onRemove={entryId => removeDebugEntry(c.id, entryId)} />
         </div>
 
-        <Card className="h-fit xl:sticky xl:top-20" as="section">
+        <Card className="sp-mentor-pane h-fit" as="section">
           <div className="flex items-center justify-between gap-3 border-b border-ink-line px-4 py-3">
             <h2 className="text-base">AI Mentor</h2>
             <Link to={`/mentor?challenge=${c.id}`} className="text-[13px] text-text-3 hover:text-text">Open full page</Link>
           </div>
           <MentorChat chatKey={c.id} challenge={c} />
+          <p className="sp-mentor-note">Local drafts are not sent automatically.</p>
         </Card>
       </div>
-    </>
+    </div>
   )
 }
