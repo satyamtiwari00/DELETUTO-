@@ -39,7 +39,7 @@
 .land-preview-hint{border-left:1px solid #27272a}
 .land-preview-label{display:block;color:#a1a1aa;font-size:.72rem;margin-bottom:.55rem}
 .land-preview-brief p,.land-preview-hint p{color:#b2b2bc;line-height:1.55;margin:.75rem 0}
-.land-preview-hint p{padding:.7rem;border:1px solid #353540;border-radius:7px;background:#1c1c1f}
+.land-preview-hint p{padding:.7rem;border:1px solid #35353b;border-radius:7px;background:#1c1c1f}
 .land-preview-criterion{display:flex;align-items:center;gap:.35rem}
 .land-preview-criterion svg,.land-preview-check svg{flex:none;color:#34d399}
 .land-preview-editor{display:flex;min-width:0;flex-direction:column}
