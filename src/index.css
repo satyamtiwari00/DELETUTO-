@@ -17,10 +17,10 @@
     --content-primary: 245 245 245;
     --content-secondary: 173 173 182;
     --content-tertiary: 161 161 170;
-    --brand-action: 139 157 255;
-    --brand-hover: 186 195 255;
+    --brand-action: 245 245 245;
+    --brand-hover: 218 218 224;
     --brand-ink: 10 10 11;
-    --status-info: 186 195 255;
+    --status-info: 212 212 216;
     --status-ok: 52 211 153;
     --status-warn: 255 185 95;
     --status-bad: 255 151 149;
@@ -37,10 +37,10 @@
     --content-primary: 24 24 27;
     --content-secondary: 82 82 91;
     --content-tertiary: 104 104 116;
-    --brand-action: 68 87 179;
-    --brand-hover: 48 64 142;
+    --brand-action: 24 24 27;
+    --brand-hover: 63 63 70;
     --brand-ink: 255 255 255;
-    --status-info: 68 87 179;
+    --status-info: 63 63 70;
     --status-ok: 0 103 72;
     --status-warn: 119 70 0;
     --status-bad: 146 43 42;
