@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
 import { BadgeCheck, ChartNoAxesCombined, Code2, Contrast, Flag, House, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../store/AppStore'
@@ -98,7 +98,8 @@ export function AppShell() {
   const showSearch = () => { setDrawer(false); setHelp(false); setSearch(true) }
   const showHelp = () => { setDrawer(false); setSearch(false); setHelp(true) }
 
-  useEffect(() => { setDrawer(false); setSearch(false); setHelp(false); window.scrollTo(0, 0) }, [pathname])
+  // Finish route-change cleanup before the newly rendered page can accept a shortcut.
+  useLayoutEffect(() => { setDrawer(false); setSearch(false); setHelp(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1024px)')
     const resize = () => { if (media.matches) setDrawer(false) }

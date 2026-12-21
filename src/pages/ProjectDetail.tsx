@@ -1,6 +1,6 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { EvidenceFiles } from '../components/EvidenceFiles'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { getChallenge, getDomain, getSubskill } from '../data'
 import { useApp } from '../store/AppStore'
@@ -14,6 +14,16 @@ import './StitchPractice.css'
 
 export default function ProjectDetail() {
   const { id } = useParams()
+  const { hash } = useLocation()
+  const comparisonRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (hash !== '#comparison') return
+    const frame = requestAnimationFrame(() => {
+      comparisonRef.current?.scrollIntoView({ block: 'start' })
+      comparisonRef.current?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [id, hash])
   const { state, setVisibility } = useApp()
   const [evidenceVersion, setEvidenceVersion] = useState<number | null>(null)
   const evidenceSelect = useId()
@@ -53,7 +63,7 @@ export default function ProjectDetail() {
         </div>
       </header>
 
-      <section id="comparison" aria-labelledby="comparison-title" className="mb-6">
+      <section ref={comparisonRef} id="comparison" tabIndex={-1} aria-labelledby="comparison-title" className="mb-6 scroll-mt-20">
         <h2 id="comparison-title" className="mb-3 text-lg">Before &amp; after</h2>
         {first.version !== s.version ? <div className="sp-comparison">
           <Card as="article">

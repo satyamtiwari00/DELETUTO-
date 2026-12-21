@@ -22,8 +22,8 @@ with sync_playwright() as p:
     page.goto(BASE + '/app')
     page.get_by_text("Try an interactive example", exact=True).click()
     page.get_by_role("link", name="Start Level 1").click()
-    expect(page.get_by_role("heading", name="Level 1 — Guided Practice")).to_be_visible()
-    assert page.get_by_role("link", name="Read project brief").count() == 3
+    expect(page.get_by_role("heading", name="Level 1 — Guided Practice", level=1, exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Read project brief")).to_have_count(3)
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
 
     track = page.get_by_role("heading", name="Build a study checklist")
@@ -79,6 +79,6 @@ with sync_playwright() as p:
     desktop = browser.new_page(viewport={"width": 1440, "height": 900})
     desktop.goto(BASE + "/level-1")
     expect(desktop.get_by_role("navigation", name="Main").get_by_role("link", name="Learning Paths")).to_be_visible()
-    assert desktop.get_by_role("link", name="Read project brief").count() == 3
+    expect(desktop.get_by_role("link", name="Read project brief")).to_have_count(3)
     print("DOLOOP Level 1 browser checks passed (390px and 1440px).")
 
