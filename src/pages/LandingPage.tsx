@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { parabolicSectionOffset } from '../lib/parabolicScroll'
@@ -27,7 +27,6 @@ const after = '<button type="button" aria-expanded="false" aria-controls="drawer
 
 export default function LandingPage() {
   const landing = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => { document.dispatchEvent(new Event('doloop:landing-ready')) }, [])
   useEffect(() => {
     const root = landing.current
     if (!root || !window.matchMedia) return

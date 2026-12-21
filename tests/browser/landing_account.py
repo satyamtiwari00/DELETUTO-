@@ -27,7 +27,9 @@ with sync_playwright() as p:
         page.goto(BASE + "/")
         expect(page.get_by_role("heading", level=1)).to_contain_text("Start building.")
         expect(page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True)).to_be_visible()
-        expect(page.locator('#doloop-opening')).to_be_hidden()
+        expect(page.locator('#doloop-opening, video.opening-film')).to_have_count(0)
+        assert page.evaluate("!document.querySelector('#root').inert")
+        assert page.locator('.land-root').evaluate("(el) => getComputedStyle(el).getPropertyValue('--land-accent').trim()") == '#f5f5f5'
         expect(page.locator('.land-preview')).to_be_visible()
         assert page.locator('.land-preview button').count() == 0, 'Sample workspace must not look interactive'
         assert page.locator('#skills article').count() == 6
