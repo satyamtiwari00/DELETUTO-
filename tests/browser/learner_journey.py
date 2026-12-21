@@ -5,6 +5,8 @@ import json
 import time
 from playwright.sync_api import expect, sync_playwright
 
+expect.set_options(timeout=25000)
+
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])

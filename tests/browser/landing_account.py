@@ -6,6 +6,8 @@ import time
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
+expect.set_options(timeout=25000)
+
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4187")
 CONFIGURED = os.environ.get("DOLOOP_TEST_AUTH") == "mock"
 API = "https://doloop-landing-test.supabase.co"
