@@ -27,7 +27,8 @@ with sync_playwright() as p:
         page.goto(BASE + "/")
         expect(page.get_by_role("heading", level=1)).to_contain_text("Now build it yourself.")
         expect(page.get_by_role("link", name="Sign up", exact=True)).to_be_visible()
-        assert page.locator(".land-lid").evaluate("(el) => getComputedStyle(el).animationName") == ("none" if reduced == "reduce" else "land-open")
+        expect(page.locator('#doloop-opening')).to_be_hidden()
+        assert page.locator('.land-laptop').count() == 0, 'No separate laptop in the hero'
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
         page.locator("#how-it-works").scroll_into_view_if_needed()
         if reduced == "no-preference":

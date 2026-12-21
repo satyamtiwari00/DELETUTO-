@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ArrowDown, ArrowRight, Check, Compass, Flag, Layers3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import './landing.css'
@@ -13,6 +13,7 @@ const paths = ['Web development', 'Data and spreadsheets', 'Communication', 'Des
 
 export default function LandingPage() {
   const landing = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => { document.dispatchEvent(new Event('doloop:landing-ready')) }, [])
   useEffect(() => {
     const root = landing.current
     if (!root || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -37,7 +38,7 @@ export default function LandingPage() {
         <Link className="land-outline" to="/account?mode=signup">Sign up</Link>
       </nav>
     </header>
-    <main id="main-content">
+    <main id="main-content" tabIndex={-1}>
       <section className="land-hero" aria-labelledby="land-heading">
         <div className="land-hero-copy">
           <p className="land-kicker">PRACTICAL LEARNING</p>
@@ -48,23 +49,6 @@ export default function LandingPage() {
             <a className="land-secondary" href="#how-it-works">See how it works <ArrowDown size={16} aria-hidden /></a>
           </div>
         </div>
-        <figure className="land-device" aria-hidden="true">
-          <div className="land-device-light" />
-          <div className="land-laptop">
-            <div className="land-lid">
-              <div className="land-screen">
-                <div className="land-screen-nav"><i>◈</i> DOLOOP <span>YOUR WORKSPACE</span></div>
-                <div className="land-screen-main">
-                  <div><p>NEXT PROJECT</p><strong>Build a study checklist</strong><small>Turn a tutorial into something that works.</small></div>
-                  <div className="land-screen-task"><Check size={14} /> Add a task</div>
-                  <div className="land-screen-task"><Check size={14} /> Mark it complete</div>
-                  <div className="land-screen-task current"><span /> Keep progress after refresh</div>
-                </div>
-              </div>
-            </div>
-            <div className="land-laptop-base"><span /></div>
-          </div>
-        </figure>
       </section>
       <section className="land-section land-reveal" id="how-it-works" aria-labelledby="how-heading">
         <p className="land-kicker">THE LEARNING LOOP</p>
