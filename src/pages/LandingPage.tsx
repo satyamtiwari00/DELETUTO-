@@ -3,6 +3,7 @@ import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, Pen
 import { Link } from 'react-router-dom'
 import { parabolicSectionOffset } from '../lib/parabolicScroll'
 import { DoloopMark } from '../components/DoloopMark'
+import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 import './landing.css'
 
 const steps = [
@@ -207,7 +208,38 @@ export default function LandingPage() {
         </div>
       </section>
     </main>
-    <footer className="land-footer"><div className="land-container"><strong>DOLOOP — Practical learning workspace</strong><a href="#how-it-works">How it works</a><Link to="/account">Sign in</Link><Link to="/web-pilot">Free Web Development Path</Link><a href="/font-licenses.html">Font licenses</a></div></footer>
+    <footer className="land-footer" aria-label="DOLOOP footer">
+      <div className="land-container">
+        <div className="land-footer-grid">
+          <div className="land-footer-brand">
+            <Link className="land-wordmark" to="/" aria-label="DOLOOP home"><DoloopMark />DOLOOP</Link>
+            <p>Learn by doing. Build practical skills, revise your work, and keep proof of what you can do.</p>
+          </div>
+          <nav aria-label="Product" className="land-footer-links">
+            <h2>Product</h2>
+            <a href="#how-it-works">How it works</a>
+            <Link to="/explore">Learning paths</Link>
+            <Link to="/web-pilot">Free Web Development Path</Link>
+            <Link to="/account">Sign in</Link>
+          </nav>
+          <nav aria-label="Support" className="land-footer-links">
+            <h2>Support</h2>
+            <a href={supportMail('DOLOOP help request')}>Help and support</a>
+            <a href={supportMail('DOLOOP feedback')}>Send feedback</a>
+            <a href={supportMail('DOLOOP bug report')}>Report a bug</a>
+            <a href={supportMail('DOLOOP partnership inquiry')}>Partnership inquiries</a>
+          </nav>
+          <div className="land-footer-links">
+            <h2>Contact</h2>
+            <a className="land-footer-email" href={supportMail()}>{SUPPORT_EMAIL}</a>
+            {INSTAGRAM_URL && <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>}
+            <Link to="/settings#your-data">Data and privacy controls</Link>
+            <a href="/font-licenses.html">Font licenses</a>
+          </div>
+        </div>
+        <div className="land-footer-bottom"><span>© 2026 DOLOOP</span><span>Practical learning, one project at a time.</span></div>
+      </div>
+    </footer>
   </div>
 }
 
