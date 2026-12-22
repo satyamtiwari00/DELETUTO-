@@ -3,23 +3,55 @@
   "pages": [
     {
       "path": "/",
-      "title": "DOLOOP | Learn by Building Real Projects",
-      "description": "Practice skills with free hands-on challenges. Build real projects, get focused feedback, revise your work and keep evidence of your progress."
+      "title": "DOLOOP | Practical Skill Building & Project Challenges",
+      "description": "Build practical skills through hands-on projects in web development, communication and UI/UX design. Practice, get feedback, revise and save proof.",
+      "linkLabel": "DOLOOP",
+      "heading": "Stop watching. Start building.",
+      "sectionHeading": "How the learning loop works",
+      "points": [
+        "Attempt a real task from a realistic brief.",
+        "Check your work against challenge criteria and understand what needs attention.",
+        "Revise your own solution and keep before-and-after evidence of improvement."
+      ]
     },
     {
       "path": "/web-pilot",
-      "title": "Free Web Development Practice | DOLOOP",
-      "description": "Practice beginner HTML and CSS with guided challenges, a hands-on sample and a landing page project. Check your work and keep your progress."
+      "title": "HTML & CSS Practice Projects for Beginners | DOLOOP",
+      "description": "Practice semantic HTML, CSS layouts and responsive design with five beginner challenges and a landing-page project. Check your code and revise.",
+      "linkLabel": "Web Development Practice",
+      "heading": "Free Web Development Path",
+      "sectionHeading": "What you can build",
+      "points": [
+        "Build a semantic page and link to a feature list.",
+        "Style a readable section and lay out feature cards using Flexbox or Grid.",
+        "Adapt a layout for phones and build your first landing page."
+      ]
     },
     {
       "path": "/free-path/communication",
-      "title": "Free Communication Skills Practice | DOLOOP",
-      "description": "Practice clear emails, short updates, team discussions and project pitches with practical tasks, hints and self-assessment."
+      "title": "Communication Skills Practice & Projects | DOLOOP",
+      "description": "Practice clear emails, concise updates, team discussions and project pitches. Build communication skills through practical tasks and self-assessment.",
+      "linkLabel": "Communication Skills Practice",
+      "heading": "Free Communication Path",
+      "sectionHeading": "Practical communication tasks",
+      "points": [
+        "Write a clear action email and a decision memo.",
+        "Rehearse a three-minute update and resolve a team disagreement.",
+        "Prepare a project pitch and review your work against the rubric."
+      ]
     },
     {
       "path": "/free-path/design",
-      "title": "Free UI/UX Design Practice | DOLOOP",
-      "description": "Practice wireframes, visual hierarchy, accessible notices and usable forms with beginner-friendly design challenges, feedback and revision."
+      "title": "UI/UX Design Practice & Beginner Projects | DOLOOP",
+      "description": "Practice mobile wireframes, accessible notices, visual hierarchy and usable forms. Build UI/UX design skills and revise your work with clear criteria.",
+      "linkLabel": "UI/UX Design Practice",
+      "heading": "Free UI/UX Design Path",
+      "sectionHeading": "Practical design tasks",
+      "points": [
+        "Plan a mobile booking wireframe and an accessible event notice.",
+        "Improve event poster hierarchy and form usability.",
+        "Build an event booking capstone and revise your design."
+      ]
     }
   ]
 }

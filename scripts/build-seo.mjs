@@ -4,8 +4,8 @@ const { origin, pages } = JSON.parse(await readFile('src/seo-pages.json', 'utf8'
 const template = await readFile('dist/index.html', 'utf8')
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 // Deliver readable public content before React takes over.
-const links = pages.map(({path, title}) =>
-  `<a href="${escape(path)}">${escape(title.split(' | ')[0])}</a>`
+const links = pages.map(({path, linkLabel}) =>
+  `<a href="${escape(path)}">${escape(linkLabel)}</a>`
 ).join(' · ')
 const startup = template.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
 const home = origin + '/'
@@ -26,7 +26,7 @@ const brand = {
   ]
 }
 const jsonLd = JSON.stringify(brand).replaceAll('<', '\\u003c')
-for (const { path, title, description } of pages) {
+for (const { path, title, description, heading, sectionHeading, points } of pages) {
   const output = path === '/' ? 'dist/index.html' : join('dist', path.slice(1) + '.html')
   const html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?\s*>/, `<meta name="description" content="${escape(description)}" />`)
@@ -39,12 +39,18 @@ for (const { path, title, description } of pages) {
     <meta property="og:site_name" content="DOLOOP">
     <meta property="og:image" content="${escape(logo)}">
     <meta property="og:image:alt" content="DOLOOP logo">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="${escape(title)}">
+    <meta name="twitter:description" content="${escape(description)}">
+    <meta name="twitter:image" content="${escape(logo)}">
     ${path === '/' ? '<script type="application/ld+json">' + jsonLd + '</script>' : ''}
     </head>`)
     .replace('<div id="root"></div>', `<div id="root"><main style="max-width:58rem;margin:auto;padding:8vh 6vw;font:1.1rem/1.6 system-ui">
       <strong>DOLOOP</strong>
-      <h1>${path === '/' ? 'Stop watching.<br>Start building.' : escape(title.split(' | ')[0])}</h1>
+      <h1>${escape(heading)}</h1>
       <p>${escape(description)}</p>
+      <h2>${escape(sectionHeading)}</h2>
+      <ul>${points.map(point => `<li>${escape(point)}</li>`).join('')}</ul>
       <nav aria-label="Practice paths">${links}</nav>
     </main></div>`)
   if (!html.includes('<h1>')) throw new Error('Missing static page content for ' + path)
