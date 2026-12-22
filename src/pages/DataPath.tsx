@@ -8,13 +8,15 @@ import { useApp } from '../store/AppStore'
 
 export default function DataPath() {
   const { statusOf } = useApp()
-  const next = dataPath.find(step => statusOf(step.id) !== 'completed')
+  const saved = dataPath.filter(step => statusOf(step.id) !== 'not_started')
+  const next = saved.find(step => statusOf(step.id) !== 'completed')
 
   return <>
-    <PageHeader title="Data practice path" subtitle="Go from making a fair comparison to making a decision under a new constraint." />
-    <p className="mb-5 flex items-center gap-2 text-sm text-text-2"><ChartNoAxesColumn size={17} className="shrink-0 text-accent" aria-hidden /> Start at any stage. No account or AI is required.</p>
+    <PageHeader title="Data practice path" subtitle="Coming Soon · Existing saved work stays available." />
+    <p className="mb-5 flex items-center gap-2 text-sm text-text-2"><ChartNoAxesColumn size={17} className="shrink-0 text-accent" aria-hidden /> New Data Analysis projects are not open yet.</p>
+    <ButtonLink to="/explore" className="mb-5">View free learning paths</ButtonLink>
     <ol className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {dataPath.map((step, index) => {
+      {saved.map((step, index) => {
         const challenge = getChallenge(step.id)
         if (!challenge) return null
         const status = statusOf(step.id)
@@ -36,6 +38,6 @@ export default function DataPath() {
         </li>
       })}
     </ol>
-    <p className="mt-5 text-sm text-text-3">{next ? 'Recommended: ' + next.mode + ' practice' : 'All three projects are in your portfolio.'}</p>
+    <p className="mt-5 text-sm text-text-3">{next ? 'Recommended: ' + next.mode + ' practice' : 'No unfinished saved data projects.'}</p>
   </>
 }

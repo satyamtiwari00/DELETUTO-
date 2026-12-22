@@ -72,7 +72,7 @@ with sync_playwright() as p:
     expect(page).to_have_url(re.compile("/portfolio/study-checklist-web$"))
     expect(page.get_by_role("heading", name=re.compile("Build a study checklist"))).to_be_visible()
     page.goto(BASE + "/level-1")
-    expect(page.get_by_text("Level 1 complete", exact=True)).to_be_visible()
+    expect(page.get_by_text("First project complete", exact=True)).to_be_visible()
     page.get_by_role("link", name="Open portfolio proof").click()
     expect(page.get_by_text(EVIDENCE, exact=True)).to_be_visible()
 

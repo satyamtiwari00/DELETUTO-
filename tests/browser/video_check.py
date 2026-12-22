@@ -1,5 +1,6 @@
 """Exercise the browser's real media decoder using locally generated fixtures."""
 import os
+from saved_fixture import seed_saved
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -32,8 +33,8 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": 900})
         requests = []
         page.on("request", lambda request: requests.append(request.method))
-        page.goto(BASE + "/challenges/educational-reel-mission")
-        page.get_by_role("button", name="Start challenge").click()
+        seed_saved(page, BASE, ["educational-reel-mission"])
+        page.goto(BASE + "/workspace/educational-reel-mission")
         page.get_by_role("button", name="Open video check").click()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         picker = page.get_by_label("Choose video", exact=True)

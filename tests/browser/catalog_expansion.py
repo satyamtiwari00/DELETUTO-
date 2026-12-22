@@ -72,9 +72,7 @@ with sync_playwright() as runner:
     phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     desktop = browser.new_page(viewport={"width": 1440, "height": 900})
 
-    phone.goto(base + "/explore")
-    phone.get_by_role("textbox", name="Search skills").fill("Accessible design")
-    phone.get_by_role("heading", name="Creative & Media").click()
+    phone.goto(base + "/explore/creative")
     phone.get_by_role("radio", name=re.compile("Accessible design")).click()
     title = "Redesign a colour-only event notice"
     phone.get_by_role("heading", name=title, exact=True).click()
@@ -92,9 +90,18 @@ with sync_playwright() as runner:
     assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
     for slug, title, domain, subskill, level in new_challenges:
+        active = slug in {"accessible-event-notice","club-room-decision-memo","checklist-qa-pass"}
         desktop.goto(f"{base}/explore/{domain}?sub={subskill}&level={level}")
-        desktop.get_by_role("heading", name=title, exact=True).click()
+        if active:
+            desktop.get_by_role("heading", name=title, exact=True).click()
+        else:
+            expect(desktop.get_by_role("heading", name=title, exact=True)).to_have_count(0)
+            desktop.goto(f"{base}/challenges/{slug}")
         expect(desktop).to_have_url(re.compile(f"/challenges/{slug}$"))
         expect(desktop.get_by_role("heading", name="Rubric", exact=True)).to_be_visible()
-        expect(desktop.get_by_role("button", name="Start challenge")).to_be_visible()
+        if active:
+            expect(desktop.get_by_role("button", name="Start challenge")).to_be_visible()
+        else:
+            expect(desktop.get_by_text("Coming Soon", exact=True)).to_be_visible()
+            expect(desktop.get_by_role("button", name="Start challenge")).to_have_count(0)
     print("Expanded catalogue checks passed at 390px and 1440px (all eight new challenge routes).")

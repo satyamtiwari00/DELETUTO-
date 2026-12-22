@@ -32,7 +32,7 @@ with sync_playwright() as p:
         assert page.locator('.land-root').evaluate("(el) => getComputedStyle(el).getPropertyValue('--land-accent').trim()") == 'rgb(139 157 255)'
         expect(page.locator('.land-preview')).to_be_visible()
         assert page.locator('.land-preview button').count() == 0, 'Sample workspace must not look interactive'
-        assert page.locator('#skills article').count() == 6
+        assert page.locator('#skills article').count() == 11
         assert page.locator('#demonstration article').count() == 2
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
 
@@ -89,8 +89,8 @@ with sync_playwright() as p:
         else:
             expect(page.get_by_text("Account sign-in is not configured", exact=False)).to_be_visible()
             expect(page.get_by_role("button", name="Continue with Google")).to_have_count(0)
-            page.get_by_role("link", name="Try the free web pilot without an account").click()
-            expect(page.get_by_role("heading", name="Web Development Pilot", exact=True)).to_be_visible()
+            page.get_by_role("link", name="Explore free learning paths without an account").click()
+            expect(page.get_by_role("heading", name="Learning Paths", exact=True)).to_be_visible()
         ctx.close()
 
     if CONFIGURED:

@@ -84,7 +84,7 @@ function PilotView({ taskId }: { taskId?: string }) {
   }
 
   if (!task) return <>
-    <PageHeader title={taskId ? 'Challenge not found' : 'Web Development Pilot'} subtitle="Five beginner challenges and one landing-page capstone. Build, check, revise, and keep proof of your progress." />
+    <PageHeader title={taskId ? 'Challenge not found' : 'Free Web Development Path'} subtitle="Five beginner challenges and one landing-page capstone. Build, check, revise, and keep proof of your progress." />
     {saved.blocked && <p role="alert" className="mb-4 text-sm text-bad">Saved pilot work could not be opened. Do not clear browser data if you need to keep it.</p>}
     <Card as="section" className="mb-6 p-4 sm:p-6">
       <h2 className="text-base">Your practice history</h2>
@@ -105,7 +105,7 @@ function PilotView({ taskId }: { taskId?: string }) {
   </>
 
   return <>
-    <Link to="/web-pilot" className="mb-4 inline-block text-sm text-text-2">← Web Development Pilot</Link>
+    <Link to="/web-pilot" className="mb-4 inline-block text-sm text-text-2">← Free Web Development Path</Link>
     <PageHeader title={task.title} subtitle={task.brief} />
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.78fr)]">
       <Card as="section" className="min-w-0 space-y-4 p-4 sm:p-6">

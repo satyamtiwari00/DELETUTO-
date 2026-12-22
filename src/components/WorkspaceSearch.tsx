@@ -5,12 +5,14 @@ import { challenges, getDomain, getSubskill } from '../data'
 import { webTasks } from '../lib/webPilot'
 import { searchWorkspace, type SearchEntry } from '../lib/workspaceSearch'
 import { useApp } from '../store/AppStore'
+import { isAvailableChallenge } from '../lib/freePaths'
 import { ShellDialog } from './ShellDialog'
 
 const shortcuts: SearchEntry[] = [
-  { to: '/web-pilot', title: 'Web Development Pilot', label: 'Practice path', terms: 'HTML CSS beginner' },
+  { to: '/web-pilot', title: 'Free Web Development Path', label: 'Practice path', terms: 'HTML CSS beginner' },
+  { to: '/free-path/communication', title: 'Free Communication Path', label: 'Practice path', terms: 'writing speaking listening' },
+  { to: '/free-path/design', title: 'Free UI/UX Design Path', label: 'Practice path', terms: 'design accessibility' },
   { to: '/level-1', title: 'Level 1 · Guided', label: 'Practice path', terms: 'start beginner' },
-  { to: '/data-path', title: 'Data Practice Path', label: 'Practice path' },
   { to: '/explore', title: 'Learning Paths', label: 'Page', terms: 'catalog' },
   { to: '/challenges', title: 'Challenges', label: 'Page', terms: 'catalog' },
   { to: '/portfolio', title: 'My Evidence', label: 'Page', terms: 'proof projects' },
@@ -23,7 +25,7 @@ export default function WorkspaceSearch({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const { state: { progress } } = useApp()
   const { saved, entries } = useMemo(() => {
-    const map = new Map(challenges.map(challenge => {
+    const map = new Map(challenges.filter(challenge => isAvailableChallenge(challenge.id) || !!progress[challenge.id]).map(challenge => {
       const record = progress[challenge.id]
       const step = record?.status
       const domain = getDomain(challenge.domainId)?.name ?? ''
@@ -38,7 +40,7 @@ export default function WorkspaceSearch({ onClose }: { onClose: () => void }) {
     const recent = Object.values(progress).slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .flatMap(({ challengeId }) => map.get(challengeId) ? [map.get(challengeId)!] : [])
     return { saved: recent, entries: [...shortcuts, ...map.values(), ...webTasks.map(task => ({
-      title: task.title, to: `/web-pilot/${task.id}`, label: 'Web Pilot challenge', terms: 'html css',
+      title: task.title, to: `/web-pilot/${task.id}`, label: 'Web development task', terms: 'html css',
     }))] }
   }, [progress])
   const hasQuery = !!query.trim()

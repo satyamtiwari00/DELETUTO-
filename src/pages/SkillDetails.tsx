@@ -4,12 +4,16 @@ import { challengesFor, getDomain } from '../data'
 import { LEVELS, type Level } from '../types'
 import { Button, ButtonLink, EmptyState, ErrorState, PageHeader, Segmented } from '../components/ui'
 import { ChallengeCard } from '../components/ChallengeCard'
+import { useApp } from '../store/AppStore'
+import { isAvailableChallenge, isAvailableDomain } from '../lib/freePaths'
 import { cn } from '../lib/utils'
 
 export default function SkillDetails() {
   const { domainId } = useParams()
   const [params, setParams] = useSearchParams()
   const domain = getDomain(domainId)
+  const { statusOf } = useApp()
+  const available = (c: {id:string}) => isAvailableChallenge(c.id) || statusOf(c.id) !== 'not_started'
 
   if (!domain) {
     return <ErrorState title="Skill domain not found" body="That domain does not exist." action={<ButtonLink to="/explore" variant="primary">Back to skills</ButtonLink>} />
@@ -23,21 +27,21 @@ export default function SkillDetails() {
     setParams(next, { replace: true })
   }
 
-  const bySub = challengesFor({ domainId: domain.id, subskillId: sub || undefined })
-  const results = challengesFor({ domainId: domain.id, subskillId: sub || undefined, level: level || undefined })
+  const bySub = challengesFor({ domainId: domain.id, subskillId: sub || undefined }).filter(available)
+  const results = challengesFor({ domainId: domain.id, subskillId: sub || undefined, level: level || undefined }).filter(available)
   const subName = domain.subskills.find((s) => s.id === sub)?.name
 
   return (
     <>
       <ButtonLink to="/explore" variant="ghost" size="sm" className="-ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> All skills</ButtonLink>
-      <PageHeader title={domain.name} subtitle={domain.summary} />
+      <PageHeader title={domain.name} subtitle={isAvailableDomain(domain.id) ? domain.summary : 'Coming Soon. Your earlier saved work remains accessible.'} />
 
       <section aria-labelledby="sub-h" className="mb-8">
         <h2 id="sub-h" className="mb-3 text-base"><span className="mr-2 font-mono text-text-3">1</span>Choose a subskill</h2>
         <div role="radiogroup" aria-label="Subskill" className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[{ id: '', name: 'All subskills', summary: `Every ${domain.name} challenge` }, ...domain.subskills].map((s) => {
             const on = s.id === sub
-            const n = challengesFor({ domainId: domain.id, subskillId: s.id || undefined }).length
+            const n = challengesFor({ domainId: domain.id, subskillId: s.id || undefined }).filter(available).length
             return (
               <button
                 key={s.id || 'all'} type="button" role="radio" aria-checked={on} onClick={() => set({ sub: s.id })}

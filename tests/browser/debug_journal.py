@@ -1,5 +1,6 @@
 """Exercise private version-labelled journaling on phone and desktop widths."""
 import os
+from saved_fixture import seed_saved
 import re
 from playwright.sync_api import expect, sync_playwright
 
@@ -20,8 +21,12 @@ with sync_playwright() as p:
         page.on("request", lambda r: writes.append(r.url) if r.method in ("POST", "PUT", "PATCH") else None)
 
         def start(id):
-            page.goto(BASE + "/challenges/" + id)
-            page.get_by_role("button", name="Start challenge").click()
+            if id == "educational-reel-mission":
+                seed_saved(page, BASE, [id])
+                page.goto(BASE + "/workspace/" + id)
+            else:
+                page.goto(BASE + "/challenges/" + id)
+                page.get_by_role("button", name="Start challenge").click()
             expect(page.get_by_role("heading", name="Debug journal")).to_be_visible()
 
         def add(values):

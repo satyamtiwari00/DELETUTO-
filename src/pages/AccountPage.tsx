@@ -48,7 +48,7 @@ export default function AccountPage() {
         : <p className="auth-switch">Don’t have an account? <Link to="/account?mode=signup">Sign up</Link></p>}
     </main>
     <footer className="auth-footer">
-      <Link to="/web-pilot">Try the free web pilot without an account</Link>
+      <Link to="/explore">Explore free learning paths without an account</Link>
       <p>Signing in does not sync practice or hide it on a shared browser.</p>
     </footer>
   </div>
