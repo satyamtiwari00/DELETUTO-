@@ -145,7 +145,7 @@ export default function SettingsPage() {
           <WorkspaceRecovery />
         </Card>}
 
-        <p className="text-[13px] leading-5 text-text-3">AI requests send the submitted text to the mentor service. DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification.</p>
+        <p className="text-[13px] leading-5 text-text-3">AI requests send the submitted text to the mentor service. DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification. <a href="/privacy" className="text-accent underline">Privacy Policy</a> · <a href="/terms" className="text-accent underline">Terms</a></p>
         </div>
       </div>
       <ConfirmDialog open={confirm} danger title="Delete DOLOOP browser data?" confirmLabel="Delete everything"

@@ -43,6 +43,13 @@ describe('Workers AI provider', () => {
     })
   })
 
+  it('refuses POSTs from another website before inference', async () => {
+    const run = vi.fn()
+    const request = new Request(url, { method: 'POST', body: '{}', headers: { Origin: 'https://evil.example' } })
+    expect((await onRequest({ request, env: { AI: { run } } })).status).toBe(403)
+    expect(run).not.toHaveBeenCalled()
+  })
+
   it('validates before inference', async () => {
     const run = vi.fn()
     expect((await onRequest({ request: chat('{}'), env: { AI: { run } } })).status).toBe(400)

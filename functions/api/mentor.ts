@@ -76,6 +76,11 @@ async function boundedBody(request: Request) {
 export async function onRequest({ request, env }: Context) {
   const headers = { 'Cache-Control': 'no-store' }
   try {
+    // Browsers send Origin on cross-site POSTs. Stops other websites spending the AI allowance.
+    const origin = request.headers.get('Origin')
+    if (request.method === 'POST' && origin && origin !== new URL(request.url).origin) {
+      return Response.json({ error: 'forbidden', message: 'Requests from other sites are not allowed.' }, { status: 403, headers })
+    }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
     const provider = typeof env.AI?.run === 'function' ? createCloudflareProvider(env.AI) : undefined
