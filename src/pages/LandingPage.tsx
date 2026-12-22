@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { parabolicSectionOffset } from '../lib/parabolicScroll'
 import { DoloopMark } from '../components/DoloopMark'
@@ -232,7 +232,7 @@ export default function LandingPage() {
           <div className="land-footer-links">
             <h2>Contact</h2>
             <a className="land-footer-email" href={supportMail()}>{SUPPORT_EMAIL}</a>
-            {INSTAGRAM_URL && <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>}
+            {INSTAGRAM_URL && <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="gap-2"><Instagram size={18} aria-hidden />Instagram</a>}
             <Link to="/settings#your-data">Data and privacy controls</Link>
             <a href="/font-licenses.html">Font licenses</a>
           </div>

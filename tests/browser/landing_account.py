@@ -105,7 +105,19 @@ with sync_playwright() as p:
           localStorage.setItem('sb-doloop-landing-test-auth-token', %s);
           sessionStorage.setItem('seed', 'yes');
         }""" % json.dumps(json.dumps(session)))
-        page.goto(BASE + "/account")
+        # The same authenticated return is used by Google after sign-in and signup.
+        for route in ("/account", "/account?mode=signup"):
+            page.goto(BASE + route)
+            expect(page).to_have_url(BASE + "/app")
+            expect(page.get_by_role("heading", name="Ready to build something today?")).to_be_visible()
+        # Existing sessions should land on Overview when using either public CTA.
+        for selector, label in ((".land-account-links", "Sign in"), (".land-actions", "Start practicing"), (".land-account-links", "Start practicing")):
+            page.goto(BASE + "/")
+            page.locator(selector).get_by_role("link", name=label, exact=True).click()
+            expect(page).to_have_url(BASE + "/app")
+            expect(page.get_by_role("heading", name="Ready to build something today?")).to_be_visible()
+        # The learner chooses the Learning Path only after arriving at Overview.
+        page.get_by_role("link", name="Start your learning path").click()
         expect(page).to_have_url(BASE + "/journey")
         expect(page.get_by_role("heading", name="Build your first project")).to_be_visible()
         expect(page.get_by_role("link", name="Visit homepage", exact=True)).to_have_count(0)

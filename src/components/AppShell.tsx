@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { BadgeCheck, ChartNoAxesCombined, Code2, Contrast, Flag, House, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
+import { BadgeCheck, ChartNoAxesCombined, Code2, Contrast, Flag, House, Instagram, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { cn } from '../lib/utils'
 import { Button } from './ui'
@@ -192,7 +192,7 @@ export function AppShell() {
             <span>© 2026 DOLOOP</span>
             <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP help request')}>Contact support</a>
             <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP feedback')}>Send feedback</a>
-            {INSTAGRAM_URL && <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>}
+            {INSTAGRAM_URL && <a className="inline-flex min-h-11 items-center gap-2 hover:text-accent hover:underline" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><Instagram size={16} aria-hidden />Instagram</a>}
           </div>
         </footer>
       </div>

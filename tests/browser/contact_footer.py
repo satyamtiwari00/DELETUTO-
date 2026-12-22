@@ -18,7 +18,9 @@ with sync_playwright() as p:
         expect(footer.get_by_role('link',name='Data and privacy controls')).to_have_attribute('href','/settings#your-data')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
         if os.getenv('DOLOOP_INSTAGRAM_URL'):
-            expect(footer.get_by_role('link',name='Instagram')).to_have_attribute('href',os.getenv('DOLOOP_INSTAGRAM_URL'))
+            social=footer.get_by_role('link',name='Instagram')
+            expect(social).to_have_attribute('href',os.getenv('DOLOOP_INSTAGRAM_URL'))
+            expect(social.locator('svg')).to_be_visible()
         for theme in ['dark','light']:
             page.evaluate('(theme) => document.documentElement.dataset.theme=theme',theme)
             footer.scroll_into_view_if_needed()
@@ -28,6 +30,8 @@ with sync_playwright() as p:
         expect(page.get_by_role('link',name='Need help signing in?')).to_have_attribute('href','mailto:'+EMAIL+'?subject=DOLOOP%20sign-in%20help')
         page.goto(BASE+'/app')
         expect(page.get_by_role('contentinfo',name='Workspace support').get_by_role('link',name='Contact support')).to_have_attribute('href','mailto:'+EMAIL+'?subject=DOLOOP%20help%20request')
+        if os.getenv('DOLOOP_INSTAGRAM_URL'):
+            expect(page.get_by_role('contentinfo',name='Workspace support').get_by_role('link',name='Instagram').locator('svg')).to_be_visible()
         if width<1024:
             page.get_by_role('button',name='Open menu').click()
         page.get_by_role('button',name='Help and feedback').click()
