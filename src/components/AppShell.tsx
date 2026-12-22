@@ -7,6 +7,7 @@ import { Button } from './ui'
 import { ShellDialog } from './ShellDialog'
 import { DoloopMark } from './DoloopMark'
 import { chooseTheme } from '../lib/appearance'
+import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 
 
 const WorkspaceSearch = lazy(() => import('./WorkspaceSearch'))
@@ -136,7 +137,7 @@ export function AppShell() {
         </div>
         <Sidebar compact={compact} showSearch={showSearch} showHelp={showHelp} />
       </aside>
-      <div className="min-w-0">
+      <div className="flex min-h-screen min-w-0 flex-col">
         <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink-page px-3 sm:px-5 lg:px-7">
           <div className="flex min-w-0 items-center gap-2">
             <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><PanelLeft size={20} aria-hidden /></Button>
@@ -166,6 +167,11 @@ export function AppShell() {
             <Link to="/web-pilot" onClick={() => setHelp(false)}>Try the free web path</Link>
             <Link to="/settings#your-data" onClick={() => setHelp(false)}>Back up your workspace</Link>
           </div>
+          <div className="mt-4 border-t border-ink-line pt-3 text-sm text-text-2">
+            <p>Contact us at <a className="break-all text-accent underline" href={supportMail()}>{SUPPORT_EMAIL}</a>.</p>
+            <div className="mt-2 flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DOLOOP help request')}>Contact support</a><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DOLOOP feedback')}>Send feedback</a><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DOLOOP bug report')}>Report a bug</a></div>
+            <p className="mt-1 text-xs">Describe the issue without sharing passwords or private project data.</p>
+          </div>
         </ShellDialog>}
         {storageIssue && (
           <div role="alert" className="no-print flex items-start gap-3 border-b border-warn/40 bg-warn/10 px-4 py-3 text-sm sm:px-6 lg:px-8">
@@ -178,9 +184,17 @@ export function AppShell() {
             <Button size="sm" variant="ghost" onClick={dismissStorageIssue}>Dismiss</Button>
           </div>
         )}
-        <main id="main" className="mx-auto w-full max-w-[1280px] animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>
+        <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>
           <Outlet />
         </main>
+        <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1280px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>© 2026 DOLOOP</span>
+            <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP help request')}>Contact support</a>
+            <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP feedback')}>Send feedback</a>
+            {INSTAGRAM_URL && <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>}
+          </div>
+        </footer>
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { DoloopMark } from '../components/DoloopMark'
+import { supportMail } from '../lib/contact'
 import './account.css'
 import { startGoogle, useAccountState } from '../services/doloopAuth'
 
@@ -50,6 +51,7 @@ export default function AccountPage() {
     <footer className="auth-footer">
       <Link to="/explore">Explore free learning paths without an account</Link>
       <p>Signing in does not sync practice or hide it on a shared browser.</p>
+      <a href={supportMail('DOLOOP sign-in help')}>Need help signing in?</a>
     </footer>
   </div>
 }
