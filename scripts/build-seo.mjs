@@ -8,6 +8,24 @@ const links = pages.map(({path, title}) =>
   `<a href="${escape(path)}">${escape(title.split(' | ')[0])}</a>`
 ).join(' · ')
 const startup = template.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
+const home = origin + '/'
+const logo = origin + '/doloop-mark-light.png'
+const brand = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', '@id': home + '#organization',
+      name: 'DOLOOP', url: home, logo,
+      sameAs: ['https://www.instagram.com/doloop.tech/']
+    },
+    {
+      '@type': 'WebSite', '@id': home + '#website',
+      name: 'DOLOOP', url: home, inLanguage: 'en',
+      publisher: { '@id': home + '#organization' }
+    }
+  ]
+}
+const jsonLd = JSON.stringify(brand).replaceAll('<', '\\u003c')
 for (const { path, title, description } of pages) {
   const output = path === '/' ? 'dist/index.html' : join('dist', path.slice(1) + '.html')
   const html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
@@ -18,6 +36,10 @@ for (const { path, title, description } of pages) {
     <meta property="og:description" content="${escape(description)}">
     <meta property="og:url" content="${escape(origin + path)}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DOLOOP">
+    <meta property="og:image" content="${escape(logo)}">
+    <meta property="og:image:alt" content="DOLOOP logo">
+    ${path === '/' ? '<script type="application/ld+json">' + jsonLd + '</script>' : ''}
     </head>`)
     .replace('<div id="root"></div>', `<div id="root"><main style="max-width:58rem;margin:auto;padding:8vh 6vw;font:1.1rem/1.6 system-ui">
       <strong>DOLOOP</strong>
