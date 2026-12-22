@@ -20,7 +20,7 @@ describe('learner journey', () => {
     expect(recommendProject('web', wrong)).toBe('study-checklist-web')
     expect(recommendProject('web', [...correct.slice(0, 4), wrong[4]])).toBe('habit-tracker-react')
     expect(recommendProject('web', correct)).toBe('api-validation-tests')
-    expect(recommendProject('communication', journeyTracks.communication.questions.map(q => q.answer))).toBe('three-minute-update')
+    expect(recommendProject('communication', journeyTracks.communication.questions.map(q => q.answer))).toBe('communication-project-pitch')
   })
   it('restores only valid, bounded learning-path data', () => {
     expect(readJourney(JSON.stringify(sample))).toEqual(sample)

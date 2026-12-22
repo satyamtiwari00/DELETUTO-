@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, FolderOpen } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { challenges, getChallenge, getDomain } from '../data'
 import { formatDate, formatMinutes } from '../lib/utils'
+import { isAvailableChallenge } from '../lib/freePaths'
 import { guidedDestination, guidedTracks } from '../lib/guided'
 import { ButtonLink, ProgressBar } from '../components/ui'
 import { FirstProjectIntro } from '../components/FirstProjectIntro'
@@ -17,7 +18,7 @@ export default function Dashboard() {
   const current = list.find(p => p.status !== 'completed')
   const currentChallenge = current && getChallenge(current.challengeId)
   const next = current && guidedDestination(current.challengeId, current.status)
-  const suggested = challenges.find(c => c.level === 'Beginner' && !state.progress[c.id])
+  const suggested = challenges.find(c => isAvailableChallenge(c.id) && c.level === 'Beginner' && !state.progress[c.id])
   const guidedDone = guidedTracks.filter(({ id }) => statusOf(id) === 'completed').length
   const name = state.settings.displayName.trim()
   return (
@@ -71,7 +72,7 @@ export default function Dashboard() {
         </section>
       </div>
       <section className="st-row-head border-t border-ink-line pt-3" aria-label="More ways to practice">
-        <ButtonLink to="/web-pilot"><BookOpen size={15} aria-hidden /> Try the free web pilot</ButtonLink>
+        <ButtonLink to="/explore"><BookOpen size={15} aria-hidden /> Free learning paths</ButtonLink>
         <Link className="st-action" to="/challenges">Browse all challenges</Link>
       </section>
       {!list.length && <details className="st-detail"><summary>Try an interactive example</summary><FirstProjectIntro /></details>}

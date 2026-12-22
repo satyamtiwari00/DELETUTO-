@@ -1,5 +1,6 @@
 """Verify the educational video source check through the real learner flow."""
 import os
+from saved_fixture import seed_saved
 from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
@@ -13,8 +14,8 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": 940})
         writes = []
         page.on("request", lambda r: writes.append(r.method) if r.method in ("POST", "PUT", "PATCH") else None)
-        page.goto(BASE + "/challenges/educational-reel-mission")
-        page.get_by_role("button", name="Start challenge").click()
+        seed_saved(page, BASE, ["educational-reel-mission"])
+        page.goto(BASE + "/workspace/educational-reel-mission")
         page.get_by_role("button", name="Submit project").click()
         page.get_by_role("textbox", name="Evidence description").fill("Existing audience test notes.")
         page.get_by_role("link", name="Back to workspace").click()

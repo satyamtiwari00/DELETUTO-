@@ -16,7 +16,7 @@ with sync_playwright() as p:
       }));
       sessionStorage.setItem('english:seeded','true');
     }""")
-    page.goto(base + "/settings")
+    page.goto(base + "/settings#profile")
     expect(page.get_by_role("textbox", name="Display name")).to_have_value("Old profile")
     expect(page.get_by_label("Mentor language")).to_have_count(0)
     assert page.locator("html").get_attribute("lang") == "en"

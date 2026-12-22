@@ -8,7 +8,9 @@ import { ShellDialog } from './ShellDialog'
 import { DoloopMark } from './DoloopMark'
 import { chooseTheme } from '../lib/appearance'
 
+
 const WorkspaceSearch = lazy(() => import('./WorkspaceSearch'))
+const SidebarAccountStatus = lazy(() => import('./SidebarAccountStatus'))
 const SIDEBAR_KEY = 'doloop:sidebar:v1'
 const groups = [
   { label: '', items: [
@@ -22,7 +24,7 @@ const groups = [
   ] },
   { label: 'Practice shortcuts', items: [
     { to: '/journey', label: 'My learning path', icon: Flag },
-    { to: '/web-pilot', label: 'Web Development Pilot', icon: Code2 },
+    { to: '/web-pilot', label: 'Free Web Development Path', icon: Code2 },
   ] },
 ]
 
@@ -78,7 +80,7 @@ function Sidebar({ compact = false, close, showSearch, showHelp }: { compact?: b
         </button>
         {!compact && <Link to="/settings#profile" onClick={close} className="mt-2 flex items-center gap-2.5 border-t border-ink-line px-2.5 pt-3 text-sm">
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-ink-raised text-xs font-semibold text-accent">{label ? Array.from(label)[0].toUpperCase() : 'D'}</span>
-          <span className="min-w-0"><span className="block truncate font-medium">{label || 'Your workspace'}</span><span className="block text-[11px] text-text-3">Local workspace</span></span>
+          <span className="min-w-0"><span className="block truncate font-medium">{label || 'Your workspace'}</span><span className="block text-[11px] text-text-3"><Suspense fallback="Account & settings"><SidebarAccountStatus /></Suspense></span></span>
         </Link>}
 
       </div>
@@ -143,7 +145,6 @@ export function AppShell() {
             <span className="hidden truncate text-sm font-medium text-text-2 lg:block">{current}</span>
           </div>
           <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Search DOLOOP" onClick={showSearch}><Search size={20} aria-hidden /></Button>
-          <span className="hidden text-xs text-text-3 lg:block">Local workspace</span>
         </header>
         {drawer && <ShellDialog label="Menu" onClose={() => setDrawer(false)} className="inset-y-0 left-0 h-dvh max-h-none w-[min(18rem,calc(100vw-2rem))] max-w-none border-y-0 border-l-0 bg-ink-deep p-0 shadow-2xl">
           <div className="flex h-full min-h-0 flex-col p-3">
@@ -160,9 +161,9 @@ export function AppShell() {
             <h2 className="text-lg font-semibold">Help and feedback</h2>
             <Button data-initial-focus type="button" aria-label="Close help" size="sm" variant="ghost" onClick={() => setHelp(false)}><X size={18} aria-hidden /></Button>
           </div>
-          <p className="mb-3 text-sm text-text-2">Start a challenge, run its checks, revise and save what you built. Your work stays in this browser.</p>
+          <p className="mb-3 text-sm text-text-2">Start a challenge, run its checks, revise and save what you built. Draft sync is available in challenge workspaces; other work stays in this browser.</p>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-accent">
-            <Link to="/web-pilot" onClick={() => setHelp(false)}>Try the guided pilot</Link>
+            <Link to="/web-pilot" onClick={() => setHelp(false)}>Try the free web path</Link>
             <Link to="/settings#your-data" onClick={() => setHelp(false)}>Back up your workspace</Link>
           </div>
         </ShellDialog>}

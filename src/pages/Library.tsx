@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Clock, Search } from 'lucide-react'
 import { challengeMatchesSkill, challenges, domains, getDomain, getSubskill } from '../data'
+import { isAvailableChallenge, isAvailableDomain } from '../lib/freePaths'
 import { useApp } from '../store/AppStore'
 import { LEVELS, type Level } from '../types'
 import { Badge, Button, EmptyState, TextInput } from '../components/ui'
@@ -14,6 +15,7 @@ const STATUSES = [
 
 export default function Library() {
   const { statusOf } = useApp()
+  const discoverable = challenges.filter(c => isAvailableChallenge(c.id) || statusOf(c.id) !== 'not_started')
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const domain = params.get('domain') ?? ''
@@ -27,7 +29,7 @@ export default function Library() {
   }
 
   const needle = q.trim().toLowerCase()
-  const shown = challenges.filter(
+  const shown = discoverable.filter(
     (c) =>
       challengeMatchesSkill(c, domain) &&
       (!level || c.level === level) &&
@@ -46,8 +48,8 @@ export default function Library() {
         <p className="st-muted">Choose a practical task. Read the brief and acceptance criteria before you start.</p></header>
       <section className="st-stack" aria-label="Find a challenge">
         <div className="st-chipbar" aria-label="Domains">
-          <button type="button" className="st-chip" aria-pressed={!domain} onClick={() => set('domain', '')}>All available ({challenges.length})</button>
-          {domains.map(d => <button type="button" className="st-chip" key={d.id} aria-pressed={domain === d.id} onClick={() => set('domain', d.id)}>{d.name}</button>)}
+          <button type="button" className="st-chip" aria-pressed={!domain} onClick={() => set('domain', '')}>All available ({discoverable.length})</button>
+          {domains.map(d => <button type="button" className="st-chip" key={d.id} disabled={!isAvailableDomain(d.id) && !discoverable.some(c=>c.domainId===d.id)} aria-pressed={domain === d.id} onClick={() => set('domain', d.id)}>{d.name}{!isAvailableDomain(d.id) ? ' · Coming Soon' : ''}</button>)}
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="relative min-w-0">
@@ -70,7 +72,7 @@ export default function Library() {
         </div>
       </section>
       <div className="st-row-head">
-        <p className="st-kbd" aria-live="polite">{shown.length} of {challenges.length} challenges</p>
+        <p className="st-kbd" aria-live="polite">{shown.length} of {discoverable.length} challenges</p>
         {filtered && <Button size="sm" variant="ghost" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
       </div>
       {shown.length === 0 ? (

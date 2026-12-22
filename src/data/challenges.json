@@ -1976,5 +1976,431 @@
     "tools": [
       "Paper, a spreadsheet, or a notes app"
     ]
+  },
+  {
+    "id": "clear-action-email",
+    "title": "Write a clear action email",
+    "domainId": "communication",
+    "subskillId": "written-communication",
+    "level": "Beginner",
+    "context": "A club needs to borrow a projector on Tuesday at 16:00. The caretaker needs a request by Monday 12:00. The club can bring a cable but needs the projector and permission for Room 4.",
+    "objective": "Write a short email that makes the request easy to approve.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Identify the ask",
+        "detail": "List what is needed, when and who can approve."
+      },
+      {
+        "id": "s2",
+        "title": "Draft the email",
+        "detail": "Use a specific subject, a clear request and response deadline."
+      },
+      {
+        "id": "s3",
+        "title": "Review and revise",
+        "detail": "Ask a reader or read aloud: can they tell what to do and when? Record one change."
+      },
+      {
+        "id": "s4",
+        "title": "Save the final request",
+        "detail": "Keep the first and revised email and note the specific improvement before submission."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Revised email",
+        "detail": "Subject, greeting, concise body and next action."
+      },
+      {
+        "id": "d2",
+        "label": "Revision note",
+        "detail": "What was unclear in your first draft and how you fixed it."
+      }
+    ],
+    "hints": [
+      "Separate the essential information from background.",
+      "The recipient needs one action: confirm availability and permission.",
+      "Read only the subject and last sentence. Do they communicate the request and deadline?"
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Request and timing",
+        "description": "Accurately includes equipment, room, Tuesday time and Monday deadline.",
+        "weight": 40,
+        "improvement": "Add the exact request and deadlines."
+      },
+      {
+        "id": "r2",
+        "label": "Clarity and tone",
+        "description": "Brief, polite and easy to scan.",
+        "weight": 35,
+        "improvement": "Delete unnecessary background and lead with the request."
+      },
+      {
+        "id": "r3",
+        "label": "Revision evidence",
+        "description": "Names one specific change improving clarity.",
+        "weight": 25,
+        "improvement": "Show one before/after sentence."
+      }
+    ],
+    "tools": [
+      "Text editor or paper"
+    ]
+  },
+  {
+    "id": "resolve-team-disagreement",
+    "title": "Resolve a team disagreement",
+    "domainId": "communication",
+    "subskillId": "team-leadership",
+    "level": "Intermediate",
+    "context": "A team has one hour before a presentation. Alex wants more slides. Sam says the current slides need rehearsal. Two teammates have not spoken. The goal is a clear five-minute talk.",
+    "objective": "Write a short discussion plan and a constructive message that reflects both views and settles on a testable next step.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Listen and reflect",
+        "detail": "State each position fairly without assuming motives."
+      },
+      {
+        "id": "s2",
+        "title": "Propose an option",
+        "detail": "Set a time-box and invite the quiet teammates to respond."
+      },
+      {
+        "id": "s3",
+        "title": "Revise your message",
+        "detail": "Remove blame, explain the trade-off and identify who owns the next step."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Discussion message",
+        "detail": "Opening, two perspectives, proposal and a check-in time."
+      },
+      {
+        "id": "d2",
+        "label": "Before and after note",
+        "detail": "One change to reduce conflict or improve clarity."
+      }
+    ],
+    "hints": [
+      "Separate the person from the concern.",
+      "A short rehearsal might reveal whether slides are missing or unnecessary.",
+      "Invite a response before announcing a decision; give a precise review checkpoint."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Fair summary",
+        "description": "Accurately represents both concerns.",
+        "weight": 35,
+        "improvement": "Write one neutral sentence for each view."
+      },
+      {
+        "id": "r2",
+        "label": "Practical next step",
+        "description": "Includes a time-box, ownership and check-in.",
+        "weight": 40,
+        "improvement": "Describe exactly what the team will do within the hour."
+      },
+      {
+        "id": "r3",
+        "label": "Constructive tone",
+        "description": "Invites participation and documents a revision.",
+        "weight": 25,
+        "improvement": "Replace a judgment with a neutral observation."
+      }
+    ],
+    "tools": [
+      "Text editor or paper"
+    ]
+  },
+  {
+    "id": "communication-project-pitch",
+    "title": "Present an idea and handle questions",
+    "domainId": "communication",
+    "subskillId": "presentations",
+    "level": "Advanced",
+    "context": "Your school club needs a simple solution for missed announcements. You have two minutes to pitch one idea to a committee. They ask: How much effort will this take? What will you do if students ignore it?",
+    "objective": "Write a two-minute pitch, answer both questions, rehearse and revise. You may record privately; DOLOOP does not grade audio or delivery automatically.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Plan the message",
+        "detail": "Define audience, problem, recommendation and expected benefit."
+      },
+      {
+        "id": "s2",
+        "title": "Rehearse",
+        "detail": "Read the pitch aloud and time it; answer both questions without inventing evidence."
+      },
+      {
+        "id": "s3",
+        "title": "Revise and reflect",
+        "detail": "Shorten a weak section, improve one answer and record what changed."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Pitch and answers",
+        "detail": "First and revised script plus answers to both questions."
+      },
+      {
+        "id": "d2",
+        "label": "Practice reflection",
+        "detail": "Rehearsal time and one specific improvement."
+      }
+    ],
+    "hints": [
+      "Open with a real problem, not your idea's features.",
+      "Use problem, proposed action, trade-off and one clear ask.",
+      "If unsure of a cost, explain how you would find it rather than guessing."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Purpose and structure",
+        "description": "Understandable problem, specific proposal and clear ask.",
+        "weight": 40,
+        "improvement": "Remove jargon and end with a decision request."
+      },
+      {
+        "id": "r2",
+        "label": "Questions and trade-offs",
+        "description": "Answers both objections with honest assumptions.",
+        "weight": 35,
+        "improvement": "Include a realistic fallback."
+      },
+      {
+        "id": "r3",
+        "label": "Evidence of revision",
+        "description": "Shows changes and rehearsal reflection.",
+        "weight": 25,
+        "improvement": "Compare the initial and revised script."
+      }
+    ],
+    "tools": [
+      "Text editor or paper",
+      "Optional timer or voice recorder"
+    ]
+  },
+  {
+    "id": "mobile-booking-wireframe",
+    "title": "Sketch a mobile appointment flow",
+    "domainId": "creative",
+    "subskillId": "visual-design",
+    "level": "Beginner",
+    "context": "A community clinic needs a phone-friendly appointment booking flow. Patients choose a day, choose a time and confirm. The clinic offers Tuesday 09:00 and Thursday 14:00. No personal data is needed for this practice.",
+    "objective": "Sketch three screens with a clear step, back action and confirmation.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Map the steps",
+        "detail": "Write a three-step user flow."
+      },
+      {
+        "id": "s2",
+        "title": "Sketch screens",
+        "detail": "Create simple mobile wireframes, with available times and the selected time visible."
+      },
+      {
+        "id": "s3",
+        "title": "Test and revise",
+        "detail": "Walk through both appointment options; ask a reader what happens after confirm and revise one ambiguity."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Three wireframes",
+        "detail": "A sketch or mock-up of day, time and confirmation."
+      },
+      {
+        "id": "d2",
+        "label": "Flow and revision note",
+        "detail": "Both walkthrough results and one change."
+      }
+    ],
+    "hints": [
+      "Design the actions before choosing colors.",
+      "Show the current selection before confirmation.",
+      "Test whether users can recover from choosing the wrong day."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Flow completeness",
+        "description": "All three steps and back navigation are visible.",
+        "weight": 40,
+        "improvement": "Add the missing step or recovery action."
+      },
+      {
+        "id": "r2",
+        "label": "Readability",
+        "description": "The current choice and next action are clear at phone size.",
+        "weight": 35,
+        "improvement": "Emphasize the next action."
+      },
+      {
+        "id": "r3",
+        "label": "Evidence of testing",
+        "description": "Shows two walkthroughs and a specific change.",
+        "weight": 25,
+        "improvement": "Record what was confusing and how it changed."
+      }
+    ],
+    "tools": [
+      "Paper or free design editor"
+    ]
+  },
+  {
+    "id": "ui-form-usability",
+    "title": "Improve an error-prone signup form",
+    "domainId": "creative",
+    "subskillId": "design-accessibility",
+    "level": "Intermediate",
+    "context": "A fictional workshop form contains unlabeled inputs for name and email, and a red border appears if email is invalid. There is no confirmation after submission. Work with fictional details only.",
+    "objective": "Redesign the form with persistent labels, useful error feedback and a completion state.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Find friction",
+        "detail": "List issues for a first-time learner and a reader who cannot distinguish colors."
+      },
+      {
+        "id": "s2",
+        "title": "Design states",
+        "detail": "Sketch blank, invalid email and success states with clear labels and guidance."
+      },
+      {
+        "id": "s3",
+        "title": "Test and refine",
+        "detail": "Walk through a valid submission and a mistake; revise one unclear label or action."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "Three form states",
+        "detail": "Blank, validation error and success screens."
+      },
+      {
+        "id": "d2",
+        "label": "Usability notes",
+        "detail": "Two scenario checks and a before/after change."
+      }
+    ],
+    "hints": [
+      "A placeholder disappears when a field is filled.",
+      "Error text should explain how to fix the issue without relying on red.",
+      "After success, tell the reader what happens next."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Input labels",
+        "description": "Persistent, unambiguous and logically ordered.",
+        "weight": 35,
+        "improvement": "Add visible labels next to inputs."
+      },
+      {
+        "id": "r2",
+        "label": "Error and success feedback",
+        "description": "Clear recovery and confirmation in text.",
+        "weight": 40,
+        "improvement": "Show what to fix and whether the action worked."
+      },
+      {
+        "id": "r3",
+        "label": "Test and revision evidence",
+        "description": "Records both flows and a concrete change.",
+        "weight": 25,
+        "improvement": "Compare first and revised states."
+      }
+    ],
+    "tools": [
+      "Paper or free design editor"
+    ]
+  },
+  {
+    "id": "ui-event-booking-capstone",
+    "title": "Design a complete event booking experience",
+    "domainId": "creative",
+    "subskillId": "visual-design",
+    "level": "Advanced",
+    "context": "A community event offers two workshops: Design Basics at 10:00 (full) and Creative Practice at 14:00 (available). Registration closes Friday at 18:00. A learner wants to find the available slot, reserve it and understand what happens next.",
+    "objective": "Make a small consistent phone-first experience with status labels, event details, confirmation and a recovery state. Test two realistic scenarios and revise.",
+    "estimatedMinutes": 30,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Map user goals",
+        "detail": "Write the task flow and sketch a first version."
+      },
+      {
+        "id": "s2",
+        "title": "Create consistent screens",
+        "detail": "Show workshop choices, details, registration and confirmation, with accessible statuses and recovery."
+      },
+      {
+        "id": "s3",
+        "title": "Test and revise",
+        "detail": "Walk through the available and full workshop flows. Record errors, revise and present final screens."
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "d1",
+        "label": "First and revised designs",
+        "detail": "A sketch or design link showing the full flow and updated screens."
+      },
+      {
+        "id": "d2",
+        "label": "Test report",
+        "detail": "Two scenario outcomes, at least one design change and rationale."
+      }
+    ],
+    "hints": [
+      "Start with the learner's task, not decorative details.",
+      "Make the full slot readable without color and offer an alternative.",
+      "Keep the same terminology across selection, confirmation and recovery."
+    ],
+    "criteria": [
+      {
+        "id": "r1",
+        "label": "Flow and recovery",
+        "description": "Available and full paths make sense, with clear next steps.",
+        "weight": 40,
+        "improvement": "Include a safe alternative for full events."
+      },
+      {
+        "id": "r2",
+        "label": "Clarity and consistency",
+        "description": "Readable hierarchy, consistent labels and phone-friendly actions.",
+        "weight": 35,
+        "improvement": "Use predictable labels and placement."
+      },
+      {
+        "id": "r3",
+        "label": "Test-driven revision",
+        "description": "Documents two scenarios and a clear before/after improvement.",
+        "weight": 25,
+        "improvement": "Show what failed and how the final design fixes it."
+      }
+    ],
+    "tools": [
+      "Paper or free design editor"
+    ]
   }
 ]

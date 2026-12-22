@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { ArrowRight, Check, Lock, Target } from 'lucide-react'
+import { isAvailableChallenge } from '../lib/freePaths'
 import { useApp } from '../store/AppStore'
 import { getChallenge } from '../data'
 import { Button, ButtonLink, Card, PageHeader } from '../components/ui'
 import { goals, interests, JOURNEY_KEY, journeyDestination, journeyTracks, nextJourneyProject, readJourney, recommendProject, scoreAnswers, type Journey, type JourneyTrack } from '../lib/learnerJourney'
 
-const tracks = Object.keys(journeyTracks) as JourneyTrack[]
+const tracks: JourneyTrack[] = ['web','communication','design']
 const days = ['Choose a skill', 'Level check', 'Goal and interest']
 
 function readSaved() {
@@ -42,6 +43,7 @@ export default function LearnerJourney() {
     if (!project) return <PageHeader title="Learning path unavailable" subtitle="Open the challenge library to continue your existing work." />
     const status = statusOf(project.id)
     const progress = state.progress[project.id]
+    const comingSoon = status === 'not_started' && !isAvailableChallenge(project.id)
     const done = project.steps.filter(step => progress?.stepsDone.includes(step.id)).length
     const nextTask = project.steps.find(s => !progress?.stepsDone.includes(s.id))
     const next = nextJourneyProject(saved, status)
@@ -55,7 +57,8 @@ export default function LearnerJourney() {
           <p className="text-sm text-accent">{journeyTracks[saved.track].label} · {project.level}</p>
           <h2 className="text-xl">{project.title}</h2>
           <p className="text-sm text-text-2">{project.objective}</p>
-          <ButtonLink to={destination.to} variant="primary" onClick={event => { if (status === 'not_started' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) startChallenge(project.id) }}>{destination.label}<ArrowRight size={15} aria-hidden /></ButtonLink>
+          {comingSoon ? <p className="text-sm text-text-2">Coming Soon. Choose an active path below or recover an existing cloud draft.</p> : <ButtonLink to={destination.to} variant="primary" onClick={event => { if (status === 'not_started' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) startChallenge(project.id) }}>{destination.label}<ArrowRight size={15} aria-hidden /></ButtonLink>}
+          {comingSoon && <ButtonLink to={destination.to}>Recover a saved cloud draft</ButtonLink>}
         </Card>
         <Card as="section" className="space-y-3 p-5">
           <h2 className="text-base">Today’s small task</h2>
@@ -66,7 +69,7 @@ export default function LearnerJourney() {
             <p className="text-sm text-text-2">{nextTask.detail}</p>
             <Button type="button" onClick={() => toggleStep(project.id, nextTask.id)}>Mark step done</Button>
           </> : <ButtonLink to={'/submit/' + project.id} variant="primary">Submit proof for review</ButtonLink>)
-            : <p className="text-sm text-text-2">{status === 'not_started' ? 'Start your project to work through the first step.' : status === 'submitted' ? 'Your proof is ready for feedback.' : 'Your finished work is in your portfolio.'}</p>}
+            : <p className="text-sm text-text-2">{status === 'not_started' ? (comingSoon ? 'This project is not accepting new starts yet.' : 'Start your project to work through the first step.') : status === 'submitted' ? 'Your proof is ready for feedback.' : 'Your finished work is in your portfolio.'}</p>}
         </Card>
         <Card as="section" className="space-y-3 p-5">
           <h2 className="text-base">Build, prove, improve</h2>
@@ -87,7 +90,7 @@ export default function LearnerJourney() {
             ? <p className="text-sm text-text-2">You finished this path. Choose another skill when you’re ready.</p>
             : <p className="flex items-center gap-2 text-sm text-text-2"><Lock aria-hidden size={16} />Finish and mark this project complete to continue.</p>}
         </Card>
-        <Button type="button" variant="ghost" onClick={() => { setStage(0); setIndex(0); setEditing(true) }}>Change learning path</Button>
+        <Button type="button" variant="ghost" onClick={() => { setStage(0); setIndex(0); if (!tracks.includes(track)) { setTrack('web'); setAnswers([]) }; setEditing(true) }}>Change learning path</Button>
       </div>
     </>
   }
@@ -103,10 +106,10 @@ export default function LearnerJourney() {
           <fieldset className="space-y-2">
             <legend className="mb-2 text-lg font-semibold">Choose a skill</legend>
             {tracks.map(key => <label key={key} className="flex min-h-11 items-center gap-3 rounded-control border border-ink-line px-3 text-sm">
-              <input type="radio" name="track" checked={track === key} onChange={() => { setTrack(key); setAnswers([]); setIndex(0) }} />{journeyTracks[key].label}
+              <input type="radio" name="track" checked={track === key} onChange={() => { setTrack(key); setAnswers([]); setIndex(0) }} />{journeyTracks[key].label} · Free
             </label>)}
           </fieldset>
-          <p className="text-sm text-text-2">Your learning path and project progress are saved in this browser.</p>
+          <p className="text-sm text-text-2">Data Analysis, Applied AI and other skills are Coming Soon. Your learning path and project progress are saved in this browser.</p>
           <Button variant="primary" onClick={() => setStage(1)}>Start level check</Button>
         </>}
         {stage === 1 && <>

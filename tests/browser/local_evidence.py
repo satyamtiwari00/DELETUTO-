@@ -69,8 +69,8 @@ with sync_playwright() as p:
         assert d.value.path().read_bytes() == PNG
         assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
         assert not sent, sent
-        page.goto(BASE + "/settings")
-        page.get_by_role("button", name="Delete all data").click()
+        page.goto(BASE + "/settings#your-data")
+        page.get_by_role("button", name="Delete browser data").click()
         page.get_by_role("dialog").get_by_role("button", name="Delete everything").click()
         expect(page.get_by_text("All data deleted")).to_be_visible()
         count = page.evaluate("""() => new Promise((resolve, reject) => {

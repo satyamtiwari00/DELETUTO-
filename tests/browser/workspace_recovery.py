@@ -1,6 +1,7 @@
 """Test a real export/restore, with local-data and duplicate protections."""
 import json
 import os
+from saved_fixture import seed_saved
 import re
 from playwright.sync_api import expect, sync_playwright
 
@@ -14,8 +15,12 @@ SECOND = "educational-reel-mission"
 NOTE = "My checklist notes हिन्दी"
 
 def start(page, challenge, note):
-    page.goto(BASE + "/challenges/" + challenge)
-    page.get_by_role("button", name="Start challenge").click()
+    if challenge == SECOND:
+        seed_saved(page, BASE, [challenge])
+        page.goto(BASE + "/workspace/" + challenge)
+    else:
+        page.goto(BASE + "/challenges/" + challenge)
+        page.get_by_role("button", name="Start challenge").click()
     page.get_by_label("Working notes").fill(note)
 
 def select(page, buf):
@@ -29,7 +34,7 @@ with sync_playwright() as p:
         source.get_by_role("tab", name=re.compile("^Steps")).click()
         source.locator("#ws-panel").get_by_role("checkbox").first.check()
         start(source, SECOND, "Do not overwrite the other browser.")
-        source.goto(BASE + "/settings")
+        source.goto(BASE + "/settings#your-data")
         with source.expect_download() as d:
             source.get_by_role("button", name="Export data (JSON)").click()
         backup = d.value.path().read_bytes()
@@ -40,7 +45,7 @@ with sync_playwright() as p:
         requests = []
         target.on("request", lambda r: requests.append(r.method) if r.method in ("POST", "PUT", "PATCH") else None)
         start(target, SECOND, "Keep this local note.")
-        target.goto(BASE + "/settings")
+        target.goto(BASE + "/settings#your-data")
         select(target, b"{invalid")
         expect(target.get_by_role("alert")).to_have_text("Choose a valid DOLOOP JSON export.")
         select(target, b"x" * (2 * 1024 * 1024 + 1))
@@ -65,7 +70,7 @@ with sync_playwright() as p:
         target.close()
 
         stale = browser.new_page(viewport={"width": width, "height": 940})
-        stale.goto(BASE + "/settings")
+        stale.goto(BASE + "/settings#your-data")
         select(stale, backup)
         expect(stale.get_by_text("Ready to recover: 2. Already in this browser: 0. Unsupported, empty or invalid: 0.")).to_be_visible()
         stale.evaluate("""() => {
@@ -75,6 +80,7 @@ with sync_playwright() as p:
         stale.get_by_role("button", name="Recover workspaces").click()
         expect(stale.get_by_role("alert")).to_contain_text("Saved data changed outside this tab.")
         stale.reload()
+        stale.goto(BASE + "/settings#profile")
         expect(stale.get_by_label("Display name")).to_have_value("Newer tab")
         stale.close()
     print("Workspace recovery: actual export, preview/cancel, size and syntax rejection, no overwrite, reload, no writes to network, 360px/1440px.")

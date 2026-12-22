@@ -6,6 +6,7 @@ import { PageSkeleton } from './components/ui'
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const JourneyEntry = lazy(() => import('./pages/JourneyEntry'))
+const FreePath = lazy(() => import('./pages/FreePath'))
 const WebPilot = lazy(() => import('./pages/WebPilot'))
 const DataPath = lazy(() => import('./pages/DataPath'))
 const Guided = lazy(() => import('./pages/Guided'))
@@ -33,6 +34,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route path="app" element={<Dashboard />} />
           <Route path="journey" element={<JourneyEntry />} />
+          <Route path="free-path/:track" element={<FreePath />} />
           <Route path="web-pilot" element={<WebPilot />} />
           <Route path="web-pilot/:taskId" element={<WebPilot />} />
           <Route path="level-1" element={<Guided />} />

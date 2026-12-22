@@ -62,7 +62,7 @@ with sync_playwright() as p:
             except Error:
                 pass
         page.unroute("**/api/mentor")
-        page.goto(BASE + "/settings")
+        page.goto(BASE + "/settings#mentor-preferences")
         expect(page.get_by_role("heading", name="Mentor preferences")).to_be_visible()
         expect(page.get_by_role("heading", name="AI Mentor connection")).to_have_count(0)
         expect(page.get_by_text("NVIDIA_NIM_API_KEY", exact=False)).to_have_count(0)

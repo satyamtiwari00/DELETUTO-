@@ -33,7 +33,7 @@ with sync_playwright() as p:
         expect(page.get_by_text("Started ·", exact=False)).to_be_visible()
         page.goto(BASE + "/explore")
         expect(page.get_by_role("heading", name="Learning Paths", exact=True)).to_be_visible()
-        page.get_by_role("link", name="Browse intermediate challenges").click()
+        page.goto(BASE + "/challenges?level=Intermediate")
         expect(page.get_by_label("Difficulty")).to_have_value("Intermediate")
         page.get_by_label("Search", exact=True).fill("nonexistent challenge")
         expect(page.get_by_role("heading", name="No challenges match these filters")).to_be_visible()

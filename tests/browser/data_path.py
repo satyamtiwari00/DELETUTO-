@@ -1,5 +1,6 @@
 """Verify the real data practice path, calculator feedback and draft evidence."""
 import os
+from saved_fixture import seed_saved
 import re
 from playwright.sync_api import expect, sync_playwright
 
@@ -14,14 +15,13 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": 900})
         requests = []
         page.on("request", lambda req: requests.append(req.method))
-        page.goto(BASE + "/explore")
-        page.get_by_role("link", name="Data practice path").click()
+        seed_saved(page, BASE, ["library-turnout-chart","compare-repair-rates","allocate-clinic-slot"])
+        page.goto(BASE + "/data-path")
         expect(page.get_by_role("heading", name="Data practice path")).to_be_visible()
         expect(page.get_by_text("Recommended: Guided practice", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         independent = page.get_by_role("article").filter(has_text="Choose your own approach")
-        independent.get_by_role("link", name="Read project brief").click()
-        page.get_by_role("button", name="Start challenge").click()
+        independent.get_by_role("link", name="Resume project").click()
         page.get_by_role("tab", name="Hints 0/1").click()
         page.get_by_role("button", name="Reveal hint 1 of 1").click()
         expect(page.get_by_role("tab", name="Hints 1/1")).to_be_visible()
@@ -35,8 +35,7 @@ with sync_playwright() as p:
 
         page.goto(BASE + "/data-path")
         transfer = page.get_by_role("article").filter(has_text="Adapt to a new rule")
-        transfer.get_by_role("link", name="Read project brief").click()
-        page.get_by_role("button", name="Start challenge").click()
+        transfer.get_by_role("link", name="Resume project").click()
         expect(page.get_by_role("tab", name="Hints", exact=False)).to_have_count(0)
         page.get_by_role("button", name="Submit project").click()
         page.get_by_label("Evidence description").fill("My chart goes beside this note.")

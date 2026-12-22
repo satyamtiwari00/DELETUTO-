@@ -1,6 +1,7 @@
 """Run against a local DOLOOP development or preview server with Python Playwright."""
 import json
 import os
+from saved_fixture import seed_saved
 import re
 from playwright.sync_api import expect, sync_playwright
 
@@ -26,11 +27,8 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     post_requests = []
     page.on("request", lambda request: post_requests.append(request.url) if request.method == "POST" else None)
-    page.goto(BASE + "/level-1")
-    challenge = page.get_by_role("heading", name="Write a prompt that triages support emails").locator("..")
-    expect(challenge.get_by_text("compare against your first attempt", exact=False)).to_be_visible()
-    challenge.get_by_role("link", name="Read project brief").click()
-    page.get_by_role("button", name="Start challenge").click()
+    seed_saved(page, BASE, ["support-triage-prompt"])
+    page.goto(BASE + "/workspace/support-triage-prompt")
     page.get_by_role("button", name="Submit project").click()
     page.get_by_role("textbox", name="Evidence description").fill("मेरे अपने परीक्षण नोट।")
     page.get_by_role("link", name="Keep working").click()

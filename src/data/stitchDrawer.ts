@@ -24,6 +24,7 @@ export const stitchDrawer: Challenge = {
   hints: [
     'Use a native button and update aria-expanded at the same time as the open state. Match aria-controls to the drawer’s actual element ID.',
     'If you use a native dialog, start with showModal and verify the cancel/close events. Confirm that focus goes back to the menu trigger when you close it by any method.',
+    'Test the full keyboard sequence on a narrow viewport: focus the trigger, open, Tab through controls, close with Escape, and check where focus lands.',
   ],
   criteria: [
     { id: 'trigger', label: 'Semantic trigger and state', weight: 30, description: 'A labeled native button can be activated by keyboard and accurately exposes expanded/collapsed state.', improvement: 'Use a button instead of a clickable div. Check both aria-expanded values and connect aria-controls to the panel.' },

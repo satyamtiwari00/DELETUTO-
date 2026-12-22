@@ -14,12 +14,17 @@ const steps = [
 ]
 
 const domains = [
-  { name: 'Web Development', text: 'Semantic HTML, responsive layouts, accessible interactions, and state logic.', route: '/level-1', label: 'View Level 1 path' },
-  { name: 'Communication', text: 'Clear writing, concise updates, and structured recommendations.', route: '/challenges/club-room-decision-memo', label: 'Try a writing challenge' },
-  { name: 'UI/UX Design', text: 'Information hierarchy, accessible components, and layouts that communicate clearly.', route: '/challenges/accessible-event-notice', label: 'Try a design challenge' },
-  { name: 'Data Analysis', text: 'Work with messy tables, compare metrics, and summarize findings accurately.', route: '/data-path', label: 'View the Data Practice Path' },
-  { name: 'Applied AI', text: 'Prompt evaluation, structured extraction, and failure-mode testing.', route: '/challenges/support-triage-prompt', label: 'Try a prompt challenge' },
-  { name: 'Content Creation', text: 'Short-form scripting, visual pacing, and building a finished reel.', route: '/challenges/educational-reel-mission', label: 'Try a content challenge' },
+  { name: 'Web Development', text: 'Semantic HTML, responsive layouts and accessible interactions.', route: '/web-pilot', label: 'Open free learning path' },
+  { name: 'Communication', text: 'Clear writing, concise updates, professional requests and presentations.', route: '/free-path/communication', label: 'Open free learning path' },
+  { name: 'UI/UX Design', text: 'Design accessible interfaces and test practical user flows.', route: '/free-path/design', label: 'Open free learning path' },
+  { name: 'Data Analysis', text: 'Work with messy tables and summarize findings accurately.' },
+  { name: 'Applied AI', text: 'Prompt evaluation, structured extraction, and failure-mode testing.' },
+  { name: 'Content Creation', text: 'Short-form scripting, visual pacing, and building a finished reel.' },
+  { name: 'Automation & No-Code', text: 'Workflow design and practical automation.' },
+  { name: 'Marketing & Growth', text: 'Campaign planning and evaluation.' },
+  { name: 'Business & Entrepreneurship', text: 'Customer research and practical business planning.' },
+  { name: 'Cybersecurity & Digital Safety', text: 'Recognize risks and protect information.' },
+  { name: 'Science & Engineering', text: 'Test ideas through practical experiments.' },
 ]
 
 const before = '<div class="nav-toggle" onclick="openMenu()">\n  Menu\n</div>'
@@ -171,12 +176,12 @@ export default function LandingPage() {
         <div className="land-container land-reveal-content">
           <div className="land-section-head">
             <div><p className="land-kicker">Practice Domains</p><h2 id="paths-heading">Skills built through doing</h2></div>
-            <p>Try an available path or open a real challenge in the domain you want to practice.</p>
+            <p>Three free learning paths are available now; more skills are coming soon.</p>
           </div>
           <div className="land-domain-grid">
             {domains.map(({ name, text, route, label }) => <article key={name}>
-              <div className="land-card-top"><h3>{name}</h3><span className="land-chip">Available</span></div>
-              <p>{text}</p><Link to={route}>{label} <ArrowRight size={15} aria-hidden /></Link>
+              <div className="land-card-top"><h3>{name}</h3><span className="land-chip">{route ? 'Free' : 'Coming Soon'}</span></div>
+              <p>{text}</p>{route && <Link to={route}>{label} <ArrowRight size={15} aria-hidden /></Link>}
             </article>)}
           </div>
         </div>
@@ -202,7 +207,7 @@ export default function LandingPage() {
         </div>
       </section>
     </main>
-    <footer className="land-footer"><div className="land-container"><strong>DOLOOP — Practical learning workspace</strong><a href="#how-it-works">How it works</a><Link to="/account">Sign in</Link><Link to="/web-pilot">Free web pilot</Link><a href="/font-licenses.html">Font licenses</a></div></footer>
+    <footer className="land-footer"><div className="land-container"><strong>DOLOOP — Practical learning workspace</strong><a href="#how-it-works">How it works</a><Link to="/account">Sign in</Link><Link to="/web-pilot">Free Web Development Path</Link><a href="/font-licenses.html">Font licenses</a></div></footer>
   </div>
 }
 

@@ -57,7 +57,7 @@ with sync_playwright() as p:
             href = link.get_attribute("href")
             response = page.request.get(url + href)
             assert response.ok and "SIL OPEN FONT LICENSE" in response.text().upper(), href
-        page.goto(url + "/settings")
+        page.goto(url + "/settings#your-data")
         expect(page.get_by_text("Signing in does not copy your work.", exact=False)).to_be_visible()
         assert not errors, errors
         page.close()

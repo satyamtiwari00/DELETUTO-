@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Wrench } from 'lucide-react'
 import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
 import { dataPath } from '../lib/dataPractice'
 import { getChallenge, getDomain, getSubskill } from '../data'
+import { isAvailableChallenge } from '../lib/freePaths'
 import { useApp } from '../store/AppStore'
 import { formatMinutes } from '../lib/utils'
 import { Badge, Button, ButtonLink, Card, ErrorState } from '../components/ui'
@@ -25,6 +26,7 @@ export default function ChallengeDetail() {
   const practiceStage = dataPath.find(stage => stage.id === c.id)
   const status = statusOf(c.id)
   const progress = state.progress[c.id]
+  const comingSoon = status === 'not_started' && !isAvailableChallenge(c.id)
 
   const primary = () => {
     if (status === 'not_started') { startChallenge(c.id); nav(`/workspace/${c.id}`); return }
@@ -55,7 +57,7 @@ export default function ChallengeDetail() {
           )}
           <div className="mt-5"><LoopStages status={status} /></div>
         </div>
-        <Button variant="primary" size="lg" onClick={primary}>{label}</Button>
+        {comingSoon ? <div className="space-y-2"><Badge>Coming Soon</Badge><p className="text-sm text-text-2">New starts are not open yet.</p><ButtonLink to={`/workspace/${c.id}`} size="sm">Recover a saved cloud draft</ButtonLink></div> : <Button variant="primary" size="lg" onClick={primary}>{label}</Button>}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
