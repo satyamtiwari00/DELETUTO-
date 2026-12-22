@@ -13,7 +13,7 @@ export default function AccountPage() {
   const signup = params.get('mode') === 'signup'
   // Do not display unsanitized provider error strings or log authentication state.
   const callbackError = params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
-  if (status === 'signed-in') return <Navigate replace to="/journey" />
+  if (status === 'signed-in') return <Navigate replace to="/app" />
 
   async function connect() {
     setBusy(true); setError('')
