@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react'
+import { useWorkspaceMotion } from '../lib/useWorkspaceMotion'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
 import { BadgeCheck, ChartNoAxesCombined, Code2, Contrast, Flag, House, Instagram, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../store/AppStore'
@@ -97,6 +98,8 @@ export function AppShell() {
     try { return localStorage.getItem(SIDEBAR_KEY) === 'compact' } catch { return false }
   })
   const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  useWorkspaceMotion(main, pathname)
   const { storageIssue, dismissStorageIssue } = useApp()
   const showSearch = () => { setDrawer(false); setHelp(false); setSearch(true) }
   const showHelp = () => { setDrawer(false); setSearch(false); setHelp(true) }
@@ -184,7 +187,7 @@ export function AppShell() {
             <Button size="sm" variant="ghost" onClick={dismissStorageIssue}>Dismiss</Button>
           </div>
         )}
-        <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>
+        <main ref={main} id="main" className="mx-auto w-full max-w-[1280px] flex-1 animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>
           <Outlet />
         </main>
         <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1280px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">

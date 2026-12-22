@@ -91,11 +91,23 @@
 .land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence),.land-loop li,.land-domain-grid article,.land-evidence article{transform:perspective(900px) translate3d(0,var(--land-y,0px),0) rotateX(var(--land-tilt,0deg)) scale(var(--land-scale,1));transform-origin:50% 100%;opacity:var(--land-opacity,1)}
 .land-reveal:focus-within :is(.land-reveal-content > *,li,article){transform:none;opacity:1}
 .land-preview-lid{transform:perspective(1400px) rotateX(var(--land-lid,0deg));transform-origin:50% 100%}
+/* The hero mockup keeps a laptop's landscape shape at every width. */
+.land-preview{width:min(100%,580px);margin-top:3rem}
+.land-preview-screen{display:flex;flex-direction:column;aspect-ratio:16/10;font-size:.68rem}
+.land-preview-panes{flex:1;min-height:0;grid-template-columns:1.1fr 2fr;overflow:hidden}
+.land-preview-hint{display:none}
+.land-preview-brief,.land-preview-editor{overflow:hidden}
+.land-preview-editor pre{min-height:0;overflow:hidden;font-size:.68rem;line-height:1.65;padding:.6rem .75rem}
+.land-preview-toolbar,.land-preview-editor-head,.land-preview-check{font-size:.66rem;padding:.4rem .7rem}
+@media(max-width:560px){
+  .land-preview-panes{grid-template-columns:minmax(0,1fr)}
+  .land-preview-brief,.land-preview-toolbar span{display:none}
+  .land-preview-editor pre{font-size:.6rem;line-height:1.5;padding:.45rem .6rem}
+  .land-preview-toolbar,.land-preview-editor-head,.land-preview-check{font-size:.6rem;padding:.3rem .6rem}
+}
 @media(max-width:760px){
   .land-header nav{display:none}.land-hero{padding-block:3.25rem 4rem}.land-preview{margin-top:2.5rem}
-  .land-preview-panes{min-height:auto;grid-template-columns:minmax(0,1fr)}.land-preview-toolbar{flex-wrap:wrap;gap:.25rem .55rem}.land-preview-toolbar span:last-child{display:none}
-  .land-preview-brief{border-right:none;border-bottom:1px solid #27272a}.land-preview-brief p{margin:.4rem 0 0}.land-preview-criterion{display:none}
-  .land-preview-hint{border-left:none;border-top:1px solid #27272a}.land-preview-hint p{margin:.3rem 0 0}.land-preview-editor pre{font-size:.75rem}
+  .land-preview-brief p{margin:.4rem 0 0}.land-preview-criterion{display:none}
   .land-loop,.land-domain-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.land-evidence{grid-template-columns:minmax(0,1fr)}
   .land-section-head{display:block}
 }
