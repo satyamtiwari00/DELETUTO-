@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { PageSkeleton } from './components/ui'
+import { RouteMetadata } from './components/RouteMetadata'
 
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
@@ -28,6 +29,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 export default function App() {
   return (
     <Suspense fallback={<div className="p-8"><PageSkeleton /></div>}>
+      <RouteMetadata />
       <Routes>
         <Route index element={<LandingPage />} />
         <Route path="account" element={<AccountPage />} />

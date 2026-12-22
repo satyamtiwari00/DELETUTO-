@@ -6,7 +6,7 @@
   "description": "DOLOOP: All-Skills Practical Learning & Project Platform (Skill, Challenge, Build, Evaluate, Proof)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-seo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run"

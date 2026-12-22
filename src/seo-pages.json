@@ -1,0 +1,25 @@
+{
+  "origin": "https://doloopskill.pages.dev",
+  "pages": [
+    {
+      "path": "/",
+      "title": "DOLOOP | Learn by Building Real Projects",
+      "description": "Practice skills with free hands-on challenges. Build real projects, get focused feedback, revise your work and keep evidence of your progress."
+    },
+    {
+      "path": "/web-pilot",
+      "title": "Free Web Development Practice | DOLOOP",
+      "description": "Practice beginner HTML and CSS with guided challenges, a hands-on sample and a landing page project. Check your work and keep your progress."
+    },
+    {
+      "path": "/free-path/communication",
+      "title": "Free Communication Skills Practice | DOLOOP",
+      "description": "Practice clear emails, short updates, team discussions and project pitches with practical tasks, hints and self-assessment."
+    },
+    {
+      "path": "/free-path/design",
+      "title": "Free UI/UX Design Practice | DOLOOP",
+      "description": "Practice wireframes, visual hierarchy, accessible notices and usable forms with beginner-friendly design challenges, feedback and revision."
+    }
+  ]
+}
