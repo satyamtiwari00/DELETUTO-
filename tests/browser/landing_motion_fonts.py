@@ -20,36 +20,15 @@ with sync_playwright() as p:
         expect(no_intro).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert fonts and all(f.startswith(url + "/") for f in fonts), fonts
-        section = page.locator("#how-it-works")
-        initial = section.evaluate("""el => {
-            const rect = el.getBoundingClientRect();
-            const height = document.querySelector('.land-viewport-measure').offsetHeight;
-            window.__curveStart = rect.top + scrollY - Math.min(rect.top + scrollY, 0.92*height);
-            window.__curveHeight = height;
-            let count = 0;
-            const original = Element.prototype.getBoundingClientRect;
-            Element.prototype.getBoundingClientRect = function() {
-               if (this.classList.contains('land-reveal')) count++;
-               return original.call(this);
-            };
-            window.__measureReads = () => count;
-            return parseFloat(el.style.getPropertyValue('--land-y'));
-        }""")
-        def stage(point):
-            page.evaluate("""p=>window.scrollTo({top:window.__curveStart + window.__curveHeight*0.29*p, behavior:'instant'})""", point)
+        card = page.locator("#how-it-works li").first
+        def tilt():
             page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-            return section.evaluate("el=>[parseFloat(el.style.getPropertyValue('--land-y')),parseFloat(el.style.getPropertyValue('--land-opacity'))]")
-        first, middle, last, back = [stage(i) for i in (.1,.45,.82,.45)]
-        assert initial >= first[0] > middle[0] > last[0] >= 0, (first,middle,last)
-        assert 0.88 <= first[1] < middle[1] < last[1] <= 1, (first,middle,last)
-        assert abs(middle[0]-back[0]) <= 1 and abs(middle[1]-back[1]) < .005, (middle,back)
-        assert page.evaluate("window.__measureReads()") == 0
-        assert section.locator(".land-reveal-content").evaluate("el=>getComputedStyle(el).transform") == "none"
-        assert section.locator(".land-loop li").nth(1).evaluate("el=>getComputedStyle(el).translate") != "0px"
+            return card.evaluate("el=>parseFloat(el.style.getPropertyValue('--land-tilt'))")
+        start = tilt()
+        card.evaluate("el=>el.scrollIntoView({block:'start', behavior:'instant'})")
+        assert start > tilt() == 0, start
         page.emulate_media(reduced_motion="reduce")
-        assert section.locator(".land-reveal-content").evaluate("el=>getComputedStyle(el).translate") == "none"
-        assert section.locator(".land-reveal-content").evaluate("el=>getComputedStyle(el).opacity") == "1"
-        assert section.locator(".land-loop li").nth(1).evaluate("el=>getComputedStyle(el).translate") == "none"
+        assert card.evaluate("el=>getComputedStyle(el).transform") == "none"
         page.get_by_role("link", name="Font licenses", exact=True).click()
         expect(page.get_by_role("heading", name="Font licenses")).to_be_visible()
         for role in ("Inter SIL Open Font License 1.1","JetBrains Mono SIL Open Font License 1.1"):

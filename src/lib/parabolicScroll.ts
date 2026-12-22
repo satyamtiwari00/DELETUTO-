@@ -1,12 +1,17 @@
-/** x changes linearly with scroll; y follows a quadratic curve. */
-export function parabolicSectionOffset(top: number, viewportHeight: number, side: 1 | -1, compact: boolean, documentTop = Infinity) {
-  const entry = Math.min(0.92 * viewportHeight, documentTop)
-  const progress = viewportHeight > 0 ? Math.max(0, Math.min(1, (entry - top) / (0.29 * viewportHeight))) : 1
-  const remaining = 1 - progress
+/** Scroll position in, curved entrance out. Pure and reversible: scrolling back replays it. */
+export function curvedEntrance(top: number, viewportHeight: number, compact: boolean, documentTop = Infinity, maxScroll = Infinity, column = 0) {
+  if (viewportHeight <= 0) return { y: 0, tilt: 0, scale: 1, opacity: 1 }
+  const scroll = documentTop === Infinity ? 0 : documentTop - top
+  const start = Math.min(viewportHeight, documentTop) - column * 0.04 * viewportHeight
+  // Elements near the page end must still finish even when the page cannot scroll further.
+  const end = Math.max(start - 0.38 * viewportHeight, documentTop - maxScroll)
+  const position = documentTop === Infinity ? top : documentTop - scroll
+  const progress = start > end ? Math.max(0, Math.min(1, (start - position) / (start - end))) : 1
+  const left = (1 - progress) ** 3
   return {
-    x: side * (compact ? 14 : 48) * remaining,
-    y: (compact ? 32 : 60) * remaining * remaining,
-    opacity: 1 - 0.12 * remaining * remaining,
+    y: (compact ? 56 : 96) * left,
+    tilt: (compact ? 22 : 30) * left,
+    scale: 1 - (compact ? 0.1 : 0.15) * left,
+    opacity: 1 - 0.9 * left,
   }
 }
-

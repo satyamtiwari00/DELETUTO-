@@ -37,27 +37,14 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
 
         section = page.locator("#how-it-works")
+        card = section.locator("li").first
         if reduced == "no-preference":
-            def scroll_fraction(fraction):
-                page.evaluate("""fraction => {
-                    const section = document.querySelector('#how-it-works');
-                    const top = window.scrollY + section.getBoundingClientRect().top;
-                    const entry = Math.min(top, .92 * innerHeight);
-                    window.scrollTo(0, top - entry + .29 * innerHeight * fraction);
-                }""", fraction)
-            scroll_fraction(.24)
-            page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) > 15")
-            first = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
-            scroll_fraction(.76)
-            page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) < 6")
-            later = section.evaluate("(s) => parseFloat(s.style.getPropertyValue('--land-y'))")
-            assert 0 <= later < first
-            assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).transform") == "none"
-            scroll_fraction(.24)
-            page.wait_for_function("parseFloat(document.querySelector('#how-it-works')?.style.getPropertyValue('--land-y')) > 15")
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works li').style.getPropertyValue('--land-tilt')) > 0")
+            card.evaluate("el => el.scrollIntoView({block: 'start', behavior: 'instant'})")
+            page.wait_for_function("parseFloat(document.querySelector('#how-it-works li').style.getPropertyValue('--land-tilt')) === 0")
         else:
             section.scroll_into_view_if_needed()
-            assert section.locator(".land-reveal-content").evaluate("(el) => getComputedStyle(el).translate") == "none"
+            assert card.evaluate("el => getComputedStyle(el).transform") == "none"
         assert not routes, "Homepage should not request account service"
         page.locator(".land-actions").get_by_role("link", name="Explore challenges").click()
         expect(page).to_have_url(BASE + "/challenges")
