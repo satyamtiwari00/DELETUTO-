@@ -55,7 +55,7 @@
 .land-loop,.land-domain-grid,.land-evidence{display:grid;gap:.75rem;margin:2.75rem 0 0;padding:0}
 .land-loop{grid-template-columns:repeat(5,minmax(0,1fr));list-style:none}
 .land-loop li,.land-domain-grid article,.land-evidence article{min-width:0;border:1px solid var(--land-line);border-radius:8px;padding:1rem;background:var(--land-bg)}
-.land-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;color:var(--land-accent);font-size:.73rem;font-weight:600;margin-bottom:.75rem}
+.land-card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:.5rem;color:var(--land-accent);font-size:.73rem;font-weight:600;margin-bottom:.75rem}
 .land-band h3{color:var(--land-text);font-size:1rem;line-height:1.35;font-weight:590;margin:0}
 .land-band :is(article,li)>p,.land-section-head>p{color:var(--land-muted);font-size:.87rem;line-height:1.55;margin:.6rem 0 0}
 .land-section-head{display:flex;justify-content:space-between;align-items:end;gap:1rem}
@@ -87,13 +87,10 @@
 @media(max-width:850px){.land-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.land-footer-grid{grid-template-columns:1fr;gap:1rem}.land-footer-links h2{margin-top:0}.land-footer-bottom{flex-direction:column}}
 .land-viewport-measure{position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
-/* Keep native scrolling: coordinated, reversible slide/fade rather than scroll hijacking. */
-.land-reveal-content{translate:var(--land-x,0px) var(--land-y,0px);opacity:var(--land-opacity,1)}
-.land-loop li,.land-domain-grid article,.land-evidence article{translate:0 calc(var(--land-y,0px) * var(--land-stagger,0))}
-.land-loop li:nth-child(2n),.land-domain-grid article:nth-child(2n),.land-evidence article:nth-child(2n){--land-stagger:.18}
-.land-loop li:nth-child(3n),.land-domain-grid article:nth-child(3n){--land-stagger:.33}
-.land-reveal:focus-within .land-reveal-content{translate:none;opacity:1}
-.land-reveal:focus-within :is(.land-loop li,.land-domain-grid article,.land-evidence article){translate:none}
+/* Native scrolling; items curve up from below and replay when scrolling back. */
+.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence),.land-loop li,.land-domain-grid article,.land-evidence article{transform:perspective(900px) translate3d(0,var(--land-y,0px),0) rotateX(var(--land-tilt,0deg)) scale(var(--land-scale,1));transform-origin:50% 100%;opacity:var(--land-opacity,1)}
+.land-reveal:focus-within :is(.land-reveal-content > *,li,article){transform:none;opacity:1}
+.land-preview-lid{transform:perspective(1400px) rotateX(var(--land-lid,0deg));transform-origin:50% 100%}
 @media(max-width:760px){
   .land-header nav{display:none}.land-hero{padding-block:3.25rem 4rem}.land-preview{margin-top:2.5rem}
   .land-preview-panes{min-height:auto;grid-template-columns:minmax(0,1fr)}.land-preview-toolbar{flex-wrap:wrap;gap:.25rem .55rem}.land-preview-toolbar span:last-child{display:none}
@@ -103,7 +100,7 @@
   .land-section-head{display:block}
 }
 @media(max-width:360px){.land-bar .land-button{padding-inline:.55rem;font-size:.78rem}.land-text-link{padding-inline:.28rem}.land-wordmark{gap:.25rem}.land-loop,.land-domain-grid{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.land-reveal-content{translate:none;opacity:1}.land-loop li,.land-domain-grid article,.land-evidence article{translate:none}.land-root *, .land-root *::before,.land-root *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.land-reveal-content > *,.land-loop li,.land-domain-grid article,.land-evidence article,.land-preview-lid{transform:none!important;opacity:1!important}.land-root *, .land-root *::before,.land-root *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
 .land-wordmark .doloop-identity{width:26px;height:23px}
 

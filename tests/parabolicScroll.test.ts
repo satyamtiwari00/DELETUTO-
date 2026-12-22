@@ -1,24 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { parabolicSectionOffset } from '../src/lib/parabolicScroll'
+import { curvedEntrance } from '../src/lib/parabolicScroll'
 
-describe('parabolic section scroll', () => {
-  it('starts below the final position and ends with no offset', () => {
-    expect(parabolicSectionOffset(1000, 900, -1, false)).toEqual({ x: -48, y: 60, opacity: 0.88 })
-    expect(parabolicSectionOffset(400, 900, 1, false)).toEqual({ x: 0, y: 0, opacity: 1 })
+const rest = { y: 0, tilt: 0, scale: 1, opacity: 1 }
+
+describe('curved section entrance', () => {
+  it('starts low, tilted and narrow, then settles flat', () => {
+    const start = curvedEntrance(900, 900, false, 2000)
+    expect(start.y).toBe(96)
+    expect(start.tilt).toBe(30)
+    expect(start.scale).toBeCloseTo(0.85)
+    expect(curvedEntrance(200, 900, false, 2000)).toEqual(rest)
   })
-  it('travels half the horizontal distance and a quarter of the vertical distance at halfway', () => {
-    const mid = parabolicSectionOffset((0.92 - 0.29 / 2) * 900, 900, 1, false)
-    expect(mid.x).toBeCloseTo(24)
-    expect(mid.y).toBeCloseTo(15)
-    expect(mid.opacity).toBeCloseTo(0.97)
+  it('moves steadily toward rest as the element rises', () => {
+    const values = [850, 750, 650].map(top => curvedEntrance(top, 900, false, 2000).y)
+    expect(values[0]).toBeGreaterThan(values[1])
+    expect(values[1]).toBeGreaterThan(values[2])
   })
-  it('starts the curve correctly for a section already partially visible on opening', () => {
-    expect(parabolicSectionOffset(636, 900, -1, false, 636)).toEqual({ x: -48, y: 60, opacity: 0.88 })
-    expect(parabolicSectionOffset(480, 900, -1, false, 636).y).toBeLessThan(10)
+  it('finishes for an element at the very end of the page', () => {
+    expect(curvedEntrance(800, 900, false, 2000, 1200)).toEqual(rest)
   })
-  it('limits motion on smaller screens and handles no viewport', () => {
-    expect(parabolicSectionOffset(1000, 900, 1, true)).toEqual({ x: 14, y: 32, opacity: 0.88 })
-    expect(parabolicSectionOffset(200, 0, 1, true)).toEqual({ x: 0, y: 0, opacity: 1 })
+  it('is gentler on phones and safe without a viewport', () => {
+    expect(curvedEntrance(900, 900, true, 2000).y).toBe(56)
+    expect(curvedEntrance(100, 0, true)).toEqual(rest)
   })
 })
-
