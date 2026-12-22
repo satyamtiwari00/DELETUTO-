@@ -23,6 +23,8 @@ with sync_playwright() as p:
         page.add_init_script("""localStorage.setItem('sb-doloop-landing-test-auth-token', %s)""" % json.dumps(json.dumps(session)))
         page.goto(BASE + "/app")
         page.get_by_role("link", name="Start your learning path").click()
+        expect(page.get_by_role("link", name="Visit homepage", exact=True)).to_have_count(0)
+        expect(page.get_by_role("button", name="Sign out", exact=True)).to_have_count(0)
         page.get_by_role("button", name="Start level check").click()
         for index, answer in enumerate(["Styling only", "A paragraph", "Underlining", "A media query", "Rename the API route"]):
             page.get_by_label(answer, exact=True).check()
@@ -65,5 +67,10 @@ with sync_playwright() as p:
         expect(page.get_by_role("heading", name="Build a habit tracker with persistent state")).to_be_visible()
         page.reload()
         expect(page.get_by_role("heading", name="Build a habit tracker with persistent state")).to_be_visible()
+        expect(page.get_by_role("link", name="Visit homepage", exact=True)).to_have_count(0)
+        expect(page.get_by_role("button", name="Sign out", exact=True)).to_have_count(0)
+        page.goto(BASE + "/settings")
+        expect(page.get_by_role("button", name="Sign out", exact=True)).to_be_visible()
         page.close()
     print("Learner journey passed on 360px and 1440px: placement, task checks, proof, review, portfolio, unlock and resume.")
+

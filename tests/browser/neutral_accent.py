@@ -1,4 +1,4 @@
-"""Keep DOLOOP accent colors neutral throughout both themes."""
+"""Keep DOLOOP accent colors blue throughout both themes."""
 import os
 from playwright.sync_api import expect, sync_playwright
 
@@ -20,7 +20,7 @@ with sync_playwright() as p:
                 page.get_by_role('button', name='Start challenge', exact=True).click()
                 expect(page.get_by_text('Working notes', exact=True)).to_be_visible()
             expect(page.get_by_role('heading').first).to_be_visible()
-            for theme, accent, ink in [('dark','245 245 245','10 10 11'),('light','24 24 27','255 255 255')]:
+            for theme, accent, ink in [('dark','139 157 255','10 10 11'),('light','68 87 179','255 255 255')]:
                 color = page.evaluate("""(theme) => {
                     document.documentElement.dataset.theme = theme;
                     const root = getComputedStyle(document.documentElement);
@@ -34,4 +34,5 @@ with sync_playwright() as p:
                     assert color['account'].replace(',','') == f'rgb({accent})', (theme, color)
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (route, width)
         assert not errors, errors
-    print('Neutral accents and light/dark contrast tokens verified across 9 routes at 360 and 1440 pixels.')
+    print('Blue accents and light/dark contrast tokens verified across 9 routes at 360 and 1440 pixels.')
+
