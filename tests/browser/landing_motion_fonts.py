@@ -38,14 +38,18 @@ with sync_playwright() as p:
         def stage(point):
             page.evaluate("""p=>window.scrollTo({top:window.__curveStart + window.__curveHeight*0.29*p, behavior:'instant'})""", point)
             page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-            return section.evaluate("el=>parseFloat(el.style.getPropertyValue('--land-y'))")
+            return section.evaluate("el=>[parseFloat(el.style.getPropertyValue('--land-y')),parseFloat(el.style.getPropertyValue('--land-opacity'))]")
         first, middle, last, back = [stage(i) for i in (.1,.45,.82,.45)]
-        assert initial >= first > middle > last >= 0, (first,middle,last)
-        assert abs(middle-back) <= 1, (middle,back)
+        assert initial >= first[0] > middle[0] > last[0] >= 0, (first,middle,last)
+        assert 0.88 <= first[1] < middle[1] < last[1] <= 1, (first,middle,last)
+        assert abs(middle[0]-back[0]) <= 1 and abs(middle[1]-back[1]) < .005, (middle,back)
         assert page.evaluate("window.__measureReads()") == 0
         assert section.locator(".land-reveal-content").evaluate("el=>getComputedStyle(el).transform") == "none"
+        assert section.locator(".land-loop li").nth(1).evaluate("el=>getComputedStyle(el).translate") != "0px"
         page.emulate_media(reduced_motion="reduce")
         assert section.locator(".land-reveal-content").evaluate("el=>getComputedStyle(el).translate") == "none"
+        assert section.locator(".land-reveal-content").evaluate("el=>getComputedStyle(el).opacity") == "1"
+        assert section.locator(".land-loop li").nth(1).evaluate("el=>getComputedStyle(el).translate") == "none"
         page.get_by_role("link", name="Font licenses", exact=True).click()
         expect(page.get_by_role("heading", name="Font licenses")).to_be_visible()
         for role in ("Inter SIL Open Font License 1.1","JetBrains Mono SIL Open Font License 1.1"):
@@ -54,7 +58,7 @@ with sync_playwright() as p:
             response = page.request.get(url + href)
             assert response.ok and "SIL OPEN FONT LICENSE" in response.text().upper(), href
         page.goto(url + "/settings")
-        expect(page.get_by_text("It does not sync your work to another device yet.", exact=False)).to_be_visible()
+        expect(page.get_by_text("Signing in does not copy your work.", exact=False)).to_be_visible()
         assert not errors, errors
         page.close()
     print("Phone and desktop: reversible curve, zero scroll-time layout measurements, reduced motion, both font licenses and browser-only notice passed.")

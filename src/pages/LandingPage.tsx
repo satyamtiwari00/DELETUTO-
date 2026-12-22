@@ -49,6 +49,7 @@ export default function LandingPage() {
           if (previous[index] === undefined) return
           section.style.removeProperty('--land-x')
           section.style.removeProperty('--land-y')
+          section.style.removeProperty('--land-opacity')
           previous[index] = undefined
         })
         return
@@ -70,11 +71,13 @@ export default function LandingPage() {
         const offset = parabolicSectionOffset(top - scroll, viewportHeight, index % 2 === 0 ? -1 : 1, compact, top)
         const x = snap(offset.x) + 'px'
         const y = snap(offset.y) + 'px'
-        const key = x + '/' + y
+        const opacity = offset.opacity.toFixed(3)
+        const key = x + '/' + y + '/' + opacity
         if (previous[index] === key) return
         previous[index] = key
         section.style.setProperty('--land-x', x)
         section.style.setProperty('--land-y', y)
+        section.style.setProperty('--land-opacity', opacity)
       })
     }
     const schedule = () => { if (!disposed && !frame) frame = window.requestAnimationFrame(update) }
