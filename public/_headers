@@ -1,0 +1,89 @@
+/account
+  X-Robots-Tag: noindex
+
+/account/*
+  X-Robots-Tag: noindex
+
+/app
+  X-Robots-Tag: noindex
+
+/app/*
+  X-Robots-Tag: noindex
+
+/journey
+  X-Robots-Tag: noindex
+
+/journey/*
+  X-Robots-Tag: noindex
+
+/level-1
+  X-Robots-Tag: noindex
+
+/level-1/*
+  X-Robots-Tag: noindex
+
+/data-path
+  X-Robots-Tag: noindex
+
+/data-path/*
+  X-Robots-Tag: noindex
+
+/explore
+  X-Robots-Tag: noindex
+
+/explore/*
+  X-Robots-Tag: noindex
+
+/challenges
+  X-Robots-Tag: noindex
+
+/challenges/*
+  X-Robots-Tag: noindex
+
+/workspace
+  X-Robots-Tag: noindex
+
+/workspace/*
+  X-Robots-Tag: noindex
+
+/mentor
+  X-Robots-Tag: noindex
+
+/mentor/*
+  X-Robots-Tag: noindex
+
+/submit
+  X-Robots-Tag: noindex
+
+/submit/*
+  X-Robots-Tag: noindex
+
+/evaluation
+  X-Robots-Tag: noindex
+
+/evaluation/*
+  X-Robots-Tag: noindex
+
+/portfolio
+  X-Robots-Tag: noindex
+
+/portfolio/*
+  X-Robots-Tag: noindex
+
+/progress
+  X-Robots-Tag: noindex
+
+/progress/*
+  X-Robots-Tag: noindex
+
+/settings
+  X-Robots-Tag: noindex
+
+/settings/*
+  X-Robots-Tag: noindex
+
+/web-pilot/*
+  X-Robots-Tag: noindex
+
+/font-licenses.html
+  X-Robots-Tag: noindex
