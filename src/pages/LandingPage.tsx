@@ -16,9 +16,9 @@ const steps = [
 ]
 
 const domains = [
-  { name: 'Web Development', text: 'Semantic HTML, responsive layouts and accessible interactions.', route: '/web-pilot', label: 'Open free learning path' },
-  { name: 'Communication', text: 'Clear writing, concise updates, professional requests and presentations.', route: '/free-path/communication', label: 'Open free learning path' },
-  { name: 'UI/UX Design', text: 'Design accessible interfaces and test practical user flows.', route: '/free-path/design', label: 'Open free learning path' },
+  { name: 'Web Development', text: 'Semantic HTML, responsive layouts and accessible interactions.', route: '/web-pilot', label: 'Practice Web Development' },
+  { name: 'Communication', text: 'Clear writing, concise updates, professional requests and presentations.', route: '/free-path/communication', label: 'Practice Communication Skills' },
+  { name: 'UI/UX Design', text: 'Design accessible interfaces and test practical user flows.', route: '/free-path/design', label: 'Practice UI/UX Design' },
   { name: 'Data Analysis', text: 'Work with messy tables and summarize findings accurately.' },
   { name: 'Applied AI', text: 'Prompt evaluation, structured extraction, and failure-mode testing.' },
   { name: 'Content Creation', text: 'Short-form scripting, visual pacing, and building a finished reel.' },
@@ -56,7 +56,7 @@ export default function LandingPage() {
         <div className="land-hero-copy">
           <p className="land-kicker">Learn less passively. Build more independently.</p>
           <h1 id="land-heading">Stop watching.<br />Start building.</h1>
-          <p className="land-intro">Turn what you already know into skills you can actually use. Practice real tasks, receive focused feedback, and build proof of your progress.</p>
+          <p className="land-intro">Build practical skills in web development, communication and UI/UX design. Practice real tasks, receive focused feedback, and build proof of your progress.</p>
           <div className="land-actions">
             <Link className="land-button" to="/account">Start practicing <ArrowRight size={18} aria-hidden /></Link>
             <Link className="land-button land-button-secondary" to="/challenges">Explore challenges</Link>
