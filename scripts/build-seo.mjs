@@ -3,11 +3,29 @@ import { dirname, join } from 'node:path'
 const { origin, pages } = JSON.parse(await readFile('src/seo-pages.json', 'utf8'))
 const template = await readFile('dist/index.html', 'utf8')
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+// Deliver readable public content before React takes over.
+const links = pages.map(({path, title}) =>
+  `<a href="${escape(path)}">${escape(title.split(' | ')[0])}</a>`
+).join(' · ')
+const startup = template.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
 for (const { path, title, description } of pages) {
   const output = path === '/' ? 'dist/index.html' : join('dist', path.slice(1) + '.html')
   const html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?\s*>/, `<meta name="description" content="${escape(description)}" />`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/?\s*>/, `<link rel="canonical" href="${escape(origin + path)}" />`)
+    .replace('</head>', `${startup ? '<link rel="modulepreload" href="' + escape(startup) + '">' : ''}
+    <meta property="og:title" content="${escape(title)}">
+    <meta property="og:description" content="${escape(description)}">
+    <meta property="og:url" content="${escape(origin + path)}">
+    <meta property="og:type" content="website">
+    </head>`)
+    .replace('<div id="root"></div>', `<div id="root"><main style="max-width:58rem;margin:auto;padding:8vh 6vw;font:1.1rem/1.6 system-ui">
+      <strong>DOLOOP</strong>
+      <h1>${path === '/' ? 'Stop watching.<br>Start building.' : escape(title.split(' | ')[0])}</h1>
+      <p>${escape(description)}</p>
+      <nav aria-label="Practice paths">${links}</nav>
+    </main></div>`)
+  if (!html.includes('<h1>')) throw new Error('Missing static page content for ' + path)
   await mkdir(dirname(output), { recursive: true })
   await writeFile(output, html)
 }
