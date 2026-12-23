@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Search, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Search, ArrowRight, BookOpen, Layers3, Compass } from 'lucide-react'
 import { domains } from '../data'
 import { freePaths, isAvailableDomain } from '../lib/freePaths'
 import { ButtonLink, Card, TextInput, Badge } from '../components/ui'
@@ -13,7 +14,19 @@ export default function Explore() {
   const [q, setQ] = useState('')
   const matches = (label: string, description: string) => (label + ' ' + description).toLowerCase().includes(q.trim().toLowerCase())
   return <div className="stitch-overview">
-    <header className="st-intro"><p className="st-eyebrow">Structured Progression</p><h1>Learning Paths</h1><p className="st-muted">Three free practical learning paths. More skills are coming soon.</p></header>
+    <header className="st-intro"><p className="st-eyebrow">Structured Progression</p><h1>Learning Paths</h1><p className="st-muted">Start with guided practice, then take on more independent challenges.</p></header>
+    <div className="st-stack" aria-label="Practice levels">
+      {[
+        { tag: 'Level 1', title: 'Guided Practice', icon: BookOpen, about: 'Build your first project with steps, hints, and clear acceptance criteria.', to: '/level-1', action: 'Open guided practice' },
+        { tag: 'Level 2', title: 'Independent Practice', icon: Layers3, about: 'Try intermediate challenges with a brief and a rubric. Decide your own approach before using a hint.', to: '/challenges?level=Intermediate', action: 'Browse intermediate challenges' },
+        { tag: 'Level 3', title: 'Transfer Practice', icon: Compass, about: 'Explore advanced challenges that apply familiar skills to less familiar constraints.', to: '/challenges?level=Advanced', action: 'Browse advanced challenges' },
+      ].map(({ tag, title, icon: Icon, about, to, action }) => <section key={tag} className="st-panel">
+        <div className="st-row-head"><span className="st-distinct"><Icon size={19} aria-hidden /></span><span className="st-eyebrow st-accent">{tag}</span></div>
+        <h2>{tag} — {title}</h2><p className="st-muted">{about}</p>
+        <div className="st-panel-footer"><Link to={to} className="st-action">{action} <ArrowRight size={15} aria-hidden /></Link></div>
+      </section>)}
+    </div>
+    <div className="st-intro"><h2>Explore skills</h2><p className="st-muted">Three free practical learning paths. More skills are coming soon.</p></div>
     <div className="relative mb-6 max-w-md">
       <label htmlFor="skill-search" className="sr-only">Search skills</label>
       <Search size={16} className="pointer-events-none absolute left-3 top-3 text-text-3" aria-hidden />

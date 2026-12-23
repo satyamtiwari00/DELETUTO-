@@ -1,7 +1,7 @@
 import { Bulletin, OwnerLink } from './Bulletin'
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { BadgeCheck, ChartNoAxesCombined, Code2, Contrast, Flag, House, Instagram, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
+import { BadgeCheck, ChartNoAxesCombined, Contrast, Flag, House, Instagram, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { cn } from '../lib/utils'
 import { Button } from './ui'
@@ -26,7 +26,6 @@ const groups = [
   ] },
   { label: 'Practice shortcuts', items: [
     { to: '/journey', label: 'My learning path', icon: Flag },
-    { to: '/web-pilot', label: 'Free Web Development Path', icon: Code2 },
   ] },
 ]
 
