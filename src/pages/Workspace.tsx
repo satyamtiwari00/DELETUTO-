@@ -1,3 +1,4 @@
+import { useCopy } from '../components/Bulletin'
 import { SourceCheck } from '../components/SourceCheck'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -32,7 +33,10 @@ export default function Workspace() {
   const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, saveSourceCheck, addDebugEntry, removeDebugEntry } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
   const [pane, setPane] = useState<'brief' | 'workspace' | 'mentor'>('brief')
-  const c = getChallenge(id)
+  const copy = useCopy()
+  const original = getChallenge(id)
+  const objective = copy['challenge-' + id]
+  const c = original && objective ? { ...original, objective } : original
   const p = c && state.progress[c.id]
 
   if (!c) return <ErrorState title="Challenge not found" action={<ButtonLink to="/challenges" variant="primary">Browse challenges</ButtonLink>} />

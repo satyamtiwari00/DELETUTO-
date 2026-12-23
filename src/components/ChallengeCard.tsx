@@ -1,3 +1,4 @@
+import { useCopy } from './Bulletin'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Clock } from 'lucide-react'
 import type { Challenge, Level } from '../types'
@@ -12,6 +13,7 @@ import { Badge } from './ui'
 export const levelTone = (l: Level) => (l === 'Beginner' ? 'teal' : l === 'Intermediate' ? 'blue' : 'amber')
 
 export function ChallengeCard({ challenge: c }: { challenge: Challenge }) {
+  const copy = useCopy()
   const { statusOf } = useApp()
   const status = statusOf(c.id)
   const domain = getDomain(c.domainId)
@@ -31,7 +33,7 @@ export function ChallengeCard({ challenge: c }: { challenge: Challenge }) {
         <h3 className="text-base font-semibold leading-6 text-text">{c.title}</h3>
         <ArrowUpRight size={16} className="mt-1 shrink-0 text-text-3 group-hover:text-accent-strong" aria-hidden />
       </div>
-      <p className="mt-2 line-clamp-2 text-sm text-text-2">{c.objective}</p>
+      <p className="mt-2 line-clamp-2 text-sm text-text-2">{copy['challenge-'+c.id] || c.objective}</p>
       <div className="mt-auto pt-5">
         <div className="mb-4"><LoopStages status={status} compact /></div>
         <div className="flex flex-wrap items-center gap-3 text-[13px] text-text-3">
