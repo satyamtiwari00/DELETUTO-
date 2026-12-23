@@ -6,7 +6,7 @@ import {galleryChallenge} from '../data/challenges'
 import type {Proof} from '../lib/storage'
 export function ProofCard({proof,onRestart,persistent}:{proof:Proof;onRestart:()=>void;persistent:boolean}){
  const [copyStatus,setCopyStatus]=useState('')
- const proofText=`DOLOOP by DELETUTO\n${galleryChallenge.title}\nBefore: fixed columns caused horizontal mobile overflow.\nAfter: ${proof.result.measurement.width}px layout inside 390px; no horizontal overflow.\nAttempts taken: ${proof.attempts}\nCriteria passed: 3/3\nMain improvement: Fixed mobile overflow\nDate completed: ${new Date(proof.completedAt).toLocaleDateString('en-IN')}\nPractice evidence, not certification.`
+ const proofText=`DELETUTO\n${galleryChallenge.title}\nBefore: fixed columns caused horizontal mobile overflow.\nAfter: ${proof.result.measurement.width}px layout inside 390px; no horizontal overflow.\nAttempts taken: ${proof.attempts}\nCriteria passed: 3/3\nMain improvement: Fixed mobile overflow\nDate completed: ${new Date(proof.completedAt).toLocaleDateString('en-IN')}\nPractice evidence, not certification.`
  async function copy(){try{await navigator.clipboard.writeText(proofText);setCopyStatus('Proof text copied.')}catch{setCopyStatus('Clipboard is unavailable. Select the proof text below to copy it.')} }
  return <section id="proof" className="proof-panel" aria-labelledby="proof-heading">
  <div className="proof-head"><Brand small/><span className="success-tag"><CheckCircle2 size={16}/> 3/3 passed</span></div>

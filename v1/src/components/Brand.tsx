@@ -1,1 +1,1 @@
-export function Brand({small=false}:{small?:boolean}){return <div className={`brand ${small?'brand-small':''}`}><img src="/doloop-mark.png" alt="" width="31" height="25"/><span><strong>DOLOOP</strong><small>by DELETUTO</small></span></div>}
+export function Brand({small=false}:{small?:boolean}){return <div className={`brand ${small?'brand-small':''}`}><img src="/deletuto-primary.svg" alt="DELETUTO" width="160" height="41"/></div>}

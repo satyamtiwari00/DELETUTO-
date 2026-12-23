@@ -20,6 +20,9 @@ with sync_playwright() as pw:
   ctx=browser.new_context(viewport={'width':width,'height':844 if width==390 else 1000},permissions=['clipboard-read','clipboard-write'])
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('https://doloop.test/**',serve)
   page.goto('https://doloop.test');page.get_by_role('button',name='Check my work').wait_for()
+  assert page.title().startswith("DELETUTO |")
+  assert page.get_by_role("link",name="DELETUTO home").is_visible()
+  assert page.locator(".brand img").first.evaluate("(e)=>e.complete && e.naturalWidth>0")
   expect(page.locator(".measurement b")).to_contain_text("474px")
   assert page.evaluate('document.documentElement.scrollWidth===innerWidth'), (width,page.evaluate('document.documentElement.scrollWidth'))
   page.screenshot(path=str(screens/f'{width}-hero.png'))
@@ -36,7 +39,7 @@ with sync_playwright() as pw:
   editor=page.get_by_test_id('css-editor');starter=editor.input_value();editor.fill(starter.replace('220px 220px','1fr 1fr'))
   page.get_by_role('button',name='Check my work').click();assert page.locator('.criterion.passed').count()==3, page.locator('.feedback').inner_text();assert 'Fits the screen' in page.locator('.feedback').inner_text()
   assert page.get_by_test_id('attempt-count').inner_text()=='2'
-  page.get_by_test_id('save-proof').click();page.locator('#proof').wait_for();assert 'Fixed mobile overflow' in page.locator('#proof').inner_text()
+  page.get_by_test_id('save-proof').click();page.locator('#proof').wait_for();assert 'Fixed mobile overflow' in page.locator('#proof').inner_text();assert page.locator('#proof .brand img').get_attribute('alt')=='DELETUTO'
   page.screenshot(path=str(screens/f'{width}-success.png'),full_page=True)
   page.get_by_role('button',name='Copy proof text').click()
   expect(page.locator("#proof [role=status]")).not_to_have_text("")
@@ -52,6 +55,6 @@ with sync_playwright() as pw:
   editor.fill(starter.replace('220px 220px','240px 240px'));page.get_by_role('button',name='Check my work').click();assert '514px' in page.locator('.feedback').inner_text();assert 'Your rendered cards' in page.locator('.feedback').inner_text()
   editor.fill('.gallery {display:none}');page.get_by_role('button',name='Check my work').click();assert page.locator('.criterion.failed').count()==3
   assert not errors,errors
-  print(json.dumps({'width':width,'failure':True,'success':True,'proof':True,'reload':True,'waitlist':True,'one_column':True,'gap_check':True,'hidden_cards_rejected':True,'no_page_overflow':True,'navigation_and_faq':True,'keyboard_focus':True,'page_errors':errors}))
+  print(json.dumps({'width':width,'branding':True,'failure':True,'success':True,'proof':True,'reload':True,'waitlist':True,'one_column':True,'gap_check':True,'hidden_cards_rejected':True,'no_page_overflow':True,'navigation_and_faq':True,'keyboard_focus':True,'page_errors':errors}))
   ctx.close()
  browser.close()

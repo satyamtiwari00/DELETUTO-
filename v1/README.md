@@ -1,4 +1,4 @@
-# DOLOOP by DELETUTO — demo-first V1
+# DELETUTO — demo-first V1
 
 **Beyond tutorials. Build it yourself.** A focused static website for beginner web developers. Visitors attempt one real CSS challenge, check measurable criteria, revise, and save proof. There is no login, AI, dashboard, payment, course catalog or backend.
 
@@ -47,7 +47,7 @@ Official reference: https://developers.cloudflare.com/pages/configuration/build-
 
 ```
 v1/
-  public/                  original DOLOOP mark + response security headers
+  public/                  selected DELETUTO vector logo + response security headers
   src/
     assets/                local educational practice photographs and attribution
     data/challenges.ts     all challenge content, starter code, hints and criteria
