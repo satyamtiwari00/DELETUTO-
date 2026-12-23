@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../store/AppStore'
-import { MAX_BACKUP_BYTES, planRecovery, readWorkspaceRecovery, type WorkspaceRecovery as Recovery } from '../lib/workspaceRecovery'
+import { MAX_BACKUP_BYTES, planRecovery, verifyWorkspaceBackup, type WorkspaceRecovery as Recovery } from '../lib/workspaceRecovery'
 import { getChallenge } from '../data'
 import { Button } from './ui'
 
@@ -23,7 +23,7 @@ export function WorkspaceRecovery() {
     if (!file) return
     try {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('This file is over the 2 MiB limit.')
-      const parsed = readWorkspaceRecovery(await file.text())
+      const parsed = verifyWorkspaceBackup(await file.text())
       if (request.current === id) setBackup(parsed)
     } catch (e) {
       if (request.current === id) setError(e instanceof Error ? e.message : 'The backup could not be read.')
@@ -54,7 +54,7 @@ export function WorkspaceRecovery() {
     {error && <p role="alert" className="text-sm text-bad">{error}</p>}
     {notice && <p role="status" className="text-sm text-text-2">{notice}</p>}
     {plan && backup && <div className="space-y-3 rounded-card border border-ink-line p-3">
-      <p className="text-sm text-text" role="status">Ready to recover: {plan.add.length}. Already in this browser: {plan.existing}. Unsupported, empty or invalid: {backup.skipped}.</p>
+      <p className="text-sm text-text" role="status">Tested in memory ({backup.records.length} workspaces). Ready to recover: {plan.add.length}. Already in this browser: {plan.existing}. Unsupported, empty or invalid: {backup.skipped}.</p>
       {!!plan.add.length && <ul className="max-h-40 list-disc space-y-1 overflow-auto pl-5 text-sm text-text-2">
         {plan.add.map(record => <li key={record.id}>{getChallenge(record.id)?.title} · {record.stepsDone.length} checked {record.stepsDone.length === 1 ? 'step' : 'steps'}{record.notes.trim() ? ' · notes' : ''}{record.practiceSource ? ' · HTML/CSS draft' : ''}</li>)}
       </ul>}
