@@ -114,3 +114,24 @@
   .land-actions,.land-actions a{width:100%}
   .land-loop,.land-domain-grid{grid-template-columns:1fr}
 }
+
+/* Stitch reference: restrained surfaces, one blue action accent, no decorative gradients. */
+.land-root,.land-root[data-theme],:root[data-theme="light"] .land-root{
+  --land-bg:rgb(var(--surface-canvas));--land-panel:rgb(var(--surface-panel));--land-raised:rgb(var(--surface-raised));--land-line:rgb(var(--border-subtle));--land-strong:rgb(var(--border-control));--land-text:rgb(var(--content-primary));--land-muted:rgb(var(--content-secondary));--land-primary:rgb(var(--brand-action));--land-on-primary:rgb(var(--brand-ink))
+}
+.land-container{width:min(100%,1152px)}
+.land-bar{min-height:64px}.land-button{border-radius:6px;min-height:44px}
+.land-hero{gap:clamp(1.5rem,4vw,3rem);padding-block:clamp(2.75rem,6vw,5.5rem)}
+.land-hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;font-weight:600}
+.land-hero .land-kicker:before{display:none}
+.draft-example{background:var(--land-raised);border:1px solid var(--land-line);border-radius:8px;padding:clamp(.9rem,2vw,1.5rem)}
+.draft-sheet{border-radius:8px;box-shadow:none;padding:clamp(1rem,2vw,1.5rem)}
+.draft-note{border-radius:6px}
+.land-band{padding-block:clamp(2.5rem,5vw,4rem)}
+.land-loop,.land-domain-grid,.land-evidence{margin-top:1.5rem;gap:1rem}
+.land-theme-toggle{display:grid;place-items:center;width:40px;height:44px;border:1px solid var(--land-line);border-radius:6px;color:var(--land-muted);flex:none}
+.land-theme-toggle:hover{background:var(--land-raised)}
+.land-theme-toggle:focus-visible{outline:2px solid var(--land-accent);outline-offset:2px}
+@media(max-width:900px){.land-hero{grid-template-columns:minmax(0,1fr);max-width:620px}.land-hero-copy{text-align:left;justify-items:start}.land-actions{justify-content:start}}
+@media(max-width:480px){.land-bar .deletuto-logo{width:clamp(102px,28vw,130px)}.land-theme-toggle{width:32px;min-height:44px;border:none}.land-account-links{gap:.25rem}.land-bar .land-button{padding-inline:.55rem}.land-hero h1{font-size:32px;line-height:38px}}
+@media(max-width:350px){.land-theme-toggle{width:28px}.land-bar .deletuto-logo{width:94px}}

@@ -1,3 +1,5 @@
+import { Contrast } from 'lucide-react'
+import { chooseTheme } from '../lib/appearance'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { DoloopMark } from '../components/DoloopMark'
@@ -32,6 +34,7 @@ export default function AccountPage() {
       <Link to="/" className="auth-home" aria-label="DELETUTO home">
         <DoloopMark full />
       </Link>
+      <button type="button" className="auth-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button>
     </header>
     <main className="auth-content" aria-labelledby="account-title">
       <h1 id="account-title">{signup ? 'Create your account' : 'Welcome back'}</h1>
@@ -41,7 +44,7 @@ export default function AccountPage() {
       {status === 'signed-out' && <label className="my-3 block max-w-sm text-sm">
         <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> I agree to the Terms and allow DELETUTO to use my Google name, email and profile picture for my account. If under 18, I have parent or guardian permission.
       </label>}
-      {status === 'signed-out' && <button type="button" className="auth-google" disabled={busy || !agreed} aria-busy={busy} onClick={connect}>
+      {(status === 'signed-out' || status === 'unavailable') && <button type="button" className="auth-google" disabled={status === 'unavailable' || busy || !agreed} aria-busy={busy} onClick={connect}>
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
           <path fill="#4285f4" d="M21.35 12.4c0-.69-.06-1.35-.17-2H12v3.79h5.24a4.48 4.48 0 0 1-1.94 2.94l3.14 2.44c1.84-1.7 2.91-4.2 2.91-7.17z"/>
           <path fill="#34a853" d="M12 22c2.62 0 4.82-.86 6.44-2.43l-3.14-2.44c-.86.58-1.96.93-3.3.93-2.53 0-4.68-1.71-5.45-4.02L3.3 16.56A10 10 0 0 0 12 22z"/>

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, Contrast } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLandingMotion } from '../lib/useLandingMotion'
+import { chooseTheme } from '../lib/appearance'
 import { DoloopMark } from '../components/DoloopMark'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 import './landing.css'
@@ -46,7 +47,7 @@ export default function LandingPage() {
         <nav aria-label="Primary">
           <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Example</a>
         </nav>
-        <div className="land-account-links"><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
+        <div className="land-account-links"><button type="button" className="land-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>
@@ -96,7 +97,7 @@ export default function LandingPage() {
         <div className="land-container land-reveal-content">
           <div className="land-section-head">
             <div><p className="land-kicker">Practice paths</p><h2 id="paths-heading">What do you want to practice?</h2></div>
-            <p>Start with a small task in one of three pilot paths.</p>
+            <p>Start with a small task in one of three available learning paths.</p>
           </div>
           <div className="land-domain-grid">
             {domains.map(({ name, text, route, label }) => <article key={name}>

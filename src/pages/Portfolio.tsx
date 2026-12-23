@@ -59,7 +59,7 @@ export default function Portfolio() {
     catch { toast('Copy was blocked by the browser') }
   }
 
-  return <div className="stitch-overview">
+  return <div className="stitch-overview stitch-evidence">
     <header className="st-intro"><p className="st-eyebrow">Portfolio of Improvement</p><h1>My Evidence</h1>
       <p className="st-muted st-reading">Saved locally in this browser. Export projects you’ve marked for your portfolio as Markdown or JSON. Private projects and attachments are not included.</p></header>
     {!!included.length && <details className="st-panel st-detail no-print">
@@ -70,7 +70,7 @@ export default function Portfolio() {
       <span className="st-distinct"><FolderOpen size={21} aria-hidden /></span><h2 id="evidence-empty">No evidence saved yet</h2>
       <p className="st-muted">Complete a challenge to save your work, feedback, and revision history here.</p>
       <ButtonLink to="/challenges" variant="primary">Browse challenges <ArrowRight size={15} aria-hidden /></ButtonLink>
-    </section> : <ul className="st-stack">
+    </section> : <section className="st-stack" aria-label="All saved projects"><h2>All saved projects</h2><ul className="st-evidence-grid">
       {saved.map(p => {
         const c = getChallenge(p.challengeId)!
         const last = latestResult(p)
@@ -83,6 +83,6 @@ export default function Portfolio() {
             <Link className="st-action" to={`/portfolio/${c.id}${hasRevision ? '#comparison' : ''}`}>{hasRevision ? 'Compare attempts' : 'View proof'} <ArrowRight size={14} aria-hidden /><span className="sr-only">: {c.title}</span></Link></div>
         </li>
       })}
-    </ul>}
+    </ul></section>}
   </div>
 }
