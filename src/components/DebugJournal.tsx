@@ -38,7 +38,7 @@ export function DebugJournal({ entries = [], locked, onAdd, onRemove }: {
   return <Card as="section" className="p-4 sm:p-6">
     <h2 className="text-base">Debug journal</h2>
     <p className="mt-1 text-sm text-text-2">When you get stuck, record one attempt and decide what to try next.</p>
-    <p className="mt-2 text-xs leading-relaxed text-text-3">Saved in this browser. Included in your progress export, but not sent to the mentor or added to your submission.</p>
+    <p className="mt-2 text-xs leading-relaxed text-text-3">Included in your progress export, but not sent to the mentor or added to your submission.</p>
     {locked ? <p className="mt-3 text-sm text-text-2">Journal entries are read-only for this version.</p> :
       full ? <p className="mt-3 text-sm text-text-2">This journal is full. Remove an entry to add another.</p> :
       <form className="mt-4 space-y-3" onSubmit={add}>

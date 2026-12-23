@@ -99,7 +99,9 @@ export function assessPilot(task: Task, input: PilotInput) {
     if (depth > 12) return
     for (const rule of Array.from(list)) {
       if (rule instanceof CSSStyleRule) {
-        spacing ||= !!(rule.style.padding || rule.style.paddingInline || rule.style.paddingBlock || rule.style.gap)
+        spacing ||= Array.from(rule.style).some(name =>
+          /^(?:padding(?:-(?:top|right|bottom|left|(?:inline|block)(?:-start|-end)?))?|(?:row-|column-)?gap)$/.test(name)
+        )
         layout ||= /^(inline-)?(flex|grid)$/.test(rule.style.display)
         mobileRule ||= width && rule.style.length > 0
         if (rule.cssRules) inspect(rule.cssRules, width, depth + 1)

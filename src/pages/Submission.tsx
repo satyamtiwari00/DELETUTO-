@@ -110,7 +110,7 @@ export default function Submission() {
     <div className="stitch-practice sp-review">
       <ButtonLink to={`/workspace/${c.id}`} variant="ghost" size="sm" className="-ml-3 mb-4"><ArrowLeft size={14} aria-hidden /> Back to workspace</ButtonLink>
       <p className="sp-eyebrow">WORKSPACE / SUBMIT ATTEMPT</p>
-      <PageHeader title={`Submit: ${c.title}`} subtitle={version > 1 ? `Version ${version}. Your previous answers are filled in so you can edit them.` : 'Describe what you built and how you did it. A draft is saved in this browser as you type.'} />
+      <PageHeader title={`Submit: ${c.title}`} subtitle={version > 1 ? `Version ${version}. Your previous answers are filled in so you can edit them.` : 'Describe what you built and how you did it. Check for save warnings before leaving this page.'} />
 
       {errorList.length > 0 && (
         <div ref={summary} tabIndex={-1} role="alert" className="mb-6 rounded-card border border-[rgba(239,107,107,0.35)] bg-[rgba(239,107,107,0.06)] p-4">

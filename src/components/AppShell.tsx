@@ -97,7 +97,16 @@ export function AppShell() {
     try { return localStorage.getItem(SIDEBAR_KEY) === 'compact' } catch { return false }
   })
   const { pathname } = useLocation()
-  const { storageIssue, dismissStorageIssue } = useApp()
+  const { storageIssue, dismissStorageIssue, exportJson, recovered, discardRecovery } = useApp()
+  function downloadCopy(raw: string | null) {
+    if (!raw) return
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'deletuto-recovery-' + Date.now() + '.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
   const showSearch = () => { setDrawer(false); setHelp(false); setSearch(true) }
   const showHelp = () => { setDrawer(false); setSearch(false); setHelp(true) }
 
@@ -173,15 +182,26 @@ export function AppShell() {
             <p className="mt-1 text-xs">Describe the issue without sharing passwords or private project data.</p>
           </div>
         </ShellDialog>}
+        {recovered.map((key, index) => <section key={key} className="border-b border-ink-line p-4 text-sm">
+          <h2>Unsaved workspace copy {index + 1}</h2>
+          <p>This tab kept a separate copy after a save failed. Download it before closing this tab. Your saved workspace has not been replaced.</p>
+          <Button size="sm" onClick={() => downloadCopy(sessionStorage.getItem(key))}>Download recovery JSON</Button>
+          <Button size="sm" variant="ghost" onClick={() => {
+            if (window.confirm('Remove this recovery copy from this tab?')) discardRecovery(key)
+          }}>Remove copy</Button>
+        </section>)}
         {storageIssue && (
           <div role="alert" className="no-print flex items-start gap-3 border-b border-warn/40 bg-warn/10 px-4 py-3 text-sm sm:px-6 lg:px-8">
             <TriangleAlert size={16} className="mt-0.5 shrink-0 text-warn" aria-hidden />
             <p className="flex-1 text-text-2">
+              {storageIssue === 'conflict' && 'Another tab changed your progress. Download this tab’s copy before reloading to see the other version.'}
               {storageIssue === 'corrupted' && 'Saved data could not be read, so DELETUTO started fresh. A backup of the unreadable data was kept in this browser.'}
               {storageIssue === 'unavailable' && 'This browser is blocking local storage, so progress will not be saved after you close the tab.'}
               {storageIssue === 'write_failed' && 'Progress could not be saved to this browser (storage may be full or blocked). Export your data from Settings to keep a copy.'}
             </p>
-            <Button size="sm" variant="ghost" onClick={dismissStorageIssue}>Dismiss</Button>
+            {storageIssue === 'corrupted'
+              ? <Button size="sm" variant="ghost" onClick={dismissStorageIssue}>Dismiss</Button>
+              : <Button size="sm" onClick={() => downloadCopy(exportJson())}>Download this tab</Button>}
           </div>
         )}
         <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>

@@ -5,7 +5,7 @@ export default function NotFound() {
     <ErrorState
       title="Page not found"
       body="That address does not match any screen in DELETUTO."
-      action={<ButtonLink to="/" variant="primary">Back to overview</ButtonLink>}
+      action={<ButtonLink to="/app" variant="primary">Back to overview</ButtonLink>}
     />
   )
 }

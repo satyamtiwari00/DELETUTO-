@@ -46,8 +46,17 @@ function PilotView({ taskId }: { taskId?: string }) {
   const failed = results?.latest.checks.find(rule => !rule.pass && rule.critical) ?? results?.latest.checks.find(rule => !rule.pass)
   const hintStages = hintsFor(failed?.id ?? task?.checks[0] ?? 'heading')
 
+  const changed = !!record && (input.html !== record.latest.html ||
+    input.css !== record.latest.css || input.url.trim() !== record.latest.url)
+  function editDraft(patch: Partial<PilotInput>) {
+    setInput(current => ({ ...current, ...patch }))
+    setError('')
+    setNotice('')
+    setHints(0)
+  }
+
   function saveProof() {
-    if (!task || !record || !results) return
+    if (!task || !record || !results?.latest.passed || changed) return
     const proof = { challenge: task.title, assessment: 'Local static checks, not a credential',
       attempts: record.count, first: { ...record.first, result: results.first }, latest: { ...record.latest, result: results.latest } }
     const url = URL.createObjectURL(new Blob([JSON.stringify(proof, null, 2)], { type: 'application/json' }))
@@ -116,17 +125,19 @@ function PilotView({ taskId }: { taskId?: string }) {
         {!supported && <p role="alert" className="text-sm text-bad">This browser does not support the local code checker.</p>}
         {saved.blocked && <p role="alert" className="text-sm text-bad">Saved work could not be opened. New attempts are not saved over it.</p>}
         <form className="space-y-3" onSubmit={check}>
-          <label className="block text-sm"><span className="mb-1 block">HTML code</span><TextArea rows={8} className="font-mono" value={input.html} spellCheck={false} maxLength={CODE_LIMIT} onChange={e => setInput({ ...input, html: e.target.value })} /></label>
-          <label className="block text-sm"><span className="mb-1 block">CSS code</span><TextArea rows={6} className="font-mono" value={input.css} spellCheck={false} maxLength={CODE_LIMIT} onChange={e => setInput({ ...input, css: e.target.value })} /></label>
-          <label className="block text-sm"><span className="mb-1 block">HTTPS project URL (optional)</span><TextInput type="url" value={input.url} maxLength={1200} onChange={e => setInput({ ...input, url: e.target.value })} /></label>
+          <label className="block text-sm"><span className="mb-1 block">HTML code</span><TextArea rows={8} className="font-mono" value={input.html} spellCheck={false} maxLength={CODE_LIMIT} onChange={e => editDraft({ html: e.target.value })} /></label>
+          <label className="block text-sm"><span className="mb-1 block">CSS code</span><TextArea rows={6} className="font-mono" value={input.css} spellCheck={false} maxLength={CODE_LIMIT} onChange={e => editDraft({ css: e.target.value })} /></label>
+          <label className="block text-sm"><span className="mb-1 block">HTTPS project URL (optional)</span><TextInput type="url" value={input.url} maxLength={1200} onChange={e => editDraft({ url: e.target.value })} /></label>
           <Button type="submit" variant="primary" disabled={!supported || saved.blocked}>{record ? 'Check revised attempt' : 'Check first attempt'}</Button>
         </form>
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-        <p role="status" className="text-sm text-text-2">{notice}</p>
+        <p role="status" className="text-sm text-text-2">{changed
+          ? 'Unsaved changes. Check your revision to update your result and proof.'
+          : notice}</p>
       </Card>
       <div className="min-w-0 space-y-4">
         <Card as="section" className="space-y-3 p-4 sm:p-6">
-          <h2 className="text-base">{results ? 'Your latest result' : 'What the checker looks for'}</h2>
+          <h2 className="text-base">{changed ? 'Previous checked version' : results ? 'Your latest result' : 'What the checker looks for'}</h2>
           <p className="text-sm text-text-2">Pass at {PASS_SCORE}/100 with every required check. Static checks cannot prove the layout looks right or certify a skill.</p>
           {task && supported && <ul className="space-y-2 text-sm text-text-2">{(results?.latest ?? assessPilot(task, emptyInput)).checks.map(rule =>
             <li key={rule.id}><span className="text-text">{results ? rule.pass ? 'Found: ' : 'Needs work: ' : ''}{rule.title}{rule.critical ? ' (required)' : ''}</span>
@@ -134,17 +145,25 @@ function PilotView({ taskId }: { taskId?: string }) {
           {record && results && <div className="space-y-1 border-t border-ink-line pt-3 text-sm">
             <p className="font-semibold text-text">{results.latest.score}/100 · {results.latest.passed ? 'Passed local checks' : 'Revise and try again'}</p>
             <p className="text-text-2">First: {results.first.score}/100 · Latest: {results.latest.score}/100 · {record.count} {record.count === 1 ? 'attempt' : 'attempts'} saved</p>
-            {results.latest.passed && <Button type="button" size="sm" onClick={saveProof}>Download practice proof</Button>}
+            {results.latest.passed && <Button type="button" size="sm" disabled={changed} onClick={saveProof}>Download practice proof</Button>}
             {record.count > 1 && <details className="text-text-2"><summary className="cursor-pointer">Review the first result</summary>
               <ul className="mt-2 space-y-1">{results.first.checks.map(rule => <li key={rule.id}>{rule.pass ? 'Found' : 'Missing'}: {rule.title}</li>)}</ul>
             </details>}
           </div>}
         </Card>
         <Card as="section" className="space-y-3 p-4 sm:p-6">
-          <h2 className="text-base">Hints</h2>
+          {results?.latest.passed ? <>
+            <h2 className="text-base">Next step</h2>
+            <p className="text-sm text-text-2">{changed
+              ? 'Check your changes before downloading proof.'
+              : 'All required checks passed. Test your page in a browser and save your proof.'}</p>
+            {!changed && <Link className="text-accent underline" to="/web-pilot">Choose another task</Link>}
+          </> : <>
+          <h2 className="text-base">{changed ? 'Hints for the previous check' : 'Hints'}</h2>
           <p className="text-sm text-text-2">Try on your own first. Reveal only as much help as you need.</p>
           {hintStages.slice(0, hints).map(([title, body]) => <p key={title} className="text-sm text-text-2"><strong className="text-text">{title}:</strong> {body}</p>)}
           {hints < hintStages.length && <Button size="sm" onClick={() => setHints(hints + 1)}>Reveal hint {hints + 1} of 4</Button>}
+          </>}
         </Card>
       </div>
     </div>
