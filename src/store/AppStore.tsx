@@ -14,6 +14,18 @@ import { latestResult } from '../lib/progress'
 import { readStitchSource, STITCH_REFLECTION_LIMIT } from '../lib/StitchPractice'
 
 const KEY = 'doloop:v1'
+const RECOVERY = KEY + ':tab-recovery'
+class TabConflict extends Error {}
+
+function recoveries(): string[] {
+  try {
+    return Object.keys(sessionStorage).filter(key => key.startsWith(RECOVERY + ':'))
+  } catch { return [] }
+}
+
+function clearRecoveries() {
+  for (const key of recoveries()) sessionStorage.removeItem(key)
+}
 
 export interface State {
   v: 1
@@ -172,7 +184,10 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
 
 interface Ctx {
   state: State
-  storageIssue: 'corrupted' | 'unavailable' | 'write_failed' | null
+  saving: boolean
+  recovered: string[]
+  discardRecovery(key: string): void
+  storageIssue: 'conflict' | 'corrupted' | 'unavailable' | 'write_failed' | null
   dismissStorageIssue(): void
   startChallenge(id: string): void
   toggleStep(id: string, stepId: string): void
@@ -206,44 +221,77 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [issue, setIssue] = useState<Ctx['storageIssue']>(
     loaded.corrupted ? 'corrupted' : loaded.unavailable ? 'unavailable' : null,
   )
-  const skipFirst = useRef(true)
+  const [recovered, setRecovered] = useState(recoveries)
+  const [recoveryKey] = useState(() => RECOVERY + ':' + uid())
+  const [persisted, setPersisted] = useState(loaded.state)
+  const written = useRef(loaded.state)
+  const erasedElsewhere = useRef(false)
   const latest = useRef(state)
   latest.current = state
   const save = useCallback((next: State) => {
-    if (localStorage.getItem(KEY) !== lastSaved.current) throw new Error('Saved data changed outside this tab.')
+    if (localStorage.getItem(KEY) !== lastSaved.current) throw new TabConflict()
     const raw = JSON.stringify(next)
     localStorage.setItem(KEY, raw)
     lastSaved.current = raw
-  }, [])
+    written.current = next
+    setPersisted(next)
+    setIssue(old => old === 'write_failed' || old === 'conflict' ? null : old)
+    try { sessionStorage.removeItem(recoveryKey) } catch { /* Session storage may be blocked. */ }
+  }, [recoveryKey])
 
-  useEffect(() => {
-    if (skipFirst.current) {
-      skipFirst.current = false
-      return
-    }
-    const t = window.setTimeout(() => {
+  // Failed writes stay separate from the shared workspace, including on reload.
+  const flush = useCallback(() => {
+    if (latest.current === written.current) return
+    try {
+      save(latest.current)
+    } catch (error) {
+      setIssue(error instanceof TabConflict ? 'conflict' : 'write_failed')
+      if (erasedElsewhere.current) return
       try {
-        save(latest.current)
-      } catch {
-        setIssue((cur) => cur ?? 'write_failed')
-      }
-    }, 250)
-    return () => window.clearTimeout(t)
-  }, [state, save])
-
-  // Flush on tab close so the last keystrokes of notes are not lost.
-  useEffect(() => {
-    const flush = () => {
-      try { save(latest.current) } catch { /* ignore */ }
+        sessionStorage.setItem(recoveryKey, JSON.stringify(latest.current))
+      } catch { /* Direct download remains available if this tab has no storage. */ }
     }
+  }, [save, recoveryKey])
+
+  useEffect(() => {
+    if (state === written.current) return
+    const timer = window.setTimeout(flush, 250)
+    return () => window.clearTimeout(timer)
+  }, [state, flush])
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === KEY || event.key === null) {
+        if (event.newValue === null) {
+          erasedElsewhere.current = true
+          clearRecoveries()
+          setRecovered([])
+        }
+        if (event.newValue !== lastSaved.current) setIssue('conflict')
+      }
+    }
+    const onHide = () => { if (document.hidden) flush() }
+    window.addEventListener('storage', onStorage)
     window.addEventListener('pagehide', flush)
-    return () => window.removeEventListener('pagehide', flush)
-  }, [save])
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [flush])
 
   const value = useMemo<Ctx>(
     () => ({
       state,
       storageIssue: issue,
+      saving: state !== persisted,
+      recovered,
+      discardRecovery: key => {
+        if (!recovered.includes(key)) return
+        sessionStorage.removeItem(key)
+        setRecovered(items => items.filter(item => item !== key))
+      },
       dismissStorageIssue: () => setIssue(null),
       startChallenge: (id) => dispatch({ t: 'start', id }),
       toggleStep: (id, stepId) => dispatch({ t: 'toggleStep', id, stepId }),
@@ -277,6 +325,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         }
       },
       resetAll: () => {
+        erasedElsewhere.current = false
+        clearRecoveries()
+        setRecovered([])
+        setIssue(null)
         dispatch({ t: 'reset' })
         try { localStorage.removeItem(KEY); lastSaved.current = null } catch { /* ignore */ }
       },
@@ -300,7 +352,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       exportJson: () => JSON.stringify(state, null, 2),
       statusOf: (id) => state.progress[id]?.status ?? 'not_started',
     }),
-    [state, issue, save],
+    [state, issue, save, persisted, recovered],
   )
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

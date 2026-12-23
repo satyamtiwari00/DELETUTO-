@@ -27,10 +27,25 @@ import './StitchPractice.css'
 
 type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check' | 'source-check'
 
+function RecoveredNotes({ id, current }: { id: string; current: string }) {
+  const { recovered } = useApp()
+  return <>{recovered.map((key, index) => {
+    let previous: unknown
+    try { previous = JSON.parse(sessionStorage.getItem(key) ?? 'null')?.progress?.[id]?.notes }
+    catch { return null }
+    if (typeof previous !== 'string' || !previous || previous === current) return null
+    return <details className="mt-3 text-sm" key={key}>
+      <summary className="cursor-pointer py-2 text-accent">Compare recovered notes {index + 1}</summary>
+      <p className="mb-2 text-text-2">Copy any lines you want to keep into your working notes above.</p>
+      <TextArea readOnly rows={5} value={previous} aria-label={'Recovered notes ' + (index + 1)} />
+    </details>
+  })}</>
+}
+
 export default function Workspace() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { state, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, saveSourceCheck, addDebugEntry, removeDebugEntry } = useApp()
+  const { state, storageIssue, saving, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, saveSourceCheck, addDebugEntry, removeDebugEntry } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
   const [pane, setPane] = useState<'brief' | 'workspace' | 'mentor'>('brief')
   const copy = useCopy()
@@ -209,10 +224,15 @@ export default function Workspace() {
           <Card className="p-6" as="section">
             <div className="mb-2 flex items-baseline justify-between gap-3">
               <h2 className="text-base"><label htmlFor="notes">Working notes</label></h2>
-              <span className="font-mono text-xs text-text-3">Saved in this browser · {formatDate(p.updatedAt, true)}</span>
+              <span role="status" className="font-mono text-xs text-text-3">
+                {storageIssue === 'conflict' ? 'Another tab changed this workspace. Copy your notes before reloading.'
+                  : storageIssue ? 'Save unavailable. Copy your notes before leaving.'
+                  : saving ? 'Saving…' : 'Saved in this browser · ' + formatDate(p.updatedAt, true)}
+              </span>
             </div>
             <TextArea id="notes" value={p.notes} disabled={p.status === 'completed'} onChange={(e) => setNotes(c.id, e.target.value)} rows={7} maxLength={8000}
-              placeholder="Links, drafts, test results, questions for later. Saved here unless you choose to sync." />
+              placeholder="Links, drafts, test results, questions for later." />
+            <RecoveredNotes id={c.id} current={p.notes} />
           </Card>
           <DebugJournal key={c.id} entries={p.debugJournal} locked={locked}
             onAdd={input => addDebugEntry(c.id, input)} onRemove={entryId => removeDebugEntry(c.id, entryId)} />

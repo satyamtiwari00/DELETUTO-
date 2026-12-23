@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { PILOT_KEY, readPilotData, webTasks } from '../lib/webPilot'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChartNoAxesColumnIncreasing } from 'lucide-react'
 import { challenges, domains, getChallenge } from '../data'
@@ -10,6 +12,36 @@ import './StitchOverview.css'
 
 const labels = { started: 'Started', submitted: 'Submitted', revision: 'Revision requested', completed: 'Completed' } as const
 
+function readPilotSummary() {
+  try {
+    const saved = readPilotData(localStorage.getItem(PILOT_KEY))
+    const tasks = webTasks.filter(task => saved[task.id])
+    return { tasks, attempts: tasks.reduce((total, task) => total + saved[task.id].count, 0) }
+  } catch { return null }
+}
+
+function WebPracticeSummary() {
+  const [summary, setSummary] = useState(readPilotSummary)
+  useEffect(() => {
+    function refresh(event: StorageEvent) {
+      if (event.key === PILOT_KEY || event.key === null) setSummary(readPilotSummary())
+    }
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [])
+  if (summary?.attempts === 0) return null
+  return <section className="st-panel st-stack" aria-label="Web practice history">
+    <h2>Web development practice</h2>
+    {summary ? <>
+      <p>{summary.tasks.length} of {webTasks.length} tasks attempted · {summary.attempts} saved {summary.attempts === 1 ? 'attempt' : 'attempts'}</p>
+      <ul className="st-list">{summary.tasks.map(task => <li key={task.id}>
+        <Link className="inline-block py-2 text-accent underline" to={'/web-pilot/' + task.id}>{task.title}</Link>
+      </li>)}</ul>
+    </> : <p role="alert">Web practice history could not be read. Keep your browser data and try again.</p>}
+    <Link className="text-accent underline" to="/web-pilot">Review web practice checks</Link>
+  </section>
+}
+
 export default function Progress() {
   const { state } = useApp()
   const records = Object.values(state.progress).filter(p => getChallenge(p.challengeId))
@@ -21,13 +53,15 @@ export default function Progress() {
     done: proofs.filter(p => getChallenge(p.challengeId)?.domainId === d.id).length }))
   return <div className="stitch-overview">
     <header className="st-intro"><p className="st-eyebrow">Personal Improvement</p><h1>Progress</h1><p className="st-muted">See the attempts, revisions, and evidence you saved in this browser.</p></header>
+    <WebPracticeSummary />
     {!records.length ? <section className="st-panel st-empty" aria-labelledby="progress-empty">
       <span className="st-distinct"><ChartNoAxesColumnIncreasing size={21} aria-hidden /></span>
-      <h2 id="progress-empty">No attempts recorded yet</h2>
+      <h2 id="progress-empty">No Level 1 or workspace attempts yet</h2>
       <p className="st-muted">Start a Level 1 challenge to see your history here.</p>
       <ButtonLink to="/level-1" variant="primary">Start Level 1 <ArrowRight size={15} aria-hidden /></ButtonLink>
     </section> : <>
-      <section className="st-overview-grid" aria-label="Practice totals">
+      <h2>Workspace totals</h2>
+      <section className="st-overview-grid" aria-label="Workspace totals">
         {([['Submitted attempts', submitted], ['Submitted revisions', revised], ['Completed challenges', proofs.length]] as const).map(([label, count]) => <div key={label} className="st-panel"><p className="st-eyebrow">{label}</p><p className="text-2xl font-semibold tabular">{count}</p></div>)}
       </section>
       <div className="st-columns">
