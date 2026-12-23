@@ -1,3 +1,4 @@
+import { useCopy } from '../components/Bulletin'
 import { useParams } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { freePaths } from '../lib/freePaths'
@@ -8,13 +9,14 @@ import { Badge, ButtonLink, Card, PageHeader, ProgressBar } from '../components/
 import { StatusBadge } from '../components/StatusBadge'
 
 export default function FreePath() {
+  const copy = useCopy()
   const { track } = useParams()
   const path = freePaths.find(p => p.id === track && p.id !== 'web')
   const { statusOf } = useApp()
   if (!path) return <><PageHeader title="Coming Soon" subtitle="This learning path is not available yet."/><ButtonLink to="/explore">View free learning paths</ButtonLink></>
   const done = path.projects.filter(id => statusOf(id) === 'completed').length
   return <>
-    <PageHeader title={`Free ${path.label} Path`} subtitle={path.description} />
+    <PageHeader title={`Free ${path.label} Path`} subtitle={copy['path-' + path.id] || path.description} />
     <Card as="section" className="mb-5 space-y-3 p-5">
       <Badge tone="teal">Free · Practical learning</Badge>
       <p className="text-sm text-text-2">Start with a brief. Make your own attempt, reveal hints only when needed, check against clear criteria, revise, and keep your evidence. Self-assessment is practice, not certification.</p>
@@ -29,7 +31,7 @@ export default function FreePath() {
         const status = statusOf(id), next = guidedDestination(id, status)
         return <li key={id}><Card className="h-full space-y-3 p-5">
           <div className="flex items-center gap-2"><Badge tone="teal">{i === path.projects.length - 1 ? 'Capstone' : `Task ${i + 1}`}</Badge><StatusBadge status={status}/></div>
-          <h2 className="text-lg">{task.title}</h2><p className="text-sm text-text-2">{task.objective}</p>
+          <h2 className="text-lg">{task.title}</h2><p className="text-sm text-text-2">{copy['challenge-' + task.id] || task.objective}</p>
           <ButtonLink to={next.to}>{next.label}<ArrowRight size={15} aria-hidden /></ButtonLink>
         </Card></li>
       })}
