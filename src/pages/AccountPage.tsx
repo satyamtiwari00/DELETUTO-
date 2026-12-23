@@ -50,7 +50,7 @@ export default function AccountPage() {
     </main>
     <footer className="auth-footer">
       <Link to="/explore">Explore free learning paths without an account</Link>
-      <p>By continuing, you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      <p>By continuing, you confirm that you are 18 or older and agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
       <p>Signing in does not sync practice or hide it on a shared browser.</p>
       <a href={supportMail('DOLOOP sign-in help')}>Need help signing in?</a>
     </footer>
