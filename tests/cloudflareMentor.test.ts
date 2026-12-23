@@ -80,3 +80,19 @@ describe('Workers AI provider', () => {
     expect(await (await onRequest({ request: chat(), env })).json()).toMatchObject({ error: 'upstream_bad_reply' })
   })
 })
+
+it('accepts structured review objects and keeps malformed decisions closed', async () => {
+  for (const allow of [true, 'true']) {
+    const run = vi.fn()
+      .mockResolvedValueOnce({ response: { allow } })
+      .mockResolvedValueOnce({ choices: [{ message: { content: 'Try padding.' } }] })
+      .mockResolvedValueOnce({ response: { allow: true } })
+    const request = new Request(url, {
+      method: 'POST', headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'hint', messages: [{ role: 'user', content: 'Explain padding' }] }),
+    })
+    const res = await onRequest({ request, env: { AI: { run } } })
+    expect(run.mock.calls[0][1].response_format.json_schema.required).toEqual(['allow'])
+    expect(res.status).toBe(allow === true ? 200 : 502)
+  }
+})
