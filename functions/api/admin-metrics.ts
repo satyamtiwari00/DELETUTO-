@@ -1,4 +1,5 @@
 type Env = {
+  VITE_DOLOOP_SUPABASE_URL?: string
   VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY?: string
   MENTOR_LIMITS?: { prepare(sql: string): { all(): Promise<{ results: unknown[] }> } }
 }
@@ -9,9 +10,10 @@ export async function onRequest({request,env}: {request:Request;env:Env}) {
   const token=request.headers.get('authorization')
   if(!token || !/^Bearer [a-zA-Z0-9_.-]{20,8192}$/.test(token)) return fail(401)
   const key=env.VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY
-  if(!key || !env.MENTOR_LIMITS) return fail(503)
+  const host=env.VITE_DOLOOP_SUPABASE_URL?.replace(/\/$/,'')
+  if(!host || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(host) || !key || !env.MENTOR_LIMITS) return fail(503)
   try {
-    const r=await fetch('https://rqzyznckxqrtnlhixuhi.supabase.co/rest/v1/rpc/doloop_access',{
+    const r=await fetch(host+'/rest/v1/rpc/doloop_access',{
       method:'POST',redirect:'error',headers:{authorization:token,apikey:key,'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)
     })
     if(!r.ok || await r.json()!=='owner') return fail(403)
