@@ -13,7 +13,7 @@ type AiBinding = {
 
 type Context = {
   request: Request
-  env: { AI?: AiBinding; NVIDIA_NIM_API_KEY?: string; NVIDIA_NIM_BASE_URL?: string; NVIDIA_NIM_MODEL?: string }
+  env: { AI?: AiBinding; NVIDIA_NIM_API_KEY?: string; NVIDIA_NIM_BASE_URL?: string; NVIDIA_NIM_MODEL?: string; VITE_DOLOOP_SUPABASE_URL?: string; VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY?: string }
 }
 
 function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
@@ -52,6 +52,29 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
   }
 }
 
+// Only signed-in learners reach the AI. The database checks the token and counts the request.
+async function refuseUnlessAllowed(request: Request, env: Context['env']) {
+  const refuse = (status: number, error: string, message: string) => ({ status, body: { error, message } })
+  const token = request.headers.get('Authorization')?.match(/^Bearer ([\w.-]+)$/)?.[1]
+  const signIn = refuse(401, 'login_required', 'Sign in to use the AI mentor.')
+  if (!token) return signIn
+  const url = env.VITE_DOLOOP_SUPABASE_URL
+  const key = env.VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY
+  const unavailable = refuse(503, 'not_configured', 'The live mentor is currently unavailable.')
+  if (!url || !key) return unavailable
+  try {
+    const res = await fetch(new URL('/rest/v1/rpc/use_mentor_quota', url), {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(8000),
+    })
+    if (res.status === 401 || res.status === 403) return signIn
+    if (!res.ok) return unavailable
+    return (await res.json()) === true ? null : refuse(429, 'daily_limit', 'You have reached today\'s AI limit.')
+  } catch { return unavailable }
+}
+
 async function boundedBody(request: Request) {
   if (Number(request.headers.get('content-length') || 0) > LIMITS.maxBodyChars) return null
   if (!request.body) return ''
@@ -83,6 +106,10 @@ export async function onRequest({ request, env }: Context) {
     }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
+    if (request.method === 'POST') {
+      const refusal = await refuseUnlessAllowed(request, env)
+      if (refusal) return Response.json(refusal.body, { status: refusal.status, headers })
+    }
     const provider = typeof env.AI?.run === 'function' ? createCloudflareProvider(env.AI) : undefined
     const result = await handleMentor({
       provider,

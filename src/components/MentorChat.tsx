@@ -159,7 +159,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             <p className="mt-1 text-text-2">{mentorFeedbackMessage(error.code)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
-              {(error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota') && (
+              {error.code === 'login_required' && <a className="inline-flex min-h-9 items-center px-2 font-medium text-accent underline" href="/account">Sign in</a>}
+              {(error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota' || error.code === 'login_required') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}
             </div>
