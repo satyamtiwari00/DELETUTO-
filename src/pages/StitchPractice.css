@@ -59,3 +59,12 @@
   .sp-workspace-grid { grid-template-columns:minmax(230px,.78fr) minmax(340px,1.45fr) minmax(245px,.9fr); }
   .sp-mentor-pane { grid-column:auto; }
 }
+
+.stitch-practice{--sp-line:rgb(var(--border-subtle))}
+.sp-header{padding:0 0 1rem;border-bottom:1px solid var(--sp-line);align-items:center}
+.sp-header h1,.sp-review-header h1{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.22;font-weight:600;letter-spacing:-.024em}
+.sp-mobile-nav{border-radius:8px;position:sticky;top:3.5rem;z-index:10}
+.sp-mobile-nav button[aria-pressed="true"],.sp-editor-files button[aria-pressed="true"]{color:rgb(var(--brand-action));background:rgb(var(--brand-action) / .09)}
+.sp-panel-label{padding:.75rem 1rem}
+.sp-brief-label{border-radius:8px}.sp-source-input{line-height:1.55}.sp-preview{border-radius:6px}
+@media(min-width:1320px){.sp-workspace-grid{grid-template-columns:minmax(235px,.9fr) minmax(350px,1.65fr) minmax(250px,1fr);gap:12px}}

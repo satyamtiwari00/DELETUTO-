@@ -43,10 +43,10 @@ export default function Library() {
   const filtered = Boolean(q || domain || level || status)
 
   return (
-    <div className="stitch-overview">
+    <div className="stitch-overview stitch-catalog">
       <header className="st-intro"><p className="st-eyebrow">Practice Library</p><h1>Challenge Catalog</h1>
         <p className="st-muted">Choose a practical task. Read the brief and acceptance criteria before you start.</p></header>
-      <section className="st-stack" aria-label="Find a challenge">
+      <section className="st-panel st-stack st-catalog-filters" aria-label="Find a challenge">
         <div className="st-chipbar" aria-label="Domains">
           <button type="button" className="st-chip" aria-pressed={!domain} onClick={() => set('domain', '')}>All available ({discoverable.length})</button>
           {domains.map(d => <button type="button" className="st-chip" key={d.id} disabled={!isAvailableDomain(d.id) && !discoverable.some(c=>c.domainId===d.id)} aria-pressed={domain === d.id} onClick={() => set('domain', d.id)}>{d.name}{!isAvailableDomain(d.id) ? ' · Coming Soon' : ''}</button>)}
@@ -78,7 +78,7 @@ export default function Library() {
       {shown.length === 0 ? (
         <EmptyState title="No challenges match these filters" body="Loosen a filter to see more." />
       ) : (
-        <ul className="st-tiles">{shown.map(c => <li key={c.id} className="st-panel">
+        <ul className="st-catalog-list">{shown.map(c => <li key={c.id} className="st-panel st-catalog-row">
           <div className="st-row-head"><p className="st-eyebrow st-accent">{getDomain(c.domainId)?.name}</p><span className="st-kbd inline-flex items-center gap-1"><Clock size={13} aria-hidden />{c.estimatedMinutes} min</span></div>
           <h2>{c.title}</h2><p className="st-muted">{c.objective}</p>
           <div className="st-chipbar"><Badge>{c.level}</Badge><StatusBadge status={statusOf(c.id)} /></div>

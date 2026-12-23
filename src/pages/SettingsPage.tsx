@@ -86,11 +86,11 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" subtitle="Manage your account and personal preferences." />
-      <div className="mx-auto grid max-w-4xl items-start overflow-hidden rounded-panel border border-ink-line bg-ink-card md:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label="Settings sections" className="no-print flex flex-wrap gap-1 border-b border-ink-line bg-ink-deep p-2 md:min-h-[34rem] md:flex-col md:border-b-0 md:border-r">
-          {sections.map(({ id, name, icon: Icon }) => <Link key={id} to={`#${id}`} aria-current={activeSection === id ? 'page' : undefined} className={'flex min-h-11 items-center gap-2 rounded-control px-3 text-sm transition-colors ' + (activeSection === id ? 'bg-ink-raised font-medium text-text' : 'text-text-2 hover:bg-ink-hover hover:text-text')}><Icon size={16} aria-hidden />{name}</Link>)}
+      <div className="stitch-settings mx-auto grid max-w-5xl items-start gap-4 md:grid-cols-[12rem_minmax(0,1fr)]">
+        <nav aria-label="Settings sections" className="no-print flex flex-wrap gap-1 rounded-card border border-ink-line bg-ink-card p-2 md:flex-col">
+          {sections.map(({ id, name, icon: Icon }) => <Link key={id} to={`#${id}`} aria-current={activeSection === id ? 'page' : undefined} className={'flex min-h-11 items-center gap-2 rounded-control px-3 text-sm transition-colors ' + (activeSection === id ? 'bg-accent/10 font-medium text-accent' : 'text-text-2 hover:bg-ink-hover hover:text-text')}><Icon size={16} aria-hidden />{name}</Link>)}
         </nav>
-        <div className="min-w-0 space-y-4 p-3 sm:p-6">
+        <div className="min-w-0 space-y-4">
         <Card as="section" className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-6" aria-labelledby="workspace-account">
           <div className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent"><UserRound size={19} /></span>
@@ -111,7 +111,7 @@ export default function SettingsPage() {
             <div className="grid grid-cols-3 gap-2">
               {choices.map(({ value, label, Icon }) => <label key={value} className="relative min-w-0">
                 <input type="radio" name="theme" className="peer sr-only" checked={theme === value} onChange={() => updateTheme(value)} />
-                <span className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-control border border-ink-line bg-ink-deep px-1 text-sm text-text-2 hover:bg-ink-hover peer-checked:border-accent peer-checked:text-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"><Icon size={18} aria-hidden />{label}</span>
+                <span className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-control border border-ink-line bg-ink-card px-1 text-sm text-text-2 hover:bg-ink-hover peer-checked:border-accent peer-checked:text-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"><Icon size={18} aria-hidden />{label}</span>
               </label>)}
             </div>
           </fieldset>

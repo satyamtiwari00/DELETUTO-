@@ -34,7 +34,7 @@ export default {
         sans: ['"Inter Variable"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-      borderRadius: { control: '8px', card: '12px', panel: '16px' },
+      borderRadius: { control: '6px', card: '8px', panel: '12px' },
       transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       keyframes: {
         rise: {
@@ -44,7 +44,7 @@ export default {
         fade: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
       },
       animation: {
-        rise: 'rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        rise: 'rise 200ms cubic-bezier(0.22, 1, 0.36, 1) both',
         fade: 'fade 200ms cubic-bezier(0.22, 1, 0.36, 1) both',
       },
     },

@@ -43,12 +43,12 @@ function Sidebar({ compact = false, close, showSearch, showHelp }: { compact?: b
   const link = ({ isActive }: { isActive: boolean }) => cn(
     'flex min-h-11 items-center gap-2.5 rounded-control text-sm transition-colors',
     compact ? 'justify-center px-0' : 'px-2.5',
-    isActive ? 'bg-accent/10 font-medium text-accent' : 'text-text-2 hover:bg-ink-hover hover:text-text',
+    isActive ? 'bg-accent/10 font-semibold text-accent' : 'text-text-2 hover:bg-ink-hover hover:text-text',
   )
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Link to="/challenges" onClick={close} aria-label="New Practice" title={compact ? 'New Practice' : undefined}
-        className={cn('mb-3 flex min-h-11 shrink-0 items-center gap-2 rounded-control bg-text text-sm font-semibold text-ink-deep hover:bg-text-2', compact ? 'justify-center' : 'px-2.5')}>
+        className={cn('mb-3 flex min-h-11 shrink-0 items-center gap-2 rounded-control bg-accent text-sm font-semibold text-accent-ink hover:bg-accent-strong', compact ? 'justify-center' : 'px-2.5')}>
         <Plus size={18} aria-hidden />{!compact && 'New Practice'}
       </Link>
       <button type="button" aria-label="Search DELETUTO" title="Search DELETUTO (Ctrl or Command + K)" onClick={showSearch} className={cn('mb-4 flex min-h-11 shrink-0 items-center gap-2 rounded-control border border-ink-line bg-ink-card text-sm text-text-2 hover:bg-ink-hover', compact ? 'justify-center' : 'px-2.5')}>
@@ -136,7 +136,7 @@ export function AppShell() {
   const current = groups.flatMap(group => group.items).find(item => item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(item.to + '/'))?.label
     ?? (pathname === '/settings' ? 'Settings' : 'Workspace')
   return (
-    <div className={cn('min-h-screen lg:grid', compact ? 'lg:grid-cols-[64px_minmax(0,1fr)]' : 'lg:grid-cols-[248px_minmax(0,1fr)]')}>
+    <div className={cn('min-h-screen lg:grid', compact ? 'lg:grid-cols-[64px_minmax(0,1fr)]' : 'lg:grid-cols-[240px_minmax(0,1fr)]')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-text focus:px-3 focus:py-2 focus:text-ink-deep">Skip to content</a>
       <aside aria-label="DELETUTO sidebar" className={cn('no-print sticky top-0 hidden h-dvh min-h-0 flex-col border-r border-ink-line bg-ink-deep py-3 lg:flex', compact ? 'px-2' : 'px-3')}>
         <div className={cn('mb-3 flex items-center', compact ? 'justify-center' : 'justify-between px-1')}>
@@ -146,7 +146,7 @@ export function AppShell() {
         <Sidebar compact={compact} showSearch={showSearch} showHelp={showHelp} />
       </aside>
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink-page px-3 sm:px-5 lg:px-7">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink-card px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><PanelLeft size={20} aria-hidden /></Button>
             <div className="lg:hidden"><Logo /></div>
@@ -155,7 +155,7 @@ export function AppShell() {
           </div>
           <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Search DELETUTO" onClick={showSearch}><Search size={20} aria-hidden /></Button>
         </header>
-        {drawer && <ShellDialog label="Menu" onClose={() => setDrawer(false)} className="inset-y-0 left-0 h-dvh max-h-none w-[min(18rem,calc(100vw-2rem))] max-w-none border-y-0 border-l-0 bg-ink-deep p-0 shadow-2xl">
+        {drawer && <ShellDialog label="Menu" onClose={() => setDrawer(false)} className="inset-y-0 left-0 h-dvh max-h-none w-[min(16rem,calc(100vw-2rem))] max-w-none border-y-0 border-l-0 bg-ink-deep p-0 shadow-2xl">
           <div className="flex h-full min-h-0 flex-col p-3">
             <div className="mb-3 flex items-center justify-between px-1">
               <Logo onClick={() => setDrawer(false)} />
@@ -203,11 +203,11 @@ export function AppShell() {
               : <Button size="sm" onClick={() => downloadCopy(exportJson())}>Download this tab</Button>}
           </div>
         )}
-        <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>
+        <main id="main" className={cn("mx-auto w-full flex-1 animate-rise px-4 py-6 sm:px-6 lg:px-8 lg:py-8", pathname.startsWith("/workspace/") ? "max-w-[1600px]" : "max-w-[1120px]")} key={pathname}>
           <Bulletin />
           <Outlet />
         </main>
-        <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1280px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
+        <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1120px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>© 2026 DELETUTO</span>
             <OwnerLink />

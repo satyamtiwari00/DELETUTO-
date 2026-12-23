@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, FolderOpen } from 'lucide-react'
+import { ArrowRight, BookOpen, FolderOpen, Route, Terminal, Sparkles, BadgeCheck } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { challenges, getChallenge, getDomain } from '../data'
 import { formatDate, formatMinutes } from '../lib/utils'
@@ -22,12 +22,12 @@ export default function Dashboard() {
   const guidedDone = guidedTracks.filter(({ id }) => statusOf(id) === 'completed').length
   const name = state.settings.displayName.trim()
   return (
-    <div className="stitch-overview">
+    <div className="stitch-overview stitch-dashboard">
       <header className="st-intro">
         <p className="st-eyebrow">Overview</p>
         <h1>{name ? `${name}, ready to build something today?` : 'Ready to build something today?'}</h1>
       </header>
-      <div className="st-columns">
+      <div className="st-columns dashboard-resume">
         <section className="st-panel" aria-label="Current challenge">
           <div className="st-row-head"><p className="st-eyebrow st-accent">{current ? 'Active challenge' : 'Start practising'}</p>{current && <StatusBadge status={current.status} />}</div>
           <h2>{currentChallenge?.title ?? 'Build your first project'}</h2>
@@ -45,6 +45,17 @@ export default function Dashboard() {
           <div className="st-panel-footer"><Link className="st-action" to="/level-1">View guided practice <ArrowRight size={14} aria-hidden /></Link><Link className="st-action" to="/explore">All learning paths</Link></div>
         </section>
       </div>
+      <section className="st-stack" aria-label="Quick actions">
+        <h2>Quick actions</h2>
+        <div className="st-quick-actions">
+          {[
+            { to: '/explore', icon: Route, label: 'Explore skills', detail: 'Choose a skill or level' },
+            { to: '/challenges', icon: Terminal, label: 'Find a challenge', detail: 'Find a practical task' },
+            { to: '/mentor', icon: Sparkles, label: 'Ask AI Mentor', detail: 'Get guidance when stuck' },
+            { to: '/portfolio', icon: BadgeCheck, label: 'Review evidence', detail: 'Review your saved proof' },
+          ].map(({ to, icon: Icon, label, detail }) => <Link key={to} className="st-quick-action" to={to}><span className="st-distinct"><Icon size={19} aria-hidden /></span><span><strong>{label}</strong><small>{detail}</small></span><ArrowRight size={15} aria-hidden /></Link>)}
+        </div>
+      </section>
       <div className="st-columns-reverse">
         <section className="st-stack">
           <h2>Recommended next challenge</h2>

@@ -10,11 +10,11 @@ const base =
   'inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100'
 const variants: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-strong',
-  secondary: 'bg-ink-raised text-text border border-ink-lineStrong hover:border-text-3',
+  secondary: 'bg-ink-card text-text border border-ink-lineStrong hover:bg-ink-hover hover:border-text-3',
   ghost: 'text-text-2 hover:bg-ink-raised hover:text-text',
   danger: 'bg-ink-raised text-bad border border-ink-lineStrong hover:border-bad',
 }
-const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-[13px]', md: 'h-10 px-4 text-sm', lg: 'h-12 px-5 text-[15px]' }
+const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-[13px]', md: 'min-h-11 px-4 text-sm', lg: 'h-12 px-5 text-[15px]' }
 const btn = (v: Variant, s: Size, extra?: string) => cn(base, variants[v], sizes[s], extra)
 
 export function Button({
@@ -52,9 +52,9 @@ export function Card({ className, children, as: Tag = 'div' }: { className?: str
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-semibold leading-[1.15] tracking-tight sm:text-[34px]">{title}</h1>
+        <h1 className="text-[28px] font-semibold leading-[1.22] tracking-tight">{title}</h1>
         {subtitle && <p className="mt-2 max-w-2xl text-text-2">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

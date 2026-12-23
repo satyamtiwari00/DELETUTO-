@@ -51,8 +51,11 @@ export default function Progress() {
   const events = records.flatMap(p => p.events.map(e => ({ ...e, record: p }))).sort((a, b) => b.at.localeCompare(a.at))
   const areas = domains.map(d => ({ domain: d, total: challenges.filter(c => c.domainId === d.id).length,
     done: proofs.filter(p => getChallenge(p.challengeId)?.domainId === d.id).length }))
-  return <div className="stitch-overview">
+  return <div className="stitch-overview stitch-progress">
     <header className="st-intro"><p className="st-eyebrow">Personal Improvement</p><h1>Progress</h1><p className="st-muted">See the attempts, revisions, and evidence you saved in this browser.</p></header>
+    <section className="st-overview-grid" aria-label="Workspace totals">
+      {([['Submitted attempts', submitted], ['Submitted revisions', revised], ['Completed challenges', proofs.length]] as const).map(([label, count]) => <div key={label} className="st-panel st-stat"><p className="st-eyebrow">{label}</p><p className="text-2xl font-semibold tabular">{count}</p></div>)}
+    </section>
     <WebPracticeSummary />
     {!records.length ? <section className="st-panel st-empty" aria-labelledby="progress-empty">
       <span className="st-distinct"><ChartNoAxesColumnIncreasing size={21} aria-hidden /></span>
@@ -60,10 +63,6 @@ export default function Progress() {
       <p className="st-muted">Start a Level 1 challenge to see your history here.</p>
       <ButtonLink to="/level-1" variant="primary">Start Level 1 <ArrowRight size={15} aria-hidden /></ButtonLink>
     </section> : <>
-      <h2>Workspace totals</h2>
-      <section className="st-overview-grid" aria-label="Workspace totals">
-        {([['Submitted attempts', submitted], ['Submitted revisions', revised], ['Completed challenges', proofs.length]] as const).map(([label, count]) => <div key={label} className="st-panel"><p className="st-eyebrow">{label}</p><p className="text-2xl font-semibold tabular">{count}</p></div>)}
-      </section>
       <div className="st-columns">
         <section className="st-stack">
           <h2>Attempt and revision history</h2>

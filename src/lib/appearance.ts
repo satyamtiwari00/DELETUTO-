@@ -17,7 +17,7 @@ export function resolveTheme(theme: Theme, systemDark: boolean): 'dark' | 'light
 export function applyTheme(theme: Theme) {
   const choice = resolveTheme(theme, window.matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.dataset.theme = choice
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', choice === 'light' ? '#fafafa' : '#0a0a0b')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', choice === 'light' ? '#ffffff' : '#09090b')
 }
 
 export function chooseTheme(theme: Theme): boolean {
