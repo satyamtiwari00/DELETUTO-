@@ -1,3 +1,4 @@
+import { useCopy } from '../components/Bulletin'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Wrench } from 'lucide-react'
 import { VIDEO_CHALLENGE_ID } from '../lib/videoCheck'
@@ -13,6 +14,7 @@ import { levelTone } from '../components/ChallengeCard'
 import { DomainIcon } from '../components/domainIcons'
 
 export default function ChallengeDetail() {
+  const copy = useCopy()
   const { id } = useParams()
   const nav = useNavigate()
   const { state, startChallenge, statusOf } = useApp()
@@ -66,7 +68,7 @@ export default function ChallengeDetail() {
             <h2 className="mb-2 text-base">Context</h2>
             <p className="text-text-2">{c.context}</p>
             <h2 className="mb-2 mt-6 text-base">Objective</h2>
-            <p className="text-text-2">{c.objective}</p>
+            <p className="text-text-2">{copy['challenge-' + c.id] || c.objective}</p>
             {c.id === VIDEO_CHALLENGE_ID && <p className="mt-3 text-sm text-text-3">The workspace can check the duration and frame shape of your video without uploading it.</p>}
           </Card>
 

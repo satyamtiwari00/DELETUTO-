@@ -2,6 +2,7 @@
   "version": 1,
   "include": [
     "/api/mentor",
+    "/api/admin-metrics",
     "/google67333f37e23e2b1c.html"
   ],
   "exclude": []

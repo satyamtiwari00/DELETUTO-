@@ -4,6 +4,8 @@ import { AppShell } from './components/AppShell'
 import { PageSkeleton } from './components/ui'
 import { RouteMetadata } from './components/RouteMetadata'
 
+const Admin = lazy(() => import('./pages/Admin'))
+const Feedback = lazy(() => import('./pages/Feedback'))
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const JourneyEntry = lazy(() => import('./pages/JourneyEntry'))
@@ -33,7 +35,9 @@ export default function App() {
       <Routes>
         <Route index element={<LandingPage />} />
         <Route path="account" element={<AccountPage />} />
+        <Route path="admin" element={<Admin />} />
         <Route element={<AppShell />}>
+          <Route path="feedback" element={<Feedback />} />
           <Route path="app" element={<Dashboard />} />
           <Route path="journey" element={<JourneyEntry />} />
           <Route path="free-path/:track" element={<FreePath />} />

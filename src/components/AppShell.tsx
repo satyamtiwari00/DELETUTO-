@@ -1,3 +1,4 @@
+import { Bulletin, OwnerLink } from './Bulletin'
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
 import { BadgeCheck, ChartNoAxesCombined, Code2, Contrast, Flag, House, Instagram, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
@@ -185,11 +186,14 @@ export function AppShell() {
           </div>
         )}
         <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 animate-rise px-4 py-7 sm:px-6 lg:px-8 lg:py-9" key={pathname}>
+          <Bulletin />
           <Outlet />
         </main>
         <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1280px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>© 2026 DOLOOP</span>
+            <OwnerLink />
+            <Link className="py-3 underline" to="/feedback">Feedback and bugs</Link>
             <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP help request')}>Contact support</a>
             <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP feedback')}>Send feedback</a>
             {INSTAGRAM_URL && <a className="inline-flex min-h-11 items-center gap-2 hover:text-accent hover:underline" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><Instagram size={16} aria-hidden />Instagram</a>}

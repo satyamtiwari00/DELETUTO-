@@ -96,7 +96,18 @@ async function boundedBody(request: Request) {
   } finally { reader.releaseLock() }
 }
 
-export async function onRequest({ request, env }: Context) {
+export async function onRequest(context: Context & {waitUntil?: (work: Promise<unknown>) => void}) {
+  const response = await serve(context)
+  const db = context.env.MENTOR_LIMITS
+  if (context.request.method === 'POST' && db && context.waitUntil) {
+    const status = response.status
+    const field = status === 429 ? 'limited' : status >= 500 ? 'errors' : status >= 400 ? 'rejected' : 'replies'
+    context.waitUntil(db.prepare(`INSERT INTO mentor_daily(day,${field}) VALUES(date('now'),?) ON CONFLICT(day) DO UPDATE SET ${field}=${field}+1`).bind(1).run().catch(() => console.warn('metric_unavailable')))
+  }
+  return response
+}
+
+async function serve({ request, env }: Context) {
   const headers = {
     'Cache-Control': 'no-store',
     'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
