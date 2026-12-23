@@ -5,6 +5,7 @@ const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 type AiBinding = {
   run(model: string, input: {
     messages: Parameters<UpstreamProvider['complete']>[0]['messages']
+    response_format?: { type: string; json_schema: Record<string, unknown> }
     max_tokens: number
     temperature: number
     stream: false
@@ -52,13 +53,26 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
         signal.addEventListener('abort', abort, { once: true })
       })
       try {
+        const review = maxTokens === 32
         const result = await Promise.race([ai.run(MODEL, {
           messages,
+          ...(review ? { response_format: {
+            type: 'json_schema',
+            json_schema: {
+              type: 'object', properties: { allow: { type: 'boolean' } },
+              required: ['allow'], additionalProperties: false,
+            },
+          } } : {}),
           max_tokens: Math.min(maxTokens, maxTokens > 1024 ? 1100 : 500),
           temperature,
           stream: false,
         }), deadline])
-        const response = (result as { response?: unknown } | null)?.response
+        const data = result as { response?: unknown; choices?: { message?: { content?: unknown } }[] } | null
+        const response = data?.response ?? data?.choices?.[0]?.message?.content
+        // Workers AI can return a parsed JSON object in structured mode.
+        if (review && response && typeof response === 'object' && !Array.isArray(response)) {
+          return { text: JSON.stringify(response), model: MODEL }
+        }
         const text = typeof response === 'string' ? response.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() : ''
         if (!text) throw new UpstreamError(502, 'bad_reply')
         return { text, model: MODEL }
