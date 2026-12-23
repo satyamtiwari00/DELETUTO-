@@ -151,6 +151,10 @@ export default function LandingPage() {
           </nav>
           <nav aria-label="Support" className="land-footer-links">
             <h2>Support</h2>
+            <a href="/about">About DOLOOP</a>
+            <a href="/contact">Contact DOLOOP</a>
+            <a href="/pricing">Pricing</a>
+            <a href="/refunds">Refunds and cancellations</a>
             <a href={supportMail('DOLOOP help request')}>Help and support</a>
             <a href={supportMail('DOLOOP feedback')}>Send feedback</a>
             <a href={supportMail('DOLOOP bug report')}>Report a bug</a>
@@ -171,4 +175,3 @@ export default function LandingPage() {
     </footer>
   </div>
 }
-

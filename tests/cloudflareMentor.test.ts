@@ -11,9 +11,17 @@ describe('Cloudflare Mentor adapter', () => {
     expect(JSON.stringify(await response.json())).not.toContain('NVIDIA_NIM_API_KEY')
   })
   it('rejects big streamed bodies even without content-length', async () => {
-    const response = await onRequest({ request: new Request(url, { method: 'POST', body: 'x'.repeat(65000) }), env: {} })
+    const response = await onRequest({ request: new Request(url, { method: 'POST', headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json' }, body: 'x'.repeat(65000) }), env: {} })
     expect(response.status).toBe(413)
     expect((await response.json()).error).toBe('too_large')
+  })
+  it('requires a same-origin JSON POST and protects errors', async () => {
+    for (const [origin, expected] of [['', 403], [new URL(url).origin, 415]] as const) {
+      const request = new Request(url, { method: 'POST', headers: { Origin: origin }, body: '{}' })
+      const res = await onRequest({ request, env: {} })
+      expect(res.status).toBe(expected)
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+    }
   })
   it('keeps unsupported methods out of the mentor handler', async () => {
     const response = await onRequest({ request: new Request(url, { method: 'DELETE' }), env: {} })
@@ -24,7 +32,7 @@ describe('Cloudflare Mentor adapter', () => {
 
 describe('Workers AI provider', () => {
   const chat = (body = JSON.stringify({ mode: 'hint', messages: [{ role: 'user', content: 'How do I start this layout?' }] })) =>
-    new Request(url, { method: 'POST', body, headers: { 'CF-Connecting-IP': 'worker-test' } })
+    new Request(url, { method: 'POST', body, headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': 'worker-test' } })
 
   it('reports binding without inference and generates a bounded English mentor reply', async () => {
     const run = vi.fn().mockResolvedValue({ response: 'Start with the main heading.' })

@@ -41,7 +41,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     window.addEventListener('offline', change)
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
   }, [])
-  const canSend = online || settings.demoMode
+  const [allowedChat, setAllowedChat] = useState<string | null>(null)
+  const canSend = settings.demoMode || (online && allowedChat === chatKey)
   function stop() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -171,7 +172,9 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         className="border-t border-ink-line p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
-        {!settings.demoMode && <p className="mb-2 text-xs text-text-2">Messages and related challenge text go to the AI service when you send. Don’t share passwords or personal details.</p>}
+        {!settings.demoMode && <label className="mb-2 block text-xs text-text-2">
+          <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process recent messages and challenge text when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        </label>}
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
           id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={3}

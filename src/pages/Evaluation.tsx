@@ -33,6 +33,7 @@ export default function Evaluation() {
   const { state, saveAiEvaluation, requestRevision, complete } = useApp()
   const c = getChallenge(id)
   const p = c && state.progress[c.id]
+  const [allowedSubmission, setAllowedSubmission] = useState<string | null>(null)
   const [aiState, setAiState] = useState<'idle' | 'loading' | 'error'>('idle')
   const [aiError, setAiError] = useState<MentorErrorCode | null>(null)
   const [view, setView] = useState<'ai' | 'rules'>('ai')
@@ -57,7 +58,7 @@ export default function Evaluation() {
   const changes = stitchChanges(first, sub)
 
   async function askAi() {
-    if (!c || !sub) return
+    if (!c || !sub || allowedSubmission !== sub.id) return
     abort.current?.abort()
     const ctrl = new AbortController()
     abort.current = ctrl
@@ -167,7 +168,10 @@ export default function Evaluation() {
                 <p className="mt-1 text-text-2">{mentorFeedbackMessage(aiError)}</p>
               </div>
             )}
-            <Button onClick={askAi}>{aiState === 'error' ? <><RotateCcw size={14} aria-hidden /> Retry</> : ev.ai ? 'Ask again' : 'Get AI feedback'}</Button>
+            <label className="mb-3 block text-sm">
+              <input type="checkbox" checked={allowedSubmission === sub.id} onChange={e => setAllowedSubmission(e.target.checked ? sub.id : null)} /> Allow AI review of this version’s project link, explanation, evidence description, AI-use note, checklist and challenge details. Files stay here. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+            </label>
+            <Button disabled={allowedSubmission !== sub.id} onClick={askAi}>{aiState === 'error' ? <><RotateCcw size={14} aria-hidden /> Retry</> : ev.ai ? 'Ask again' : 'Get AI feedback'}</Button>
           </>
         )}
       </Card>
