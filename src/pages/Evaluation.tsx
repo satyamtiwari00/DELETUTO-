@@ -69,7 +69,7 @@ export default function Evaluation() {
         mode: 'evaluate', language: 'en', hintLevel: 1, messages: [],
         challenge: challengeContext(c),
         evaluation: {
-          url: sub.url, explanation: sub.explanation, evidence: sub.evidence, aiUse: sub.aiUse,
+          explanation: sub.explanation, evidence: sub.evidence, aiUse: sub.aiUse,
           deliverables: c.deliverables.map((d) => ({ label: d.label, done: sub.deliverablesDone.includes(d.id) })),
           rubric: c.criteria.map((r) => ({ id: r.id, label: r.label, description: r.description, weight: r.weight })),
         },
@@ -169,7 +169,7 @@ export default function Evaluation() {
               </div>
             )}
             <label className="mb-3 block text-sm">
-              <input type="checkbox" checked={allowedSubmission === sub.id} onChange={e => setAllowedSubmission(e.target.checked ? sub.id : null)} /> Allow AI review of this version’s project link, explanation, evidence description, AI-use note, checklist and challenge details. Files stay here. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+              <input type="checkbox" checked={allowedSubmission === sub.id} onChange={e => setAllowedSubmission(e.target.checked ? sub.id : null)} /> Allow AI review of this version’s explanation, evidence description, AI-use note, checklist and challenge details. Files stay here. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
             </label>
             <Button disabled={allowedSubmission !== sub.id} onClick={askAi}>{aiState === 'error' ? <><RotateCcw size={14} aria-hidden /> Retry</> : ev.ai ? 'Ask again' : 'Get AI feedback'}</Button>
           </>

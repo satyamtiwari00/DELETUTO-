@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { DoloopMark } from '../components/DoloopMark'
 import { supportMail } from '../lib/contact'
 import './account.css'
-import { startGoogle, useAccountState } from '../services/doloopAuth'
+import { returnWorkspace, returningFromGoogle, startGoogle, useAccountState } from '../services/doloopAuth'
 
 export default function AccountPage() {
   const status = useAccountState()
@@ -13,13 +13,15 @@ export default function AccountPage() {
   const [error, setError] = useState('')
   const signup = params.get('mode') === 'signup'
   // Do not display unsanitized provider error strings or log authentication state.
-  const callbackError = params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
-  if (status === 'signed-in') return <Navigate replace to="/app" />
+  const initialCallback = useLocation().key === 'default' && returningFromGoogle
+  const workspace = returnWorkspace(params.get('workspace'), initialCallback)
+  const callbackError = (initialCallback && status === 'signed-out') || params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
+  if (status === 'signed-in') return <Navigate replace to={workspace ? '/workspace/' + workspace : '/app'} />
 
   async function connect() {
     if (!agreed) return
     setBusy(true); setError('')
-    if (!await startGoogle()) {
+    if (!await startGoogle(workspace)) {
       setError('Google sign-in could not start. Please try again.')
       setBusy(false)
     }
@@ -48,7 +50,7 @@ export default function AccountPage() {
         </svg>
         {busy ? 'Connecting to Google…' : 'Continue with Google'}
       </button>}
-      {(error || callbackError) && <p role="alert" className="auth-error">{error || 'Sign-in did not complete. Please try again.'}</p>}
+      {(error || callbackError) && <p role="alert" className="auth-error">{error || 'Sign-in did not complete. Retry in the same browser with site storage enabled.'}</p>}
       {signup ? <p className="auth-switch">Already have an account? <Link to="/account">Sign in</Link></p>
         : <p className="auth-switch">Don’t have an account? <Link to="/account?mode=signup">Sign up</Link></p>}
     </main>

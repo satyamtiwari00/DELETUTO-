@@ -96,7 +96,7 @@ export default function SettingsPage() {
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent"><UserRound size={19} /></span>
             <div className="min-w-0">
               <h2 id="workspace-account" className="truncate text-base">{settings.displayName.trim() || 'Your workspace'}</h2>
-              <p className="text-sm text-text-2">{account === 'signed-in' ? 'Google account connected' : account === 'loading' ? 'Checking account…' : 'Guest session'}</p>
+              <p className="text-sm text-text-2">{account === 'signed-in' ? 'Google account connected' : account === 'loading' ? 'Checking account…' : account === 'unavailable' ? 'Sign-in unavailable here. Work stays local.' : 'Guest session'}</p>
             </div>
           </div>
           {account === 'signed-in' && <Button size="sm" onClick={() => void leaveAccount()} disabled={signingOut}>Sign out</Button>}

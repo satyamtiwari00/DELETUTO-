@@ -23,14 +23,15 @@ type LimitDatabase = {
 // Each POST takes one atomic slot shared across Pages instances.
 // The time component prevents linking the same bucket across windows.
 export async function reserveSlot(db: LimitDatabase, ip: string, now = Date.now()) {
+  // Store hours in the original five-minute units for cleanup across releases.
   const windowId = Math.floor(now / LIMITS.rateWindowMs)
   const bytes = new TextEncoder().encode(windowId + ':' + ip)
   const digest = await crypto.subtle.digest('SHA-256', bytes)
   const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
-  await db.prepare('DELETE FROM mentor_limits WHERE window_id < ?').bind(windowId - 1).run()
+  await db.prepare('DELETE FROM mentor_limits WHERE window_id < ?').bind((windowId - 1) * 12).run()
   const slot = await db.prepare(`INSERT INTO mentor_limits(bucket,window_id,hits) VALUES(?,?,1)
     ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits < ?
-    RETURNING hits`).bind(key, windowId, LIMITS.rateMax).first()
+    RETURNING hits`).bind(key, windowId * 12, LIMITS.rateMax).first()
   return slot ? 0 : Math.ceil(((windowId + 1) * LIMITS.rateWindowMs - now) / 1000)
 }
 
@@ -128,9 +129,9 @@ async function serve({ request, env }: Context) {
     }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
-    if (request.method === 'POST' && (env.MENTOR_LIMITS || new URL(request.url).hostname === 'doloopskill.pages.dev')) {
+    if (request.method === 'POST' && (env.MENTOR_LIMITS || new URL(request.url).hostname.endsWith('.pages.dev'))) {
       try {
-        if (!env.MENTOR_LIMITS) throw new Error('Missing limiter')
+        if (!env.MENTOR_LIMITS || !request.headers.get('CF-Connecting-IP')) throw new Error('Missing limiter')
         const wait = await reserveSlot(env.MENTOR_LIMITS, request.headers.get('CF-Connecting-IP') || 'unknown')
         if (wait) return Response.json({ error: 'rate_limited', message: 'Too many requests. Please retry later.' },
           { status: 429, headers: { ...headers, 'Retry-After': String(wait) } })

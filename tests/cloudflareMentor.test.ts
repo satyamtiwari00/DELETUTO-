@@ -35,7 +35,9 @@ describe('Workers AI provider', () => {
     new Request(url, { method: 'POST', body, headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': 'worker-test' } })
 
   it('reports binding without inference and generates a bounded English mentor reply', async () => {
-    const run = vi.fn().mockResolvedValue({ response: 'Start with the main heading.' })
+    const run = vi.fn().mockResolvedValueOnce({ response: '{"allow":true}' })
+      .mockResolvedValueOnce({ response: 'Start with the main heading.' })
+      .mockResolvedValueOnce({ response: '{"allow":true}' })
     const env = { AI: { run } }
     expect(await (await onRequest({ request: new Request(url), env })).json()).toEqual({ configured: true })
     expect(run).not.toHaveBeenCalled()
@@ -45,9 +47,9 @@ describe('Workers AI provider', () => {
     expect(run).toHaveBeenCalledWith(expect.stringContaining('@cf/'), {
       messages: [
         { role: 'system', content: expect.stringContaining('Reply in simple English only') },
-        { role: 'user', content: 'How do I start this layout?' },
+        { role: 'user', content: expect.stringContaining('How do I start this layout?') },
       ],
-      max_tokens: 500, temperature: 0.4, stream: false,
+      max_tokens: 300, temperature: 0.4, stream: false,
     })
   })
 
