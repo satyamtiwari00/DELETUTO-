@@ -8,6 +8,7 @@ import { startGoogle, useAccountState } from '../services/doloopAuth'
 export default function AccountPage() {
   const status = useAccountState()
   const [params] = useSearchParams()
+  const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const signup = params.get('mode') === 'signup'
@@ -16,6 +17,7 @@ export default function AccountPage() {
   if (status === 'signed-in') return <Navigate replace to="/app" />
 
   async function connect() {
+    if (!agreed) return
     setBusy(true); setError('')
     if (!await startGoogle()) {
       setError('Google sign-in could not start. Please try again.')
@@ -35,7 +37,10 @@ export default function AccountPage() {
       <p className="auth-intro">{signup ? 'Your attempts and evidence stay local by default.' : 'Sign in to continue your practice loop.'}</p>
       {status === 'loading' && <p role="status" className="auth-notice">Checking your session…</p>}
       {status === 'unavailable' && <p role="status" className="auth-notice">Account sign-in is not configured for this deployment yet.</p>}
-      {status === 'signed-out' && <button type="button" className="auth-google" disabled={busy} aria-busy={busy} onClick={connect}>
+      {status === 'signed-out' && <label className="my-3 block max-w-sm text-sm">
+        <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> I agree to the Terms and allow DOLOOP to use my Google name, email and profile picture for my account. If under 18, I have parent or guardian permission.
+      </label>}
+      {status === 'signed-out' && <button type="button" className="auth-google" disabled={busy || !agreed} aria-busy={busy} onClick={connect}>
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
           <path fill="#4285f4" d="M21.35 12.4c0-.69-.06-1.35-.17-2H12v3.79h5.24a4.48 4.48 0 0 1-1.94 2.94l3.14 2.44c1.84-1.7 2.91-4.2 2.91-7.17z"/>
           <path fill="#34a853" d="M12 22c2.62 0 4.82-.86 6.44-2.43l-3.14-2.44c-.86.58-1.96.93-3.3.93-2.53 0-4.68-1.71-5.45-4.02L3.3 16.56A10 10 0 0 0 12 22z"/>
@@ -50,7 +55,7 @@ export default function AccountPage() {
     </main>
     <footer className="auth-footer">
       <Link to="/explore">Explore free learning paths without an account</Link>
-      <p>By continuing, you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      <p>Read the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
       <p>Signing in does not sync practice or hide it on a shared browser.</p>
       <a href={supportMail('DOLOOP sign-in help')}>Need help signing in?</a>
     </footer>

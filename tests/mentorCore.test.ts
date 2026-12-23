@@ -115,10 +115,10 @@ describe('handleMentor', () => {
     expect(third.headers?.['Retry-After']).toBeTruthy()
     expect((await handleMentor({ method: 'POST', body: okBody, ip: 'other', env, fetchImpl, limiter })).status).toBe(200)
   })
-  it('honours base URL and model overrides for provider swaps and tests', async () => {
+  it('rejects non-approved upstream destinations before sending credentials', async () => {
     const fetchImpl = reply('x')
-    const p = createNimProvider({ ...env, NVIDIA_NIM_BASE_URL: 'http://localhost:9/v1/', NVIDIA_NIM_MODEL: 'm2' }, fetchImpl)
-    await p.complete({ messages: [{ role: 'user', content: 'hi' }], maxTokens: 10, temperature: 0, signal: new AbortController().signal })
-    expect((fetchImpl.mock.calls[0] as unknown as [string])[0]).toBe('http://localhost:9/v1/chat/completions')
+    const p = createNimProvider({ ...env, NVIDIA_NIM_BASE_URL: 'https://other.example/v1' }, fetchImpl)
+    await expect(p.complete({ messages: [], maxTokens: 10, temperature: 0, signal: new AbortController().signal })).rejects.toThrow()
+    expect(fetchImpl).not.toHaveBeenCalled()
   })
 })

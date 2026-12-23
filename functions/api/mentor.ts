@@ -74,12 +74,22 @@ async function boundedBody(request: Request) {
 }
 
 export async function onRequest({ request, env }: Context) {
-  const headers = { 'Cache-Control': 'no-store' }
+  const headers = {
+    'Cache-Control': 'no-store',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'X-Content-Type-Options': 'nosniff',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Referrer-Policy': 'no-referrer',
+    'Strict-Transport-Security': 'max-age=31536000',
+  }
   try {
     // Browsers send Origin on cross-site POSTs. Stops other websites spending the AI allowance.
     const origin = request.headers.get('Origin')
-    if (request.method === 'POST' && origin && origin !== new URL(request.url).origin) {
+    if (request.method === 'POST' && (origin !== new URL(request.url).origin || (request.headers.get('Sec-Fetch-Site') ?? 'same-origin') !== 'same-origin')) {
       return Response.json({ error: 'forbidden', message: 'Requests from other sites are not allowed.' }, { status: 403, headers })
+    }
+    if (request.method === 'POST' && request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+      return Response.json({ error: 'invalid_request', message: 'Send JSON.' }, { status: 415, headers })
     }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
@@ -95,9 +105,11 @@ export async function onRequest({ request, env }: Context) {
         NVIDIA_NIM_MODEL: env.NVIDIA_NIM_MODEL,
       },
     })
+    if (result.status === 429 || result.status >= 500) {
+      console.warn('mentor_response', result.status)
+    }
     return Response.json(result.body, { status: result.status, headers: { ...headers, ...result.headers } })
   } catch {
     return Response.json({ error: 'internal', message: 'Unexpected server error.' }, { status: 500, headers })
   }
 }
-

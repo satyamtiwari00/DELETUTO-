@@ -238,11 +238,14 @@ export interface RateLimiter {
 
 export function createRateLimiter(windowMs = LIMITS.rateWindowMs, max = LIMITS.rateMax): RateLimiter {
   const hits = new Map<string, number[]>()
+  let nextSweep = 0
   return {
     check(key, now = Date.now()) {
-      if (hits.size > 2000) {
+      if (now >= nextSweep) {
+        nextSweep = now + 30_000
         for (const [k, v] of hits) if (v.every((t) => now - t > windowMs)) hits.delete(k)
       }
+      if (hits.size >= 4096 && !hits.has(key)) return { ok: false, retryAfter: 30 }
       const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs)
       if (recent.length >= max) {
         hits.set(key, recent)
@@ -278,10 +281,11 @@ export function createNimProvider(
   return {
     id: 'nvidia-nim',
     async complete({ messages, maxTokens, temperature, signal }) {
+      if (base !== DEFAULT_BASE_URL) throw new UpstreamError(502, 'server')
       let res: Response
       try {
         res = await fetchImpl(`${base}/chat/completions`, {
-          method: 'POST',
+          method: 'POST', redirect: 'error',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json',

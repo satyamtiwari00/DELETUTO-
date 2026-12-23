@@ -66,6 +66,8 @@ with sync_playwright() as p:
         expect(page.get_by_text("raw-provider-data")).to_have_count(0)
         if CONFIGURED:
             assert page.get_by_role("button", name="Continue with Google").bounding_box()["height"] >= 48
+            expect(page.get_by_role("button", name="Continue with Google")).to_be_disabled()
+            page.get_by_role("checkbox").check()
             page.get_by_role("button", name="Continue with Google").click()
             page.wait_for_url(API + "/auth/v1/authorize**")
             req = urlsplit(routes[-1])
@@ -113,5 +115,3 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Sign out", exact=True).click()
         expect(page).to_have_url(BASE + "/account")
     print(f"Landing and account passed at phone and desktop widths (mock auth: {CONFIGURED}).")
-
-
