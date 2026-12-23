@@ -53,3 +53,19 @@ export function applyWorkspaceRecovery(progress: Record<string, Progress>, recov
   }
   return { progress: next, count: add.length }
 }
+
+// Dry-run the same recovery path in memory without touching browser storage.
+export function verifyWorkspaceBackup(text: string) {
+  const backup = readWorkspaceRecovery(text)
+  const restored = applyWorkspaceRecovery({}, backup, new Date().toISOString())
+  for (const record of backup.records) {
+    const copy = restored.progress[record.id]
+    if (!copy || copy.notes !== record.notes ||
+        JSON.stringify(copy.stepsDone) !== JSON.stringify(record.stepsDone) ||
+        copy.draft?.practiceSource?.html !== record.practiceSource?.html ||
+        copy.draft?.practiceSource?.css !== record.practiceSource?.css) {
+      throw new Error('This workspace could not be recovered. Keep your original data.')
+    }
+  }
+  return backup
+}

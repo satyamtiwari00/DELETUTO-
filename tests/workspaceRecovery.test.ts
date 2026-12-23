@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getChallenge } from '../src/data'
-import { applyWorkspaceRecovery, MAX_BACKUP_BYTES, planRecovery, readWorkspaceRecovery } from '../src/lib/workspaceRecovery'
+import { applyWorkspaceRecovery, MAX_BACKUP_BYTES, planRecovery, verifyWorkspaceBackup, readWorkspaceRecovery } from '../src/lib/workspaceRecovery'
 import type { Progress } from '../src/types'
 
 const id = 'study-checklist-web'
@@ -37,4 +37,10 @@ describe('local workspace recovery', () => {
     expect(again.count).toBe(0)
     expect(again.progress[id]).toBe(existing[id])
   })
+})
+
+it('checks a recovery in memory with notes, steps and code', () => {
+  const practiceSource = { html: '<p>Test</p>', css: 'p{color:green}' }
+  const file = JSON.stringify({ v: 1, progress: { [id]: { ...source, draft: { practiceSource } } } })
+  expect(verifyWorkspaceBackup(file).records).toEqual([{ id, notes: source.notes, stepsDone: [step], practiceSource }])
 })
