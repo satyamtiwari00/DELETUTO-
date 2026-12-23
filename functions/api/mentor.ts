@@ -101,7 +101,8 @@ export async function onRequest(context: Context & {waitUntil?: (work: Promise<u
   const db = context.env.MENTOR_LIMITS
   if (context.request.method === 'POST' && db && context.waitUntil) {
     const status = response.status
-    const field = status === 429 ? 'limited' : status >= 500 ? 'errors' : status >= 400 ? 'rejected' : 'replies'
+    const quota = status === 429 && ((await response.clone().json().catch(() => null)) as {error?:string}|null)?.error === 'daily_quota'
+    const field = quota ? 'quota' : status === 429 ? 'limited' : status >= 500 ? 'errors' : status >= 400 ? 'rejected' : 'replies'
     context.waitUntil(db.prepare(`INSERT INTO mentor_daily(day,${field}) VALUES(date('now'),?) ON CONFLICT(day) DO UPDATE SET ${field}=${field}+1`).bind(1).run().catch(() => console.warn('metric_unavailable')))
   }
   return response

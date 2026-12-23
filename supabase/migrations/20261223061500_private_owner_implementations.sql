@@ -1,0 +1,26 @@
+-- Keep elevated implementations outside the exposed REST schema.
+grant usage on schema doloop_ops to anon,authenticated;
+alter function public.doloop_access() set schema doloop_ops;
+create function public.doloop_access() returns text language sql security invoker set search_path='' as $$ select doloop_ops.doloop_access() $$;
+revoke all on function public.doloop_access() from public,anon,authenticated;
+grant execute on function public.doloop_access() to authenticated;
+revoke all on function doloop_ops.doloop_access() from public,anon,authenticated;
+grant execute on function doloop_ops.doloop_access() to authenticated;
+alter function public.doloop_admin(text,text,text,integer) set schema doloop_ops;
+create function public.doloop_admin(op text default 'read',subject text default '',val text default '',page_no integer default 0) returns jsonb language sql security invoker set search_path='' as $$ select doloop_ops.doloop_admin($1,$2,$3,$4) $$;
+revoke all on function public.doloop_admin(text,text,text,integer) from public,anon,authenticated;
+grant execute on function public.doloop_admin(text,text,text,integer) to authenticated;
+revoke all on function doloop_ops.doloop_admin(text,text,text,integer) from public,anon,authenticated;
+grant execute on function doloop_ops.doloop_admin(text,text,text,integer) to authenticated;
+alter function public.doloop_feedback(text,text) set schema doloop_ops;
+create function public.doloop_feedback(kind text,message text) returns void language sql security invoker set search_path='' as $$ select doloop_ops.doloop_feedback($1,$2) $$;
+revoke all on function public.doloop_feedback(text,text) from public,anon,authenticated;
+grant execute on function public.doloop_feedback(text,text) to authenticated;
+revoke all on function doloop_ops.doloop_feedback(text,text) from public,anon,authenticated;
+grant execute on function doloop_ops.doloop_feedback(text,text) to authenticated;
+alter function public.doloop_public_copy() set schema doloop_ops;
+create function public.doloop_public_copy() returns jsonb language sql security invoker set search_path='' as $$ select doloop_ops.doloop_public_copy() $$;
+revoke all on function public.doloop_public_copy() from public,anon,authenticated;
+grant execute on function public.doloop_public_copy() to anon,authenticated;
+revoke all on function doloop_ops.doloop_public_copy() from public,anon,authenticated;
+grant execute on function doloop_ops.doloop_public_copy() to anon,authenticated;

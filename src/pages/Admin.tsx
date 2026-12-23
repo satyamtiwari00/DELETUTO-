@@ -7,7 +7,7 @@ import { freePaths } from '../lib/freePaths'
 import { webTasks } from '../lib/webPilot'
 import './admin.css'
 
-type Daily = {day:string;replies:number;limited:number;rejected:number;errors:number}
+type Daily = {day:string;replies:number;limited:number;rejected:number;errors:number;quota:number}
 type Report = {
   total:number;recent:number;blocked:number;drafts:number;revised:number;open:number
   people:{id:string;email:string;verified:boolean;seen:string|null;owner:boolean;blocked:boolean}[]
@@ -139,7 +139,7 @@ function Console() {
       {r.inbox.map(t=><article key={t.id}><strong>{t.category} · {t.resolved?'Resolved':'Open'}</strong><p>{date(t.stamp)}</p><p style={{whiteSpace:'pre-wrap'}}>{t.body}</p><button disabled={busy} onClick={()=>void change(t.resolved?'reopen':'resolve',t.id)}>{t.resolved?'Reopen':'Resolve'}</button></article>)}</section>}
     {section==='Security' && <>
       <section><h2>Mentor traffic</h2><p>20 requests per IP per five-minute window. Daily response counts in UTC since monitoring began. Limits and rejected requests can include normal retries. These are not provider credits or confirmed attacks.</p>
-      {!daily ? <p>Traffic unavailable. Refresh to retry.</p> : !daily.length ? <p>No recorded responses in seven days.</p> : daily.map(d=><div className="ops-row" key={d.day}><strong>{d.day}</strong><span>{d.replies} replies · {d.limited} limited · {d.rejected} rejected · {d.errors} errors</span></div>)}</section>
+      {!daily ? <p>Traffic unavailable. Refresh to retry.</p> : !daily.length ? <p>No recorded responses in seven days.</p> : daily.map(d=><div className="ops-row" key={d.day}><strong>{d.day}</strong><span>{d.replies} replies · {d.quota} daily quota denials · {d.limited} limited · {d.rejected} rejected · {d.errors} errors</span></div>)}</section>
       <section><h2>Recent admin changes</h2>{!r.logs.length && <p>No changes yet.</p>}{r.logs.map((l,i)=><div className="ops-row" key={i}><strong>{l.action} · {l.target}</strong><span>{date(l.stamp)}</span></div>)}</section>
     </>}
     {section==='Recovery' && <section><h2>Local workspace recovery</h2><p>Export your own data in Settings, then choose the JSON file to test recovery in memory. Existing workspaces are skipped. This does not restore attachments, conversations or assessment history.</p><Link className="ops-primary" to="/settings#your-data">Open backup tools</Link>

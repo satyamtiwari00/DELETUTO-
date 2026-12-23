@@ -15,7 +15,7 @@ export async function onRequest({request,env}: {request:Request;env:Env}) {
       method:'POST',redirect:'error',headers:{authorization:token,apikey:key,'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)
     })
     if(!r.ok || await r.json()!=='owner') return fail(403)
-    const rows=await env.MENTOR_LIMITS.prepare("SELECT day,replies,limited,rejected,errors FROM mentor_daily WHERE day >= date('now','-6 days') ORDER BY day DESC").all()
+    const rows=await env.MENTOR_LIMITS.prepare("SELECT day,replies,limited,rejected,errors,quota FROM mentor_daily WHERE day >= date('now','-6 days') ORDER BY day DESC").all()
     return Response.json(rows.results,{headers})
   } catch { return fail(503) }
 }
