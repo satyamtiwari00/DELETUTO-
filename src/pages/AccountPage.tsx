@@ -27,9 +27,8 @@ export default function AccountPage() {
 
   return <div className="auth-page">
     <header className="auth-header">
-      <Link to="/" className="auth-home" aria-label="DOLOOP home">
-        <DoloopMark />
-        DOLOOP
+      <Link to="/" className="auth-home" aria-label="DELETUTO home">
+        <DoloopMark full />
       </Link>
     </header>
     <main className="auth-content" aria-labelledby="account-title">
@@ -38,7 +37,7 @@ export default function AccountPage() {
       {status === 'loading' && <p role="status" className="auth-notice">Checking your session…</p>}
       {status === 'unavailable' && <p role="status" className="auth-notice">Account sign-in is not configured for this deployment yet.</p>}
       {status === 'signed-out' && <label className="my-3 block max-w-sm text-sm">
-        <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> I agree to the Terms and allow DOLOOP to use my Google name, email and profile picture for my account. If under 18, I have parent or guardian permission.
+        <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> I agree to the Terms and allow DELETUTO to use my Google name, email and profile picture for my account. If under 18, I have parent or guardian permission.
       </label>}
       {status === 'signed-out' && <button type="button" className="auth-google" disabled={busy || !agreed} aria-busy={busy} onClick={connect}>
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
@@ -57,7 +56,7 @@ export default function AccountPage() {
       <Link to="/explore">Explore free learning paths without an account</Link>
       <p>Read the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
       <p>Signing in does not sync practice or hide it on a shared browser.</p>
-      <a href={supportMail('DOLOOP sign-in help')}>Need help signing in?</a>
+      <a href={supportMail('DELETUTO sign-in help')}>Need help signing in?</a>
     </footer>
   </div>
 }

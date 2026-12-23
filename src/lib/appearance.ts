@@ -7,7 +7,7 @@ export function readTheme(value: string | null): Theme {
 }
 
 export function getTheme(): Theme {
-  try { return readTheme(localStorage.getItem(THEME_KEY)) } catch { return 'dark' }
+  try { return readTheme(localStorage.getItem(THEME_KEY) ?? 'light') } catch { return 'light' }
 }
 
 export function resolveTheme(theme: Theme, systemDark: boolean): 'dark' | 'light' {

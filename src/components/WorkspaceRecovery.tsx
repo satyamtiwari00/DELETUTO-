@@ -43,8 +43,8 @@ export function WorkspaceRecovery() {
 
   return <section aria-labelledby="recovery-heading" className="mt-6 space-y-3 border-t border-ink-line pt-5">
     <h3 id="recovery-heading" className="text-base">Recover working notes and steps</h3>
-    <p className="text-sm text-text-2">Choose a DOLOOP JSON export (up to 2 MiB). Preview before saving. Nothing is uploaded.</p>
-    <p className="text-sm text-text-2">This recovers notes, steps and local HTML/CSS drafts into workspaces you have not started in this browser. It does not restore submission drafts, submitted versions, evaluations, journals, evidence files, mentor chats or preferences. Close other DOLOOP tabs before recovering.</p>
+    <p className="text-sm text-text-2">Choose a DELETUTO JSON export (up to 2 MiB). Preview before saving. Nothing is uploaded.</p>
+    <p className="text-sm text-text-2">This recovers notes, steps and local HTML/CSS drafts into workspaces you have not started in this browser. It does not restore submission drafts, submitted versions, evaluations, journals, evidence files, mentor chats or preferences. Close other DELETUTO tabs before recovering.</p>
     <label className="block text-sm text-text">
       <span className="mb-2 block">Choose a backup file</span>
       <input type="file" accept=".json,application/json" className="block w-full min-w-0 max-w-full text-sm"

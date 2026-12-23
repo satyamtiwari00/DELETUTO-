@@ -82,7 +82,7 @@ export function EvidenceFiles({ challenge, version, editable = false, onBusy }: 
   }
   return <section aria-labelledby={heading} className="mt-4 space-y-3">
     <h3 id={heading} className="text-base font-medium text-text">Project evidence files</h3>
-    <p className="text-sm leading-6 text-text-3">Files stay in this browser. DOLOOP does not send them to an AI service or server, or grade their contents.</p>
+    <p className="text-sm leading-6 text-text-3">Files stay in this browser. DELETUTO does not send them to an AI service or server, or grade their contents.</p>
     {editable && <div className="space-y-2">
       <label htmlFor={input} className="block text-sm font-medium text-text">Add screenshots or PDFs</label>
       <p id={`${input}-help`} className="text-xs leading-5 text-text-3">Up to three files, 4 MB each. PNG, JPEG, WebP or PDF. Removing a draft file does not change earlier submissions.</p>

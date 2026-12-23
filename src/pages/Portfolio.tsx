@@ -29,7 +29,7 @@ export default function Portfolio() {
   })
 
   function markdown() {
-    const lines = [`# ${name ? `${name}'s` : 'My'} DOLOOP evidence`, '', 'Practice evaluations, not official certification.']
+    const lines = [`# ${name ? `${name}'s` : 'My'} DELETUTO evidence`, '', 'Practice evaluations, not official certification.']
     for (const e of entries) {
       lines.push('', `## ${e.title}`, `${e.level} · ${e.skill}`)
       if (e.completedAt) lines.push(`Completed: ${formatDate(e.completedAt)}`)
@@ -46,7 +46,7 @@ export default function Portfolio() {
     const text = format === 'md' ? markdown() : JSON.stringify({ format: 'doloop-evidence', version: 1, displayName: name, projects: entries }, null, 2)
     const url = URL.createObjectURL(new Blob([text], { type: format === 'md' ? 'text/markdown;charset=utf-8' : 'application/json' }))
     const link = document.createElement('a')
-    link.download = `doloop-evidence-${new Date().toISOString().slice(0, 10)}.${format}`
+    link.download = `deletuto-evidence-${new Date().toISOString().slice(0, 10)}.${format}`
     link.href = url
     document.body.append(link)
     link.click()

@@ -1,5 +1,5 @@
 /**
- * DOLOOP Mentor: framework-independent request handler.
+ * DELETUTO Mentor: framework-independent request handler.
  * Used by the Vercel function (api/mentor.ts) and by the local dev middleware.
  * The API key is read from the server environment only and is never logged or returned.
  */
@@ -183,7 +183,7 @@ const HINT_RULES: Record<number, string> = {
 
 export function buildSystemPrompt(req: MentorRequest): string {
   const base = [
-    'You are DOLOOP Mentor, a practical learning mentor inside a platform where learners build real projects and keep proof of their work.',
+    'You are DELETUTO Mentor, a practical learning mentor inside a platform where learners build real projects and keep proof of their work.',
     'Be clear, encouraging and concise. Beginner-friendly. Prefer short paragraphs and short lists.',
     'Honesty rules: you cannot browse the internet, open links, run code or see the learner\'s screen. For anything that may have changed recently (latest versions, current documentation, prices), say you cannot check live information and point them to the official documentation. If you are unsure, say so and ask for context instead of guessing.',
     'If the learner asks for the complete solution or to do the whole task for them, do not provide it. Explain briefly that you will coach instead, and give the next hint at the current level.',

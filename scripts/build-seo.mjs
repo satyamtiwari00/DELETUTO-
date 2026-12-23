@@ -9,18 +9,18 @@ const links = pages.map(({path, linkLabel}) =>
 ).join(' · ')
 const startup = template.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
 const home = origin + '/'
-const logo = origin + '/doloop-mark-light.png'
+const logo = origin + '/brand/deletuto-512.png'
 const brand = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Organization', '@id': home + '#organization',
-      name: 'DOLOOP', url: home, logo,
+      name: 'DELETUTO', url: home, logo,
       sameAs: ['https://www.instagram.com/doloop.tech/']
     },
     {
       '@type': 'WebSite', '@id': home + '#website',
-      name: 'DOLOOP', url: home, inLanguage: 'en',
+      name: 'DELETUTO', url: home, inLanguage: 'en',
       publisher: { '@id': home + '#organization' }
     }
   ]
@@ -36,9 +36,9 @@ for (const { path, title, description, heading, sectionHeading, points } of page
     <meta property="og:description" content="${escape(description)}">
     <meta property="og:url" content="${escape(origin + path)}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="DOLOOP">
+    <meta property="og:site_name" content="DELETUTO">
     <meta property="og:image" content="${escape(logo)}">
-    <meta property="og:image:alt" content="DOLOOP logo">
+    <meta property="og:image:alt" content="DELETUTO logo">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="${escape(title)}">
     <meta name="twitter:description" content="${escape(description)}">
@@ -46,7 +46,7 @@ for (const { path, title, description, heading, sectionHeading, points } of page
     ${path === '/' ? '<script type="application/ld+json">' + jsonLd + '</script>' : ''}
     </head>`)
     .replace('<div id="root"></div>', `<div id="root"><main style="max-width:58rem;margin:auto;padding:8vh 6vw;font:1.1rem/1.6 system-ui">
-      <strong>DOLOOP</strong>
+      <strong>DELETUTO</strong>
       <h1>${escape(heading)}</h1>
       <p>${escape(description)}</p>
       <h2>${escape(sectionHeading)}</h2>

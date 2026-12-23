@@ -7,7 +7,7 @@ export function RouteMetadata() {
   useEffect(() => {
     const path = pathname.replace(/\/+$/, '') || '/'
     const page = seo.pages.find(candidate => candidate.path === path)
-    document.title = page?.title ?? 'DOLOOP | Practice Workspace'
+    document.title = page?.title ?? 'DELETUTO | Practice Workspace'
     const setMeta = (name: string, content: string) => {
       let element = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
       if (!element) {
@@ -17,7 +17,7 @@ export function RouteMetadata() {
       }
       element.content = content
     }
-    setMeta('description', page?.description ?? 'Practice skills and manage your learning progress in DOLOOP.')
+    setMeta('description', page?.description ?? 'Practice skills and manage your learning progress in DELETUTO.')
     setMeta('robots', page && location.origin === seo.origin ? 'index, follow' : 'noindex, follow')
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!page) { canonical?.remove(); return }

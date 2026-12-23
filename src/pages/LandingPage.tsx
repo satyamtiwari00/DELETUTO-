@@ -1,7 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { LandingIntro } from '../components/LandingIntro'
 import { useLandingMotion } from '../lib/useLandingMotion'
 import { DoloopMark } from '../components/DoloopMark'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
@@ -33,65 +32,58 @@ const before = '<div class="nav-toggle" onclick="openMenu()">\n  Menu\n</div>'
 const after = '<button type="button" aria-expanded="false" aria-controls="drawer">\n  Menu\n</button>'
 
 export default function LandingPage() {
+  const [revised, setRevised] = useState(false)
   const landing = useRef<HTMLDivElement>(null)
   useLandingMotion(landing)
   return <div className="land-root" ref={landing}>
-    <LandingIntro />
     <span className="land-viewport-measure" aria-hidden="true" />
     <a className="land-skip" href="#main-content">Skip to content</a>
     <header className="land-header">
       <div className="land-container land-bar">
-        <Link className="land-wordmark" to="/" aria-label="DOLOOP home">
-          <DoloopMark />
-          DOLOOP
+        <Link className="land-wordmark" to="/" aria-label="DELETUTO home">
+          <DoloopMark full />
         </Link>
         <nav aria-label="Primary">
-          <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Challenges</a>
+          <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Example</a>
         </nav>
-        <div className="land-account-links"><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Start practicing</Link></div>
+        <div className="land-account-links"><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>
       <section className="land-container land-hero" aria-labelledby="land-heading">
         <div className="land-hero-copy">
-          <p className="land-kicker">Learn less passively. Build more independently.</p>
-          <h1 id="land-heading">Stop watching.<br />Start building.</h1>
-          <p className="land-intro">Build practical skills in web development, communication and UI/UX design. Practice real tasks, receive focused feedback, and build proof of your progress.</p>
+          <p className="land-kicker">Independent practice for beginners</p>
+          <h1 id="land-heading">Beyond tutorials.<br /><span>Build it yourself.</span></h1>
+          <p className="land-intro">Try a real task in web development, communication or UI/UX design. Get feedback, revise your work and save both versions.</p>
           <div className="land-actions">
-            <Link className="land-button" to="/account">Start practicing <ArrowRight size={18} aria-hidden /></Link>
+            <Link className="land-button" to="/app">Start practicing <ArrowRight size={18} aria-hidden /></Link>
             <Link className="land-button land-button-secondary" to="/challenges">Explore challenges</Link>
           </div>
         </div>
-        <figure className="land-preview">
-          <figcaption className="land-preview-caption">Example practice workspace</figcaption>
-          <div className="land-preview-lid">
-            <div className="land-preview-camera" aria-hidden="true" />
-            <div className="land-preview-screen">
-              <div className="land-preview-toolbar"><span>DOLOOP / Web Development / Level 1</span><strong>Accessible Navigation Drawer</strong><span>Sample draft</span></div>
-              <div className="land-preview-panes">
-                <div className="land-preview-brief">
-                  <span className="land-preview-label">Challenge brief</span>
-                  <strong>Accessible Navigation Drawer</strong>
-                  <p>Build a keyboard-navigable mobile drawer. Keep focus inside it while open and return focus to the trigger on Escape.</p>
-                  <p className="land-preview-criterion"><CircleCheck size={16} aria-hidden /> State uses aria-expanded</p>
-                  <p className="land-preview-criterion"><CircleCheck size={16} aria-hidden /> Escape restores focus</p>
+        <aside className="draft-example" aria-label="Communication example">
+          <div className="draft-sheet">
+            <div className="draft-caption"><PencilLine size={17} aria-hidden /> Communication example</div>
+            <h2>Ask for a project review</h2>
+            <div className="draft-tabs" role="group" aria-label="Compare drafts">
+              <button type="button" aria-pressed={!revised} onClick={() => setRevised(false)}>First draft</button>
+              <button type="button" aria-pressed={revised} onClick={() => setRevised(true)}>Revision</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <blockquote>{revised ? '“Could you review the sign-up form by Friday at 3 pm and flag any unclear labels?”' : '“Hey, could you take a look at my project when you have time?”'}</blockquote>
+              <div className="draft-note">
+                {revised ? <CircleCheck size={18} aria-hidden /> : <MessageSquare size={18} aria-hidden />}
+                <div><strong>{revised ? 'What changed' : 'Feedback'}</strong>
+                  <p>{revised ? 'The reviewer knows which form to check, what to flag and when to reply.' : 'Which part needs a review? Name one thing to check and give a deadline.'}</p>
                 </div>
-                <div className="land-preview-editor">
-                  <div className="land-preview-editor-head"><span>drawer.js</span><span>Example revision</span></div>
-                  <pre><code><span>function</span>{' closeDrawer() {\n  drawer.hidden = true;\n  trigger.setAttribute(\'aria-expanded\', \'false\');\n  trigger.focus(); '}<em>// Return keyboard focus</em>{'\n}'}</code></pre>
-                  <div className="land-preview-check"><CircleCheck size={15} aria-hidden /> The trigger receives focus again.</div>
-                </div>
-                <div className="land-preview-hint"><span className="land-preview-label">Guided hint</span><p>What happens when a keyboard user presses Tab on the last link inside the open drawer?</p></div>
               </div>
             </div>
           </div>
-          <div className="land-preview-base" aria-hidden="true" />
-        </figure>
+        </aside>
       </section>
       <section className="land-band land-reveal" id="how-it-works" aria-labelledby="how-heading">
         <div className="land-container land-reveal-content">
           <p className="land-kicker">The Learning Loop</p>
-          <h2 id="how-heading">Learning is not complete until you can apply it independently.</h2>
+          <h2 id="how-heading">From a first attempt to work you can show.</h2>
           <ol className="land-loop">
             {steps.map(({ title, text, icon: Icon }, i) => <li key={title}>
               <div className="land-card-top"><span>Step {i + 1}</span><Icon size={19} aria-hidden /></div>
@@ -103,8 +95,8 @@ export default function LandingPage() {
       <section className="land-band land-band-flat land-reveal" id="skills" aria-labelledby="paths-heading">
         <div className="land-container land-reveal-content">
           <div className="land-section-head">
-            <div><p className="land-kicker">Practice Domains</p><h2 id="paths-heading">Skills built through doing</h2></div>
-            <p>Three free learning paths are available now; more skills are coming soon.</p>
+            <div><p className="land-kicker">Practice paths</p><h2 id="paths-heading">What do you want to practice?</h2></div>
+            <p>Start with a small task in one of three pilot paths.</p>
           </div>
           <div className="land-domain-grid">
             {domains.map(({ name, text, route, label }) => <article key={name}>
@@ -116,7 +108,7 @@ export default function LandingPage() {
       </section>
       <section className="land-band land-reveal" id="demonstration" aria-labelledby="evidence-heading">
         <div className="land-container land-reveal-content">
-          <p className="land-kicker">Real Practice Evidence</p>
+          <p className="land-kicker">Web development example</p>
           <h2 id="evidence-heading">See how one challenge turns into saved proof.</h2>
           <div className="land-evidence">
             <article><div className="land-card-top"><h3>1. First attempt</h3><span className="land-chip land-chip-warning">Needs revision</span></div>
@@ -130,17 +122,17 @@ export default function LandingPage() {
       </section>
       <section className="land-band land-band-flat land-final land-reveal" aria-labelledby="start-heading">
         <div className="land-container land-reveal-content">
-          <h2 id="start-heading">Your next skill starts with your first attempt.</h2>
-          <Link className="land-button" to="/account">Start your first challenge <ArrowRight size={18} aria-hidden /></Link>
+          <h2 id="start-heading">What can you build on your own?</h2>
+          <Link className="land-button" to="/level-1">Start your first challenge <ArrowRight size={18} aria-hidden /></Link>
         </div>
       </section>
     </main>
-    <footer className="land-footer" aria-label="DOLOOP footer">
+    <footer className="land-footer" aria-label="DELETUTO footer">
       <div className="land-container">
         <div className="land-footer-grid">
           <div className="land-footer-brand">
-            <Link className="land-wordmark" to="/" aria-label="DOLOOP home"><DoloopMark />DOLOOP</Link>
-            <p>Learn by doing. Build practical skills, revise your work, and keep proof of what you can do.</p>
+            <Link className="land-wordmark" to="/" aria-label="DELETUTO home"><DoloopMark full /></Link>
+            <p>Try a task. Improve your draft. Show what changed.</p>
           </div>
           <nav aria-label="Product" className="land-footer-links">
             <h2>Product</h2>
@@ -151,14 +143,14 @@ export default function LandingPage() {
           </nav>
           <nav aria-label="Support" className="land-footer-links">
             <h2>Support</h2>
-            <a href="/about">About DOLOOP</a>
-            <a href="/contact">Contact DOLOOP</a>
+            <a href="/about">About DELETUTO</a>
+            <a href="/contact">Contact DELETUTO</a>
             <a href="/pricing">Pricing</a>
             <a href="/refunds">Refunds and cancellations</a>
-            <a href={supportMail('DOLOOP help request')}>Help and support</a>
-            <a href={supportMail('DOLOOP feedback')}>Send feedback</a>
-            <a href={supportMail('DOLOOP bug report')}>Report a bug</a>
-            <a href={supportMail('DOLOOP partnership inquiry')}>Partnership inquiries</a>
+            <a href={supportMail('DELETUTO help request')}>Help and support</a>
+            <a href={supportMail('DELETUTO feedback')}>Send feedback</a>
+            <a href={supportMail('DELETUTO bug report')}>Report a bug</a>
+            <a href={supportMail('DELETUTO partnership inquiry')}>Partnership inquiries</a>
           </nav>
           <div className="land-footer-links">
             <h2>Contact</h2>
@@ -170,7 +162,7 @@ export default function LandingPage() {
             <a href="/font-licenses.html">Font licenses</a>
           </div>
         </div>
-        <div className="land-footer-bottom"><span>© 2026 DOLOOP</span><span>Practical learning, one project at a time.</span></div>
+        <div className="land-footer-bottom"><span>© 2026 DELETUTO</span><span>Beyond tutorials. Build it yourself.</span></div>
       </div>
     </footer>
   </div>

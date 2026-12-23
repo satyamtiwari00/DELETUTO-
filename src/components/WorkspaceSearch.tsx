@@ -45,7 +45,7 @@ export default function WorkspaceSearch({ onClose }: { onClose: () => void }) {
   }, [progress])
   const hasQuery = !!query.trim()
   const results = searchWorkspace(hasQuery ? entries : [...saved.slice(0, 4), ...shortcuts], query)
-  return <ShellDialog label="Search DOLOOP" onClose={onClose} className="inset-x-0 top-[min(14dvh,8rem)] mx-auto max-h-[74dvh] w-[min(38rem,calc(100vw-1.5rem))] max-w-none rounded-panel p-0 shadow-2xl">
+  return <ShellDialog label="Search DELETUTO" onClose={onClose} className="inset-x-0 top-[min(14dvh,8rem)] mx-auto max-h-[74dvh] w-[min(38rem,calc(100vw-1.5rem))] max-w-none rounded-panel p-0 shadow-2xl">
     <div className="flex max-h-[74dvh] flex-col">
       <div className="flex items-center gap-3 border-b border-ink-line px-4 focus-within:border-accent">
         <Search size={19} className="shrink-0 text-text-3" aria-hidden />

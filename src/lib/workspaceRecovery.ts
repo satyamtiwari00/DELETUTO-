@@ -11,8 +11,8 @@ const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v ===
 export function readWorkspaceRecovery(text: string): WorkspaceRecovery {
   if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('This file is over the 2 MiB limit.')
   let root: unknown
-  try { root = JSON.parse(text) } catch { throw new Error('Choose a valid DOLOOP JSON export.') }
-  if (!object(root) || root.v !== 1 || !object(root.progress)) throw new Error('Choose a version 1 DOLOOP JSON export.')
+  try { root = JSON.parse(text) } catch { throw new Error('Choose a valid DELETUTO JSON export.') }
+  if (!object(root) || root.v !== 1 || !object(root.progress)) throw new Error('Choose a version 1 DELETUTO JSON export.')
   const projects = Object.entries(root.progress)
   if (projects.length > MAX_CHALLENGES) throw new Error('This file lists too many workspaces.')
   const records: Candidate[] = []

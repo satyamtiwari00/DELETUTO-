@@ -27,7 +27,7 @@ export function Bulletin() {
   const [hidden,hide] = useState('')
   if (!notice || hidden === notice) return null
   return <aside className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-ink-line p-4 text-sm">
-    <div className="min-w-0 whitespace-pre-wrap break-words"><strong>DOLOOP update</strong><p>{notice}</p></div>
+    <div className="min-w-0 whitespace-pre-wrap break-words"><strong>DELETUTO update</strong><p>{notice}</p></div>
     <button type="button" onClick={() => hide(notice)} className="p-2 underline">Dismiss</button>
   </aside>
 }

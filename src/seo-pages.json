@@ -3,10 +3,10 @@
   "pages": [
     {
       "path": "/",
-      "title": "DOLOOP | Practical Skill Building & Project Challenges",
+      "title": "DELETUTO | Hands-on Practice for Beginners",
       "description": "Build practical skills through hands-on projects in web development, communication and UI/UX design. Practice, get feedback, revise and save proof.",
-      "linkLabel": "DOLOOP",
-      "heading": "Stop watching. Start building.",
+      "linkLabel": "DELETUTO",
+      "heading": "Beyond tutorials. Build it yourself.",
       "sectionHeading": "How the learning loop works",
       "points": [
         "Attempt a real task from a realistic brief.",
@@ -16,7 +16,7 @@
     },
     {
       "path": "/web-pilot",
-      "title": "HTML & CSS Practice Projects for Beginners | DOLOOP",
+      "title": "HTML & CSS Practice Projects for Beginners | DELETUTO",
       "description": "Practice semantic HTML, CSS layouts and responsive design with five beginner challenges and a landing-page project. Check your code and revise.",
       "linkLabel": "Web Development Practice",
       "heading": "Free Web Development Path",
@@ -29,7 +29,7 @@
     },
     {
       "path": "/free-path/communication",
-      "title": "Communication Skills Practice & Projects | DOLOOP",
+      "title": "Communication Skills Practice & Projects | DELETUTO",
       "description": "Practice clear emails, concise updates, team discussions and project pitches. Build communication skills through practical tasks and self-assessment.",
       "linkLabel": "Communication Skills Practice",
       "heading": "Free Communication Path",
@@ -42,7 +42,7 @@
     },
     {
       "path": "/free-path/design",
-      "title": "UI/UX Design Practice & Beginner Projects | DOLOOP",
+      "title": "UI/UX Design Practice & Beginner Projects | DELETUTO",
       "description": "Practice mobile wireframes, accessible notices, visual hierarchy and usable forms. Build UI/UX design skills and revise your work with clear criteria.",
       "linkLabel": "UI/UX Design Practice",
       "heading": "Free UI/UX Design Path",

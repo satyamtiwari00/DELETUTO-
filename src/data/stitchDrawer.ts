@@ -31,5 +31,5 @@ export const stitchDrawer: Challenge = {
     { id: 'dialog', label: 'Named modal drawer', weight: 30, description: 'The drawer has dialog semantics and a useful accessible name. Focus starts inside it when open.', improvement: 'Name the dialog with aria-labelledby or aria-label and verify autofocus or programmed initial focus.' },
     { id: 'keyboard', label: 'Keyboard close and proof', weight: 40, description: 'Escape closes the drawer, focus returns to the opener, and the submission describes actual keyboard test results.', improvement: 'Repeat the test without touching the mouse, then record expected vs actual results for each key action.' },
   ],
-  tools: ['DOLOOP HTML/CSS draft and a browser', 'A local editor or trusted browser sandbox for running your JavaScript and testing focus'],
+  tools: ['DELETUTO HTML/CSS draft and a browser', 'A local editor or trusted browser sandbox for running your JavaScript and testing focus'],
 }

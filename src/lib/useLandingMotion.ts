@@ -15,7 +15,6 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
     const root = landing.current
     if (!root || !window.matchMedia) return
     const items = Array.from(root.querySelectorAll<HTMLElement>(TARGETS))
-    const preview = root.querySelector<HTMLElement>('.land-preview')
     const viewport = root.querySelector<HTMLElement>('.land-viewport-measure')
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const mobile = window.matchMedia('(max-width: 760px)')
@@ -29,7 +28,6 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
       frame = 0
       if (motion.matches) {
         items.forEach(item => ['--land-y', '--land-tilt', '--land-scale', '--land-opacity'].forEach(name => item.style.removeProperty(name)))
-        preview?.style.removeProperty('--land-lid')
         return
       }
       if (dirty) {
@@ -47,9 +45,6 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
         item.style.setProperty('--land-scale', next.scale.toFixed(4))
         item.style.setProperty('--land-opacity', next.opacity.toFixed(3))
       })
-      // The hero laptop leans back, then stands up as the visitor starts scrolling.
-      const open = Math.min(1, scroll / Math.max(1, height * 0.45))
-      preview?.style.setProperty('--land-lid', ((1 - open) * 18).toFixed(2) + 'deg')
     }
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
     const invalidate = () => { dirty = true; schedule() }

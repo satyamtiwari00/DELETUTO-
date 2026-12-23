@@ -35,7 +35,7 @@ export function SourceCheck({ saved, locked, evidence, onSave, onAppend }: {
   return <section className="space-y-4">
     <h2 className="text-base">Check one claim</h2>
     <p className="text-sm leading-6 text-text-2">Compare one claim from your script with an original source. Decide whether to keep, revise or drop it before editing the video.</p>
-    <p className="text-xs leading-5 text-text-3">This is your own check. DOLOOP does not open links, judge sources, or verify facts automatically. The log stays in this browser. If you add the summary to your draft and later request AI feedback, the summary may be sent to the mentor service.</p>
+    <p className="text-xs leading-5 text-text-3">This is your own check. DELETUTO does not open links, judge sources, or verify facts automatically. The log stays in this browser. If you add the summary to your draft and later request AI feedback, the summary may be sent to the mentor service.</p>
     {locked && <p className="text-sm text-text-2">The source check is read-only for this version.</p>}
     <form className="space-y-3" onSubmit={save}>
       {SOURCE_FIELDS.map(key => <label className="block text-sm text-text-2" key={key}>
