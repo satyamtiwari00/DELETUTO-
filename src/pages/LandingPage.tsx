@@ -163,6 +163,7 @@ export default function LandingPage() {
             <Link to="/settings#your-data">Data and privacy controls</Link>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms of Use</a>
+            <a href="/delete-account">Delete account</a>
             <a href="/font-licenses.html">Font licenses</a>
           </div>
         </div>
