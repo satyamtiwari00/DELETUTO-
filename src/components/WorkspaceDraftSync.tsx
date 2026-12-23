@@ -51,16 +51,27 @@ export function WorkspaceDraftSync({ challengeId, progress }: { challengeId: str
     const controller = new AbortController()
     running.current = controller
     setBusy(true); setError(''); setMessage('')
+    const timer = setTimeout(() => {
+      if (running.current !== controller) return
+      controller.abort()
+      setComparison(null)
+      setError('Sync timed out. Check the cloud copy again before saving. Your local work is unchanged.')
+      running.current = null
+      setBusy(false)
+    }, 20000)
     try { await operation(id, controller.signal) }
     catch (e) {
       if (controller.signal.aborted || owner.current !== id) return
       if (e instanceof WorkspaceSyncConflict) {
         setComparison(null)
         setError('The cloud copy changed on another device. Check it again before choosing what to keep.')
+      } else if (typeof e === 'object' && e && 'code' in e && e.code === '42501') {
+        setError('Cloud access was denied. Check your account in Settings. Your local draft is unchanged.')
       } else {
         setError('Could not reach your cloud draft. Your browser work was not replaced. Check your connection and try again.')
       }
     } finally {
+      clearTimeout(timer)
       if (running.current === controller) { running.current = null; setBusy(false) }
     }
   }
@@ -104,18 +115,22 @@ export function WorkspaceDraftSync({ challengeId, progress }: { challengeId: str
     })
   }
 
-  if (!doloopAuth) return null
+  if (!doloopAuth) return <Card as="section" className="my-4 p-4">
+    <h2 className="text-sm font-semibold">Workspace draft sync</h2>
+    <p role="status">Cloud sync is unavailable here. Your draft stays in this browser. Reload to retry.</p>
+  </Card>
   const allowed = account && canUseWorkspaceCloud(progress, account)
   const stale = comparison && !sameWorkspaceSnapshot(comparison.local, local)
   const match = comparison?.cloud && sameWorkspaceSnapshot(comparison.cloud.snapshot, local)
   return <Card as="section" className="my-4 space-y-2 p-4">
     <h2 className="text-sm font-semibold">Workspace draft sync</h2>
-    <p className="text-sm text-text-2">Copy working notes, checked steps and HTML/CSS drafts between browsers. Attachments, chats, submissions and scores stay in this browser.</p>
-    {!account && <Link className="inline-flex min-h-10 items-center text-sm text-accent hover:underline" to="/account">Sign in to sync</Link>}
+    <p className="text-sm text-text-2">Sync is manual. Copy working notes, checked steps and HTML/CSS drafts between browsers. Attachments, chats, submissions and scores stay in this browser.</p>
+    {!account && <Link className="inline-flex min-h-10 items-center text-sm text-accent hover:underline" to={`/account?workspace=${encodeURIComponent(challengeId)}`}>Sign in to sync</Link>}
     {account && !allowed && <p className="text-sm text-text-2">{progress?.workspaceCloudOwner && progress.workspaceCloudOwner !== account
       ? 'This browser draft is linked to a different account; it cannot be synced to this account.'
       : 'Sync is available while a draft is in progress or being revised.'}</p>}
     {allowed && <>
+      <p className="text-sm text-text-2">Signed in. Check the cloud copy first, then choose which version to keep.</p>
       <Button type="button" size="sm" onClick={compare} disabled={busy}>Check cloud draft</Button>
       {busy && <p role="status" className="text-sm text-text-2">Contacting your workspace…</p>}
       {comparison && <div className="space-y-2">

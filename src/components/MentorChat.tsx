@@ -14,7 +14,7 @@ const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
   { value: 'guide', label: 'Project guidance' },
 ]
 
-const MAX_CHARS = 2000
+const MAX_CHARS = 500
 
 export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: string; challenge?: Challenge; tall?: boolean }) {
   const { state, setChat, updateSettings } = useApp()
@@ -173,7 +173,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
         {!settings.demoMode && <label className="mb-2 block text-xs text-text-2">
-          <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process recent messages and challenge text when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+          <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process up to six recent messages and challenge text for coaching and safety checks when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
         </label>}
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea

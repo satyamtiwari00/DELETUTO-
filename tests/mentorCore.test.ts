@@ -12,7 +12,10 @@ const okBody = { mode: 'ask', language: 'en', hintLevel: 1, messages: [{ role: '
 const env = { NVIDIA_NIM_API_KEY: 'test-key-never-real' }
 
 const reply = (content: string, status = 200) =>
-  vi.fn(async () => new Response(JSON.stringify({ model: 'm', choices: [{ message: { content } }] }), { status }))
+  vi.fn(async (_url: unknown, init?: RequestInit) => {
+    const guard = JSON.parse(String(init?.body)).max_tokens === 32
+    return new Response(JSON.stringify({ model: 'm', choices: [{ message: { content: guard ? '{"allow":true}' : content } }] }), { status })
+  })
 
 describe('validateRequest', () => {
   it('accepts a normal request', () => expect(validateRequest(okBody).ok).toBe(true))

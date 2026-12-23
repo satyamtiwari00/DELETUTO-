@@ -3,7 +3,7 @@ import { getDomain } from '../../data'
 import { MentorError, type MentorErrorCode, type MentorProvider, type MentorRequestInput } from './types'
 
 const ENDPOINT = '/api/mentor'
-const MAX_HISTORY = 12
+const MAX_HISTORY = 6
 
 export function challengeContext(c: Challenge, domain: Domain | undefined = getDomain(c.domainId)) {
   return {
@@ -21,6 +21,7 @@ const CODE_MAP: Record<string, MentorErrorCode> = {
   daily_quota: 'daily_quota',
   rate_limited: 'rate_limited',
   upstream_rate_limited: 'rate_limited',
+  blocked: 'blocked',
   invalid_request: 'invalid_request',
   too_large: 'invalid_request',
   timeout: 'timeout',
@@ -69,7 +70,10 @@ export async function fetchMentorStatus(signal?: AbortSignal): Promise<boolean |
 export const serverProvider: MentorProvider = {
   id: 'server',
   async send(input: MentorRequestInput, signal) {
-    const history = input.history.slice(-MAX_HISTORY).map((m) => ({ role: m.role, content: m.content }))
+    const history = input.history
+      .filter((m, i, all) => m.role === 'assistant' || i === all.length - 1 || all[i + 1].role === 'assistant')
+      .slice(-MAX_HISTORY)
+      .map(m => ({ role: m.role, content: m.content.slice(0, m.role === 'user' ? 500 : 4000) }))
     const out = await postMentor(
       {
         mode: input.mode,
