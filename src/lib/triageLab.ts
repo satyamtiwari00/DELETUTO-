@@ -84,7 +84,7 @@ export function triageEvidence(runs: TriageRuns) {
   const latest = triageCount(runs.latest)
   const outcome = (r: TriageCaseResult) => !r.present ? 'No response' : casePassed(r) ? 'Correct' : !r.categoryOk && !r.priorityOk ? 'Both incorrect' : !r.categoryOk ? 'Wrong category' : 'Wrong priority'
   return [
-    'DOLOOP · Customer message check',
+    'DELETUTO · Customer message check',
     `First attempt: ${first}/${count}. Latest attempt: ${latest}/${count}. Attempts: ${runs.attempts}.`,
     ...triageCases.map((c, i) => `${c.id} (${c.name}): ${outcome(runs.baseline[i])} → ${outcome(runs.latest[i])}`),
     'This checks a pasted response on six fictional cases. It does not verify who produced the response.',
@@ -93,12 +93,12 @@ export function triageEvidence(runs: TriageRuns) {
 
 export function addTriageEvidence(existing: string, runs: TriageRuns) {
   // Mark generated text so reruns replace only the previous report, not learner notes.
-  const begin = '⟦ DOLOOP check starts ⟧'
-  const end = '⟦ DOLOOP check ends ⟧'
+  const begin = '⟦ DELETUTO check starts ⟧'
+  const end = '⟦ DELETUTO check ends ⟧'
   // Historical delimiters: recognize them on rerun rather than deleting saved evidence.
   const oldBegin = '⟦ दूलूप जाँच शुरू ⟧'
   const oldEnd = '⟦ दूलूप जाँच खत्म ⟧'
-  const pattern = new RegExp(`${begin}[\\s\\S]*?${end}|${oldBegin}[\\s\\S]*?${oldEnd}`, 'g')
+  const pattern = new RegExp(`${begin}[\\s\\S]*?${end}|${oldBegin}[\\s\\S]*?${oldEnd}|⟦ DOLOOP check starts ⟧[\\s\\S]*?⟦ DOLOOP check ends ⟧`, 'g')
   const notes = existing.replace(pattern, '').trim()
   const combined = [notes, `${begin}\n${triageEvidence(runs)}\n${end}`].filter(Boolean).join('\n\n')
   return combined.length <= EVIDENCE_LIMIT ? combined : null

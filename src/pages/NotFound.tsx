@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <ErrorState
       title="Page not found"
-      body="That address does not match any screen in DOLOOP."
+      body="That address does not match any screen in DELETUTO."
       action={<ButtonLink to="/" variant="primary">Back to overview</ButtonLink>}
     />
   )

@@ -286,7 +286,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         if (!count) return 0
         try {
           if (localStorage.getItem(KEY) !== lastSaved.current) {
-            return 'Saved data changed outside this tab. Close other DOLOOP tabs, reload, and preview the backup again.'
+            return 'Saved data changed outside this tab. Close other DELETUTO tabs, reload, and preview the backup again.'
           }
           const next = { ...current, progress }
           save(next)

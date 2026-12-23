@@ -31,7 +31,7 @@ function download(r:Report,d:Daily[]|null) {
   const payload = {generated:new Date().toISOString(), accounts:total, signedInLast7Days:recent,cloudRestricted:blocked,syncedDrafts:drafts,resavedDrafts:revised,openReports:open,activity,mentorUTC:d}
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
-  a.download='doloop-report-'+payload.generated.slice(0,10)+'.json'
+  a.download='deletuto-report-'+payload.generated.slice(0,10)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
@@ -43,7 +43,7 @@ export default function Admin() {
     return ()=>data.subscription.unsubscribe()
   },[])
   return <div className="ops">
-    <header><div><Link to="/app"><ArrowLeft size={16}/> DOLOOP</Link><span>Administration</span>
+    <header><div><Link to="/app"><ArrowLeft size={16}/> DELETUTO</Link><span>Administration</span>
       {account && <button onClick={()=>void signOutHere()}>Sign out</button>}</div></header>
     <main>{account === undefined ? <p role="status">Checking session…</p> : !account ?
       <section className="ops-lock"><ShieldCheck size={32}/><h1>Owner access</h1><p>Sign in with the owner account. From Overview, open Admin panel in the workspace footer.</p><Link className="ops-primary" to="/account">Sign in</Link></section>

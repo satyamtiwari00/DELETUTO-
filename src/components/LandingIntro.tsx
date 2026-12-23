@@ -12,7 +12,7 @@ function shouldPlay() {
   } catch { return false }
 }
 
-/** Laptop opens, the DOLOOP mark builds a page, then the camera moves into the screen. Once per visit. */
+/** Laptop opens, the DELETUTO mark builds a page, then the camera moves into the screen. Once per visit. */
 export function LandingIntro() {
   const [playing, setPlaying] = useState(shouldPlay)
   useEffect(() => {
@@ -32,7 +32,7 @@ export function LandingIntro() {
     <div className="intro-laptop" aria-hidden="true">
       <div className="intro-lid">
         <div className="intro-screen">
-          <div className="intro-brand"><DoloopMark /><span>DOLOOP</span></div>
+          <div className="intro-brand"><DoloopMark /><span>DELETUTO</span></div>
           <div className="intro-site"><i /><i /><i /><i /><i /><i /></div>
         </div>
       </div>

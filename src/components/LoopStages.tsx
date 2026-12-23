@@ -3,7 +3,7 @@ import { cn } from '../lib/utils'
 
 export const STAGES = ['Skill', 'Challenge', 'Build', 'Evaluate', 'Proof'] as const
 
-/** Which stage of the DOLOOP path a challenge is in. */
+/** Which stage of the DELETUTO path a challenge is in. */
 export function stageIndex(status: Status | 'not_started'): number {
   switch (status) {
     case 'not_started': return 1

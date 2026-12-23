@@ -55,6 +55,12 @@ describe('support triage practice', () => {
     const first = recordTriageRun(undefined, checked(JSON.stringify(correct.slice(0, 1))))
     const latest = recordTriageRun(first, checked(JSON.stringify(correct)))
     const appended = addTriageEvidence(original, first)!
+    const legacy = appended.replaceAll('DELETUTO', 'DOLOOP')
+    const upgraded = addTriageEvidence(legacy, latest)!
+    expect(upgraded).toContain(original)
+    expect(upgraded).toContain('DELETUTO · Customer message check')
+    expect(upgraded).not.toContain('DOLOOP')
+    expect(upgraded).not.toContain('Latest attempt: 1/6')
     const replaced = addTriageEvidence(appended + '\nबाद का नोट', latest)!
     expect(replaced).toContain(original)
     expect(replaced).toContain('बाद का नोट')

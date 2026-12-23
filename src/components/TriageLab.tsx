@@ -104,7 +104,7 @@ export function TriageLab({ runs, evidence, locked, submitTo, onRun, onEvidence 
             </li>
           })}
         </ul>
-        <p className="text-xs leading-5 text-text-3">These results apply only to the six examples. DOLOOP does not verify who produced the response or whether your prompt works on other messages.</p>
+        <p className="text-xs leading-5 text-text-3">These results apply only to the six examples. DELETUTO does not verify who produced the response or whether your prompt works on other messages.</p>
         {!locked && <div className="flex flex-wrap items-center gap-2">
           <Button disabled={added || !merged} onClick={saveEvidence}>{added ? 'Results added to draft' : 'Add results to draft'}</Button>
           {added && <ButtonLink to={submitTo}>Open submission draft</ButtonLink>}

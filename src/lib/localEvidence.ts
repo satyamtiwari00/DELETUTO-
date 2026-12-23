@@ -6,7 +6,7 @@ const DB = 'doloop-evidence'
 const STORE = 'versions'
 export const ACCEPT = '.png,.jpg,.jpeg,.webp,.pdf'
 export const STORAGE_ERROR = 'This browser could not read or save evidence files.'
-export const QUOTA_ERROR = 'DOLOOP has reached its 60 MB local evidence limit in this browser.'
+export const QUOTA_ERROR = 'DELETUTO has reached its 60 MB local evidence limit in this browser.'
 type Kind = 'image/png' | 'image/jpeg' | 'image/webp' | 'application/pdf'
 export interface EvidenceFile { id: string; name: string; kind: Kind; blob: Blob }
 interface Slot { challenge: string; version: number; files: EvidenceFile[]; bytes: number }

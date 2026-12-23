@@ -1,9 +1,10 @@
-# DOLOOP
+# DELETUTO
 
-**Skill → Challenge → Build → Evaluate → Proof.**
-DOLOOP is an all-skills practical learning platform. Learners pick a skill, take a challenge with a visible rubric, build a project, get rubric-based feedback, revise, and keep the result as proof in a portfolio. It is not a chatbot and not a course catalogue.
+**Beyond tutorials. Build it yourself.**
 
-> Evaluations in DOLOOP are practice feedback against a visible rubric. They are **not** official certification and the app never says otherwise.
+Try a real task in web development, communication or UI/UX design. Check your draft, revise one detail and save both versions to show what changed. Practice feedback is not certification.
+
+See [Brand and release checklist](docs/deletuto.md) for the rollout and compatibility notes.
 
 ## What works today (MVP)
 
@@ -22,7 +23,7 @@ DOLOOP is an all-skills practical learning platform. Learners pick a skill, take
 
 Start at `/level-1`. Choose one of three first projects: **build a study checklist**, **write and test a support triage prompt**, or **design and test an event poster**. The goal is one complete loop: follow the steps, use a hint if needed, submit evidence, use the feedback to revise, then save one project to your portfolio. The Level 1 page links back to your current stage, including completed projects. Existing projects and browser storage are unchanged.
 
-Level 1 does not require a live DOLOOP AI mentor. Rule-based feedback checks the written submission and self-assessment; it does not run code, check external links, independently grade the artifact, or award a certificate. Progress is local to the current browser. The applied AI project needs access to a chat tool to run its prompt tests.
+Level 1 does not require a live DELETUTO AI mentor. Rule-based feedback checks the written submission and self-assessment; it does not run code, check external links, independently grade the artifact, or award a certificate. Progress is local to the current browser. The applied AI project needs access to a chat tool to run its prompt tests.
 
 To run the browser smoke check locally, start `npm run dev`, then run `python -m pip install playwright`, `python -m playwright install chromium`, and `python tests/browser/guided.py`. You can set `DOLOOP_TEST_URL` to target a preview build instead.
 
@@ -95,7 +96,7 @@ MentorChat → services/mentor ──POST──▶ api/mentor.ts → _lib/mentor
 
 1. Create a repository and push:
    ```bash
-   git init && git add -A && git commit -m "DOLOOP MVP"
+   git init && git add -A && git commit -m "DELETUTO MVP"
    git branch -M main
    git remote add origin https://github.com/<you>/doloop.git
    git push -u origin main

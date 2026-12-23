@@ -78,7 +78,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `doloop-data-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `deletuto-data-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -105,7 +105,7 @@ export default function SettingsPage() {
         </Card>
         {activeSection === 'appearance' && <Card className="p-4 sm:p-6" as="section">
           <h2 id="appearance" tabIndex={-1} className="scroll-mt-20 text-base">Appearance</h2>
-          <p className="mt-1 text-sm text-text-2">Choose how DOLOOP looks in this browser. System follows the device's theme.</p>
+          <p className="mt-1 text-sm text-text-2">Choose how DELETUTO looks in this browser. System follows the device's theme.</p>
           <fieldset className="mt-4">
             <legend className="sr-only">Color theme</legend>
             <div className="grid grid-cols-3 gap-2">
@@ -145,10 +145,10 @@ export default function SettingsPage() {
           <WorkspaceRecovery />
         </Card>}
 
-        <p className="text-[13px] leading-5 text-text-3">AI requests send the submitted text to the mentor service. DOLOOP evaluations are practice feedback against a visible rubric. They are not official certification. <a href="/privacy" className="text-accent underline">Privacy Policy</a> · <a href="/terms" className="text-accent underline">Terms</a></p>
+        <p className="text-[13px] leading-5 text-text-3">AI requests send the submitted text to the mentor service. DELETUTO evaluations are practice feedback against a visible rubric. They are not official certification. <a href="/privacy" className="text-accent underline">Privacy Policy</a> · <a href="/terms" className="text-accent underline">Terms</a></p>
         </div>
       </div>
-      <ConfirmDialog open={confirm} danger title="Delete DOLOOP browser data?" confirmLabel="Delete everything"
+      <ConfirmDialog open={confirm} danger title="Delete DELETUTO browser data?" confirmLabel="Delete everything"
         body="This removes your progress, notes, submissions, portfolio, pilot attempts, evidence files and mentor chats from this browser. Download the evidence files separately before deleting. This does not remove your cloud drafts."
         onCancel={() => setConfirm(false)} onConfirm={() => void deleteAll()} />
     </>

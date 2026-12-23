@@ -1507,7 +1507,7 @@
     "domainId": "software",
     "subskillId": "product-qa",
     "level": "Intermediate",
-    "context": "A classmate has built a study checklist. A teacher wants to know whether students can create tasks, mark tasks done, and recover progress after a reload. Use your Level 1 checklist prototype or any local checklist you have permission to test. The DOLOOP Try a study checklist demo is deliberately temporary, so do not assume persistence is required there.",
+    "context": "A classmate has built a study checklist. A teacher wants to know whether students can create tasks, mark tasks done, and recover progress after a reload. Use your Level 1 checklist prototype or any local checklist you have permission to test. The DELETUTO Try a study checklist demo is deliberately temporary, so do not assume persistence is required there.",
     "objective": "Run six practical test cases, compare actual and expected results, then write a reproducible handoff for the highest-priority issue or risk.",
     "estimatedMinutes": 40,
     "steps": [
@@ -1568,7 +1568,7 @@
       }
     ],
     "tools": [
-      "A local checklist prototype or the DOLOOP demo",
+      "A local checklist prototype or the DELETUTO demo",
       "Text editor"
     ]
   },
@@ -2129,7 +2129,7 @@
     "subskillId": "presentations",
     "level": "Advanced",
     "context": "Your school club needs a simple solution for missed announcements. You have two minutes to pitch one idea to a committee. They ask: How much effort will this take? What will you do if students ignore it?",
-    "objective": "Write a two-minute pitch, answer both questions, rehearse and revise. You may record privately; DOLOOP does not grade audio or delivery automatically.",
+    "objective": "Write a two-minute pitch, answer both questions, rehearse and revise. You may record privately; DELETUTO does not grade audio or delivery automatically.",
     "estimatedMinutes": 30,
     "steps": [
       {

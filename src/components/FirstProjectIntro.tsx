@@ -55,9 +55,9 @@ export function FirstProjectIntro() {
       <section aria-labelledby="start-title" className="rounded-card border border-ink-line bg-ink-card p-5 sm:p-8">
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_0.85fr]">
           <div className="min-w-0">
-            <Badge tone="teal">DOLOOP · First project</Badge>
+            <Badge tone="teal">DELETUTO · First project</Badge>
             <h1 id="start-title" className="mt-4 max-w-[22ch] text-[30px] font-semibold leading-tight tracking-tight sm:text-[44px]">Watched the tutorial? Now build something yourself.</h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-text-2 sm:text-base">Build your first project, test and improve it, then keep the proof. DOLOOP helps you put what you learned into practice.</p>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-text-2 sm:text-base">Build your first project, test and improve it, then keep the proof. DELETUTO helps you put what you learned into practice.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <ButtonLink to="/level-1" variant="primary" className="h-11">
                 Start Level 1 <ArrowRight size={16} aria-hidden />

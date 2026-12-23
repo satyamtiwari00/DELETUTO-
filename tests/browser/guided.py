@@ -80,5 +80,4 @@ with sync_playwright() as p:
     desktop.goto(BASE + "/level-1")
     expect(desktop.get_by_role("navigation", name="Main").get_by_role("link", name="Learning Paths")).to_be_visible()
     expect(desktop.get_by_role("link", name="Read project brief")).to_have_count(3)
-    print("DOLOOP Level 1 browser checks passed (390px and 1440px).")
-
+    print("DELETUTO Level 1 browser checks passed (390px and 1440px).")

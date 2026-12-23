@@ -64,7 +64,7 @@ export function checkDataPractice(exercise: Exercise, answers: Record<string, st
 }
 
 export function dataPracticeEvidence(mode: Exercise['mode'], count: number) {
-  return 'DOLOOP · Data practice check (' + mode + ')\n' + count + '/' + count +
+  return 'DELETUTO · Data practice check (' + mode + ')\n' + count + '/' + count +
     ' dataset checks passed in this browser. Checks cover the entered numbers and selection, not the submitted project or written reasoning.'
 }
 

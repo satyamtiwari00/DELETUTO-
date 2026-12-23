@@ -32,9 +32,8 @@ const groups = [
 
 function Logo({ iconOnly = false, onClick }: { iconOnly?: boolean; onClick?: () => void }) {
   return (
-    <Link to="/" onClick={onClick} className="flex h-10 items-center gap-2 text-[15px] font-semibold tracking-[0.08em]" aria-label="DOLOOP home">
-      <DoloopMark className="size-7" />
-      {!iconOnly && 'DOLOOP'}
+    <Link to="/" onClick={onClick} className="flex h-10 items-center gap-2 text-[15px] font-semibold tracking-[0.08em]" aria-label="DELETUTO home">
+      <DoloopMark full={!iconOnly} className={iconOnly ? 'size-7' : ''} />
     </Link>
   )
 }
@@ -53,7 +52,7 @@ function Sidebar({ compact = false, close, showSearch, showHelp }: { compact?: b
         className={cn('mb-3 flex min-h-11 shrink-0 items-center gap-2 rounded-control bg-text text-sm font-semibold text-ink-deep hover:bg-text-2', compact ? 'justify-center' : 'px-2.5')}>
         <Plus size={18} aria-hidden />{!compact && 'New Practice'}
       </Link>
-      <button type="button" aria-label="Search DOLOOP" title="Search DOLOOP (Ctrl or Command + K)" onClick={showSearch} className={cn('mb-4 flex min-h-11 shrink-0 items-center gap-2 rounded-control border border-ink-line bg-ink-card text-sm text-text-2 hover:bg-ink-hover', compact ? 'justify-center' : 'px-2.5')}>
+      <button type="button" aria-label="Search DELETUTO" title="Search DELETUTO (Ctrl or Command + K)" onClick={showSearch} className={cn('mb-4 flex min-h-11 shrink-0 items-center gap-2 rounded-control border border-ink-line bg-ink-card text-sm text-text-2 hover:bg-ink-hover', compact ? 'justify-center' : 'px-2.5')}>
         <Search size={17} className="shrink-0" aria-hidden />
         {!compact && <><span className="flex-1 text-left">Search</span><kbd aria-hidden className="hidden lg:inline rounded border border-ink-line px-1 text-[10px] text-text-3">Ctrl / ⌘ K</kbd></>}
       </button>
@@ -131,7 +130,7 @@ export function AppShell() {
   return (
     <div className={cn('min-h-screen lg:grid', compact ? 'lg:grid-cols-[64px_minmax(0,1fr)]' : 'lg:grid-cols-[248px_minmax(0,1fr)]')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-text focus:px-3 focus:py-2 focus:text-ink-deep">Skip to content</a>
-      <aside aria-label="DOLOOP sidebar" className={cn('no-print sticky top-0 hidden h-dvh min-h-0 flex-col border-r border-ink-line bg-ink-deep py-3 lg:flex', compact ? 'px-2' : 'px-3')}>
+      <aside aria-label="DELETUTO sidebar" className={cn('no-print sticky top-0 hidden h-dvh min-h-0 flex-col border-r border-ink-line bg-ink-deep py-3 lg:flex', compact ? 'px-2' : 'px-3')}>
         <div className={cn('mb-3 flex items-center', compact ? 'justify-center' : 'justify-between px-1')}>
           <Logo iconOnly={compact} />
           {!compact && <Button variant="ghost" size="sm" aria-label="Collapse sidebar" title="Collapse sidebar" onClick={toggleSidebar}><PanelLeftClose size={18} aria-hidden /></Button>}
@@ -146,7 +145,7 @@ export function AppShell() {
             {compact && <Button variant="ghost" size="sm" className="hidden lg:inline-flex" aria-label="Expand sidebar" title="Expand sidebar" onClick={toggleSidebar}><PanelLeft size={19} aria-hidden /></Button>}
             <span className="hidden truncate text-sm font-medium text-text-2 lg:block">{current}</span>
           </div>
-          <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Search DOLOOP" onClick={showSearch}><Search size={20} aria-hidden /></Button>
+          <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Search DELETUTO" onClick={showSearch}><Search size={20} aria-hidden /></Button>
         </header>
         {drawer && <ShellDialog label="Menu" onClose={() => setDrawer(false)} className="inset-y-0 left-0 h-dvh max-h-none w-[min(18rem,calc(100vw-2rem))] max-w-none border-y-0 border-l-0 bg-ink-deep p-0 shadow-2xl">
           <div className="flex h-full min-h-0 flex-col p-3">
@@ -170,7 +169,7 @@ export function AppShell() {
           </div>
           <div className="mt-4 border-t border-ink-line pt-3 text-sm text-text-2">
             <p>Contact us at <a className="break-all text-accent underline" href={supportMail()}>{SUPPORT_EMAIL}</a>.</p>
-            <div className="mt-2 flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DOLOOP help request')}>Contact support</a><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DOLOOP feedback')}>Send feedback</a><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DOLOOP bug report')}>Report a bug</a></div>
+            <div className="mt-2 flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DELETUTO help request')}>Contact support</a><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DELETUTO feedback')}>Send feedback</a><a className="inline-flex min-h-11 items-center text-accent" href={supportMail('DELETUTO bug report')}>Report a bug</a></div>
             <p className="mt-1 text-xs">Describe the issue without sharing passwords or private project data.</p>
           </div>
         </ShellDialog>}
@@ -178,7 +177,7 @@ export function AppShell() {
           <div role="alert" className="no-print flex items-start gap-3 border-b border-warn/40 bg-warn/10 px-4 py-3 text-sm sm:px-6 lg:px-8">
             <TriangleAlert size={16} className="mt-0.5 shrink-0 text-warn" aria-hidden />
             <p className="flex-1 text-text-2">
-              {storageIssue === 'corrupted' && 'Saved data could not be read, so DOLOOP started fresh. A backup of the unreadable data was kept in this browser.'}
+              {storageIssue === 'corrupted' && 'Saved data could not be read, so DELETUTO started fresh. A backup of the unreadable data was kept in this browser.'}
               {storageIssue === 'unavailable' && 'This browser is blocking local storage, so progress will not be saved after you close the tab.'}
               {storageIssue === 'write_failed' && 'Progress could not be saved to this browser (storage may be full or blocked). Export your data from Settings to keep a copy.'}
             </p>
@@ -191,11 +190,11 @@ export function AppShell() {
         </main>
         <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1280px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>© 2026 DOLOOP</span>
+            <span>© 2026 DELETUTO</span>
             <OwnerLink />
             <Link className="py-3 underline" to="/feedback">Feedback and bugs</Link>
-            <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP help request')}>Contact support</a>
-            <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DOLOOP feedback')}>Send feedback</a>
+            <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DELETUTO help request')}>Contact support</a>
+            <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DELETUTO feedback')}>Send feedback</a>
             {INSTAGRAM_URL && <a className="inline-flex min-h-11 items-center gap-2 hover:text-accent hover:underline" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><Instagram size={16} aria-hidden />Instagram</a>}
           </div>
         </footer>
