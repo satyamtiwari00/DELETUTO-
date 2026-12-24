@@ -42,6 +42,7 @@ with sync_playwright() as p:
         section = page.locator("#how-it-works")
         card = section.locator("li").first
         if reduced == "no-preference":
+            page.evaluate("window.scrollTo(0,0)")
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works li').style.getPropertyValue('--land-tilt')) > 0")
             card.evaluate("el => el.scrollIntoView({block: 'start', behavior: 'instant'})")
             page.wait_for_function("parseFloat(document.querySelector('#how-it-works li').style.getPropertyValue('--land-tilt')) === 0")

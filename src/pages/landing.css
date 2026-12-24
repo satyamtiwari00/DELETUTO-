@@ -174,3 +174,11 @@
 @media(max-width:760px){.land-root .land-hero{gap:1.1rem;padding-block:2.5rem 2rem}.land-root .land-hero h1{font-size:clamp(2rem,8.2vw,3rem)}.land-root .land-hero .land-actions a{width:auto}.land-laptop-caption{align-items:flex-start;flex-wrap:wrap}.land-laptop-stage{border-radius:8px}.land-hero-loop{gap:.25rem .45rem}.land-hero-loop>span{gap:.45rem}}
 @media(max-width:420px){.land-root .land-hero .land-actions{gap:.5rem}.land-root .land-hero .land-actions a{min-height:44px;font-size:.8rem;padding-inline:.7rem}.land-hero-loop{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.land-laptop-motion{transform:none!important;will-change:auto}.land-laptop-film,.land-laptop-replay{display:none!important}}
+/* On desktop, fit the whole opening in the first viewport rather than letting
+   the closed laptop sit below the fold. The larger hardware still fills tall screens. */
+@media(min-width:1000px){
+  .land-root .land-hero{padding-block:2rem 2.5rem;gap:1.05rem}
+  .land-root .land-hero-copy{gap:.8rem}
+  .land-root .land-hero h1{font-size:clamp(3rem,4.6vw,3.5rem)}
+  .land-laptop{width:min(100%,1000px,max(500px,calc((100svh - 405px) * 1.42)))}
+}
