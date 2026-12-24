@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Lightbulb, Loader2, RotateCcw, SendHorizonal, Square, Trash2, WifiOff } from 'lucide-react'
+import { ArrowUp, ChevronDown, Lightbulb, Loader2, RotateCcw, SlidersHorizontal, Sparkles, Square, Trash2, WifiOff } from 'lucide-react'
 import type { Challenge, ChatMessage, MentorMode } from '../types'
 import { useApp } from '../store/AppStore'
 import { getMentorProvider, mentorFeedbackMessage, MentorError } from '../services/mentor'
 import { cn, uid } from '../lib/utils'
 import { Markdown } from './Markdown'
-import { Badge, Button, ConfirmDialog, Segmented } from './ui'
+import { Badge, Button, ConfirmDialog } from './ui'
 
 const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
   { value: 'ask', label: 'Ask anything' },
@@ -105,10 +105,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
       ]
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-line p-3">
-        <Segmented label="Mentor mode" value={mode} options={MODES} onChange={setMode} />
-      </div>
+    <div className={cn("mentor-layout flex flex-col", tall && "mentor-layout--full", messages.length === 0 && !loading && "mentor-layout--empty")}>
 
       {!online && !settings.demoMode && <div role="status" className="flex flex-wrap items-center gap-2 border-b border-ink-line px-4 py-2 text-sm text-text-2">
         <WifiOff size={16} aria-hidden /> Mentor feedback is unavailable offline. Local practice and automated checks still work.
@@ -122,10 +119,11 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
       <div
         ref={logRef} role="log" aria-live="polite" aria-label="Mentor conversation" tabIndex={0}
-        className={cn('space-y-4 overflow-y-auto p-4', tall ? 'h-[clamp(17rem,51dvh,34rem)]' : 'h-[420px]')}
+        className={cn('mentor-log space-y-4 overflow-y-auto p-4', tall ? 'h-[clamp(17rem,51dvh,34rem)]' : 'h-[420px]')}
       >
         {messages.length === 0 && !loading && (
-          <div className="flex h-full flex-col items-start justify-center gap-3">
+          <div className="mentor-empty flex h-full flex-col items-start justify-center gap-3">
+            {tall && <><span className="mentor-welcome-mark"><Sparkles size={25} aria-hidden /></span><h2>What are you building?</h2></>}
             <p className="max-w-sm text-text-2">
               {challenge ? 'Ask about this challenge, or request a hint. Hints go from a nudge to a partial example, never the full answer.' : 'Ask a question, paste an error, or pick a challenge to get hints tied to it.'}
             </p>
@@ -171,37 +169,45 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
       </div>
 
       <form
-        className="border-t border-ink-line p-3"
+        className="mentor-form p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
-        {!settings.demoMode && <label className="mb-2 block text-xs text-text-2">
+        {!settings.demoMode && <label className="mentor-consent mb-2 block text-xs text-text-2">
           <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process up to six recent messages and challenge text for coaching and safety checks when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
         </label>}
         <div className="mentor-composer">
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
-          id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={3}
+          id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
-          placeholder={mode === 'debug' ? 'Paste the error message and the code around it' : 'Type your question. Enter sends, Shift+Enter adds a line.'}
-          className="field resize-none leading-6"
+          placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Type your message here…'}
+          className="mentor-input"
         />
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mentor-toolbar">
+          <div className="mentor-tools">
+            <label className="mentor-mode-control" title="Choose mentor mode">
+              <SlidersHorizontal size={18} aria-hidden />
+              <select aria-label="Mentor mode" value={mode} onChange={e => setMode(e.target.value as Exclude<MentorMode, 'hint'>)}>
+                {MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+              </select>
+              <ChevronDown size={13} aria-hidden />
+            </label>
+            <span className="mentor-tool-divider" aria-hidden />
             {challenge && (
-              <Button size="sm" disabled={loading || !canSend || hintsUsed >= 3} onClick={() => send(`Give me hint ${nextHint} of 3 for this challenge.`, 'hint')}>
-                <Lightbulb size={14} aria-hidden /> {hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`}
-              </Button>
+              <button type="button" className="mentor-icon-button" title={hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`} aria-label={hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`} disabled={loading || !canSend || hintsUsed >= 3} onClick={() => send(`Give me hint ${nextHint} of 3 for this challenge.`, 'hint')}>
+                <Lightbulb size={19} aria-hidden /><span className="mentor-hint-count">{nextHint}/3</span>
+              </button>
             )}
-            <Button size="sm" variant="ghost" disabled={messages.length === 0} onClick={() => setConfirmClear(true)}>
-              <Trash2 size={14} aria-hidden /> Clear
-            </Button>
+            <button type="button" className="mentor-icon-button" title="Clear conversation" aria-label="Clear" disabled={messages.length === 0} onClick={() => setConfirmClear(true)}>
+              <Trash2 size={18} aria-hidden />
+            </button>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="mentor-send-group">
             {text.length > MAX_CHARS - 300 && <span className="tabular font-mono text-xs text-text-3">{text.length}/{MAX_CHARS}</span>}
-            {loading ? <Button size="sm" type="button" onClick={stop}><Square size={14} aria-hidden /> Stop response</Button> : <Button variant="primary" size="sm" type="submit" disabled={!text.trim() || !canSend}>
-              <SendHorizonal size={14} aria-hidden /> Send
-            </Button>}
+            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label="Send" title="Send" disabled={!text.trim() || !canSend}>
+              <ArrowUp size={21} strokeWidth={2.6} aria-hidden />
+            </button>}
           </div>
         </div>
         </div>

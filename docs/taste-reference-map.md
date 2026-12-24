@@ -12,3 +12,5 @@ not a purchased template, copied video, or exact reproduction of Apple's rendere
 - Playful Brand Scroll and Sirocco: editorial chapter rhythm, larger breathing room and a focused CTA; no bright unrelated palette or invented agency stats.
 - Wonder motion breakdown: clear stage-by-stage attempt/check/revise/evidence sequence, not reuse of third-party video.
 Accessibility: high-contrast semantic statuses, solid text/code fields, reduced motion and reduced transparency, no heavy mobile per-card blur. No new dependencies or private service changes.
+
+Follow-up refinement: the AI Prompt Box now has a single seamless textarea/tool rail with real mode, hint, clear and circular send/stop controls. The landing adds a true sticky five-chapter product story, curved-to-flat icon arrangement, live chapter count and a scroll-repositioned dithered hero field; the original example laptop is retained without an intro. Reduced-motion users get a normal readable list.

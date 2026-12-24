@@ -147,10 +147,36 @@ html:has(.bottom-dock){scroll-padding-top:64px;scroll-padding-bottom:calc(100px 
 .theme-pill .theme-thumb{position:absolute;left:5px;top:5px;bottom:5px;width:32px;border-radius:999px;background:rgb(var(--brand-action)/.19);border:1px solid rgb(var(--brand-action)/.36);transition:transform 200ms cubic-bezier(.2,0,0,1)}
 :root[data-theme=light] .theme-pill .theme-thumb{transform:translateX(32px)}
 :root:not([data-theme=light]) .theme-pill .theme-moon,:root[data-theme=light] .theme-pill .theme-sun{color:rgb(var(--brand-action))}
-.mentor-composer{background:var(--glass-control);border:1px solid var(--glass-edge);border-top-color:var(--glass-edge-top);border-radius:18px;padding:10px;box-shadow:var(--glass-shadow)}
-.mentor-composer:focus-within{border-color:rgb(var(--brand-action)/.56)}
-.mentor-composer textarea.field{border-color:rgb(var(--border-subtle));border-radius:12px;background:rgb(var(--surface-inset));line-height:1.55}
-.mentor-composer .glass-control--primary{min-height:40px;border-radius:999px;padding-inline:14px}
+/* Compact seamless input inspired by @jahed's AI Prompt Box. Controls are
+   real DELETUTO actions rather than unsupported mic, attachment or web icons. */
+.mentor-form{position:relative;min-width:0;width:100%;max-width:760px;margin-inline:auto}
+.mentor-composer{background:rgb(var(--surface-raised));border:1px solid var(--glass-edge);border-top-color:var(--glass-edge-top);border-radius:24px;padding:11px 12px 8px;box-shadow:0 12px 34px rgb(0 0 0/.16),inset 0 1px 1px rgb(255 255 255/.06);transition:border-color .15s,box-shadow .15s}
+.mentor-composer:focus-within{border-color:rgb(var(--brand-action)/.65);box-shadow:0 12px 32px rgb(0 0 0/.16),0 0 0 2px rgb(var(--brand-action)/.10)}
+.mentor-input{display:block;width:100%;min-height:48px;max-height:180px;resize:vertical;outline:none!important;border:0;padding:7px 5px;background:transparent;color:rgb(var(--content-primary));font-size:16px;line-height:1.5}
+.mentor-input::placeholder{color:rgb(var(--content-secondary))}
+.mentor-toolbar,.mentor-tools,.mentor-send-group{display:flex;align-items:center;gap:6px;min-width:0}
+.mentor-toolbar{justify-content:space-between;flex-wrap:wrap;margin-top:4px}
+.mentor-tools{flex-wrap:wrap;flex:1}
+.mentor-send-group{margin-left:auto}
+.mentor-icon-button,.mentor-mode-control{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 8px;border-radius:12px;color:rgb(var(--content-secondary));transition:background .15s,color .15s}
+.mentor-icon-button:not(:disabled):hover,.mentor-mode-control:hover,.mentor-mode-control:focus-within{background:rgb(var(--surface-panel));color:rgb(var(--content-primary))}
+.mentor-icon-button:disabled{opacity:.38}
+.mentor-mode-control{position:relative;max-width:100%;padding:0 7px}
+.mentor-mode-control select{appearance:none;border:0;background:transparent;cursor:pointer;color:inherit;font-size:13px;min-width:0;max-width:126px;padding:10px 0}
+.mentor-mode-control option{background:rgb(var(--surface-raised));color:rgb(var(--content-primary))}
+.mentor-tool-divider{height:19px;width:1px;background:rgb(var(--border-strong))}
+.mentor-hint-count{font-size:11px}
+.mentor-send{flex:none;width:44px;height:44px;display:grid;place-items:center;background:rgb(var(--content-primary));color:rgb(var(--surface-canvas));border-radius:50%;transition:transform .15s,opacity .15s}
+.mentor-send:not(:disabled):hover{transform:scale(1.08);background:rgb(var(--brand-action));color:rgb(var(--brand-ink))}
+.mentor-send:disabled{opacity:.44}
+.mentor-layout--full .mentor-log{max-width:760px;width:100%;margin-inline:auto}
+.mentor-layout--full.mentor-layout--empty .mentor-log{height:clamp(15rem,28dvh,21rem)}
+.mentor-layout--full .mentor-empty{align-items:center;text-align:center;gap:12px}
+.mentor-layout--full .mentor-empty h2{font-size:clamp(24px,4vw,36px);letter-spacing:-.045em;line-height:1.15}
+.mentor-layout--full .mentor-empty>div{justify-content:center}
+.mentor-welcome-mark{width:50px;height:50px;border:1px solid var(--glass-edge);border-radius:18px;display:grid;place-items:center;background:var(--glass-control);color:rgb(var(--brand-action))}
+.mentor-consent input{accent-color:rgb(var(--brand-action));margin-right:3px}
+@media(max-width:420px){.mentor-tools{gap:1px}.mentor-mode-control{gap:3px;padding-inline:4px}.mentor-mode-control select{font-size:12px;max-width:111px}.mentor-icon-button{padding-inline:4px}.mentor-tool-divider{display:none}.mentor-composer{padding:9px 8px 6px}}
 .glass-shell .dock-menu-dialog .glass-menu-item:hover{background:linear-gradient(105deg,rgb(var(--brand-action)/.15),rgb(var(--brand-action)/.025))}
 .glass-shell .dock-menu-dialog nav a[aria-current=page]{background:linear-gradient(105deg,rgb(var(--brand-action)/.20),rgb(var(--brand-action)/.055));border:1px solid rgb(var(--brand-action)/.27)}
 .ops section{background:var(--glass-lens);border-top-color:var(--glass-edge-top);box-shadow:var(--glass-shadow)}
