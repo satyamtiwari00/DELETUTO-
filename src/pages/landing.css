@@ -359,3 +359,47 @@
   .land-story[data-enhanced=true] .land-story-cards li{grid-area:auto;visibility:visible;opacity:1;transform:none}
   .land-story[data-enhanced=true] :is(.land-story-meter,.land-story-orbit){display:none}
 }
+
+/* Keep the existing story, but give each stage a longer reading hold.
+   Stable svh avoids layout jitter when mobile browser chrome hides or shows. */
+.land-story[data-enhanced=true]{min-height:calc(100svh + clamp(1450px, 235svh, 2350px))}
+.land-story[data-enhanced=true] .land-story-stage{
+  /* A static composited stage; avoid backdrop recapture every animation frame. */
+  overflow:clip;
+}
+.land-story[data-enhanced=true] .land-story-curve{opacity:var(--story-bend,1)}
+.land-story[data-enhanced=true] .land-story-node{
+  --node-lift:0px;--node-lean:0deg;--node-depth:64px;
+  transform:translate3d(-50%,calc(var(--story-bend,1) * var(--node-lift)),0) rotate(calc(var(--story-bend,1) * var(--node-lean)));
+  transition:color .26s,border-color .26s;
+  background:rgb(var(--surface-raised));
+  box-shadow:0 5px 12px rgb(0 0 0/.13);
+}
+.land-story[data-enhanced=true] .land-story-node:nth-of-type(1){--node-lean:19deg}
+.land-story[data-enhanced=true] .land-story-node:nth-of-type(2){--node-lift:calc(var(--node-depth) * .75);--node-lean:9.5deg}
+.land-story[data-enhanced=true] .land-story-node:nth-of-type(3){--node-lift:var(--node-depth)}
+.land-story[data-enhanced=true] .land-story-node:nth-of-type(4){--node-lift:calc(var(--node-depth) * .75);--node-lean:-9.5deg}
+.land-story[data-enhanced=true] .land-story-node:nth-of-type(5){--node-lean:-19deg}
+.land-root .land-story[data-enhanced=true] .land-story-cards li{
+  /* Opacity and translate are continuously derived from eased scroll progress.
+     Never combine CSS spring/transition queues with frame-by-frame updates. */
+  opacity:var(--chapter-opacity,0);
+  transform:translate3d(0,var(--chapter-y,0px),0);
+  transition:none;
+  visibility:hidden;
+  pointer-events:none;
+  background:rgb(var(--surface-raised));
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:0 9px 24px rgb(0 0 0/.12);
+}
+.land-root .land-story[data-enhanced=true] .land-story-cards li[data-visible=true]{visibility:visible}
+.land-root .land-story[data-enhanced=true] .land-story-cards li[data-active=true]{z-index:1}
+.land-story-meter i{width:100%;transform:scaleX(var(--story-progress,0));transform-origin:left center}
+@media(max-width:760px){
+  .land-story[data-enhanced=true] .land-story-node{--node-depth:35px}
+}
+@media(prefers-reduced-motion:reduce){
+  .land-story[data-enhanced=true]{min-height:0}
+  .land-root .land-story[data-enhanced=true] .land-story-cards li{visibility:visible;opacity:1;transform:none}
+}
