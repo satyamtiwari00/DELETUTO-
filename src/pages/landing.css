@@ -204,3 +204,4 @@
 @media(min-width:900px){
   .land-root :is(.land-loop li,.land-domain-grid article,.land-evidence article,.draft-sheet){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 }
+@media(max-width:899px),(hover:none),(pointer:coarse){.land-dock-nav .deletuto-dock-item:nth-child(2){width:64px!important}}
