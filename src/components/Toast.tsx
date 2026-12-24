@@ -14,7 +14,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div aria-live="polite" role="status" className="no-print pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      <div aria-live="polite" role="status" className="toast-layer no-print pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2">
         {items.map((t) => (
           <div key={t.id} className="pointer-events-auto flex animate-rise items-center gap-2 rounded-control border border-ink-lineStrong bg-ink-raised px-3 py-2 text-sm">
             <CheckCircle2 size={16} className="text-ok" aria-hidden /> {t.msg}

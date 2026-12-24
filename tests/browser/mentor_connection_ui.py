@@ -30,8 +30,6 @@ with sync_playwright() as p:
         page.goto(BASE + '/app')
         expect(page.get_by_text("Mentor:", exact=False)).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-        if width < 1024:
-            page.get_by_role("button", name="Open menu").click()
         page.get_by_role("link", name="AI Mentor", exact=True).click()
         expect(page.get_by_role("heading", name="AI Mentor", exact=True)).to_be_visible()
         page.get_by_role("checkbox", name="Allow the AI service", exact=False).check()

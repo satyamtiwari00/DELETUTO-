@@ -16,3 +16,17 @@ does not need an alias merely to use the references.
   Labels remain visible on touch-sized screens, with keyboard-accessible real links.
 - Existing Lucide icons, Inter font and semantic light/dark tokens. No photos needed.
 - No authentication, challenge or database changes.
+
+## Bottom glass redesign
+The dock follows the reference's 44px → 80px spring magnification, with a
+fixed bottom panel, circular tiles and labels above the dock. The public
+dock contains page anchors and theme control. The learner dock provides
+Overview, Learning Paths, Challenges, AI Mentor and Settings directly on
+phones; the More dialog preserves Evidence, Progress, My learning path,
+New Practice, search, theme, profile and help. Wider screens show all
+eight navigation routes plus search and More. Existing native links,
+route permissions, account state, keyboard shortcut and dialog focus
+behavior remain intact. The bottom reserved space prevents blocking
+footer/actions; touch and reduced-motion devices use fixed-size tiles.
+Frosted glass is limited to page chrome and readable cards; input fields,
+code editors, and live preview remain opaque.

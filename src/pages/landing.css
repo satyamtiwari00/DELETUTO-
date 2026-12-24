@@ -176,15 +176,31 @@
 }
 
 
-/* 21st.dev navigation dock: fixed hit areas and real links, no layout jitter. */
-.land-header .land-dock-nav{display:flex;align-items:center;justify-content:center;min-width:0}
+
+/* Mac-style bottom dock, separate from the sticky brand/account bar. */
+.land-root{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.land-root .land-dock-nav{display:flex}
+.land-root .land-dock-nav .deletuto-dock-label{color:var(--land-text);background:var(--land-panel)}
+.land-root .land-dock-nav .deletuto-dock{background:color-mix(in srgb,var(--land-panel) 80%,transparent)}
+.land-root #main-content{scroll-margin-top:64px}
 .land-root .land-actions .hover-action{min-width:152px}
 .land-root .land-final .hover-action{font-size:.95rem}
-@media(max-width:760px){
-  .land-header .land-bar{flex-wrap:wrap;gap:3px .4rem;padding-block:4px 6px}
-  .land-header .land-dock-nav{order:3;flex:0 0 100%;width:100%}
-  .land-band{scroll-margin-top:122px}
-  .land-root #main-content{scroll-margin-top:122px}
-}
-@media(min-width:761px){.land-root #main-content{scroll-margin-top:64px}}
 @media(max-width:420px){.land-root .land-actions .hover-action{min-width:0;font-size:.8rem;padding-inline:.85rem}}
+@media(max-width:899px),(hover:none),(pointer:coarse){
+ .land-root .land-dock-nav .deletuto-dock-label{color:inherit;background:transparent}
+ .land-root{padding-bottom:calc(81px + env(safe-area-inset-bottom))}
+}
+
+/* The landing can be dark even when the application has no stored preference. */
+.land-root{
+  --glass-edge:color-mix(in srgb,var(--land-muted) 23%,transparent);
+  background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--land-accent) 9%,transparent),transparent 45%),radial-gradient(ellipse at 86% 70%,color-mix(in srgb,var(--land-accent) 4%,transparent),transparent 45%);
+  background-attachment:fixed;
+}
+.land-root .deletuto-dock-item>:is(a,button){color:var(--land-muted);background:color-mix(in srgb,var(--land-raised) 68%,transparent);border-color:var(--land-line)}
+.land-root .deletuto-dock-item>:is(a,button):hover,.land-root .deletuto-dock-item>:is(a,button):focus-visible{color:var(--land-text);background:var(--land-raised)}
+.land-root .land-dock-nav .deletuto-dock{border-color:var(--glass-edge);box-shadow:0 12px 32px rgb(0 0 0/.16),inset 0 1px 0 rgb(255 255 255/.07)}
+@media(max-width:899px),(hover:none),(pointer:coarse){.land-root .deletuto-dock-item>:is(a,button){background:transparent;border-color:transparent}.land-root{background-attachment:scroll}}
+@media(min-width:900px){
+  .land-root :is(.land-loop li,.land-domain-grid article,.land-evidence article,.draft-sheet){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
