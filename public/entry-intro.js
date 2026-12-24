@@ -7,7 +7,8 @@
       (navigator.connection && navigator.connection.saveData)) return;
   var nav = performance.getEntriesByType('navigation')[0];
   if (nav && nav.type === 'back_forward') return;
-  var root, overlay, film, observer, startupTimer, deadline, frame;
+  var root, overlay, film, observer, startupTimer, deadline, frame, mediaURL;
+  var controller = new AbortController();
   var finished = false, revealed = false, playing = false;
   var interrupts = ['keydown', 'wheel', 'touchmove'];
   function finish() {
@@ -16,7 +17,9 @@
     clearTimeout(startupTimer); clearTimeout(deadline);
     if (frame) cancelAnimationFrame(frame);
     if (observer) observer.disconnect();
-    if (film) film.pause();
+    controller.abort();
+    if (film) { film.pause(); if (!revealed) { film.removeAttribute('src'); film.load(); } }
+    if (mediaURL) URL.revokeObjectURL(mediaURL);
     if (root) root.inert = false;
     if (overlay) { overlay.style.maskImage = ''; overlay.style.webkitMaskImage = ''; }
     delete html.dataset.entryIntro;
@@ -59,10 +62,23 @@
     film.addEventListener('error', finish, {once:true});
     film.poster = '/hero/laptop-closed.webp';
     film.muted = true;
-    film.src = film.canPlayType('video/webm; codecs="vp9"') ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4';
     startupTimer = setTimeout(function () { if (!playing) finish(); }, 2100);
-    try { var promise = film.play(); if (promise) promise.catch(finish); } catch (_) { finish(); }
+    // Buffer the small local clip once. Avoid range-request delays or stalls
+    // while the application bundle and fonts are loading concurrently.
+    media.then(function (blob) {
+      if (finished) return;
+      mediaURL = URL.createObjectURL(blob);
+      film.src = mediaURL;
+      try { var promise = film.play(); if (promise) promise.catch(finish); } catch (_) { finish(); }
+    }).catch(finish);
   }
+  var codecProbe = document.createElement('video');
+  var asset = codecProbe.canPlayType('video/webm; codecs="vp9"') ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4';
+  var media = fetch(asset, {signal:controller.signal, cache:'force-cache'}).then(function (response) {
+    if (!response.ok) throw new Error('Entry media unavailable');
+    return response.blob();
+  });
+  media.catch(function () { finish(); });
   // Install a watchdog before making anything visible. A stalled app or media
   // cannot trap the visitor behind this decorative overlay.
   deadline = setTimeout(finish, 5200);

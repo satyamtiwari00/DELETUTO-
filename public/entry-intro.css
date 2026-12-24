@@ -1,7 +1,7 @@
 /* One short decorative entry film, before the live landing page. No text overlay. */
 #deletuto-entry{display:none}
 html[data-entry-intro]{background:#0a0a0b}
-html[data-entry-intro] #deletuto-entry{display:grid;place-items:center;position:fixed;inset:0;z-index:1000;background:#0a0a0b;overflow:hidden;isolation:isolate;touch-action:manipulation}
+html[data-entry-intro] #deletuto-entry{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;position:fixed;inset:0;z-index:1000;background:#0a0a0b;overflow:hidden;isolation:isolate;touch-action:manipulation}
 #deletuto-entry .entry-camera{width:min(108vw,1160px,calc(100svh * 1.5534));aspect-ratio:960/618;position:relative;transform-origin:52.5% 34.7%}
 #deletuto-entry .entry-film{display:block;width:100%;height:100%;object-fit:contain;
   mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(0deg,transparent,#000 8%,#000 93%,transparent);mask-composite:intersect;
