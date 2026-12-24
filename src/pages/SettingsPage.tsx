@@ -108,7 +108,7 @@ export default function SettingsPage() {
           <p className="mt-1 text-sm text-text-2">Choose how DELETUTO looks in this browser. System follows the device's theme.</p>
           <fieldset className="mt-4">
             <legend className="sr-only">Color theme</legend>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="glass-theme-options grid grid-cols-3 gap-2">
               {choices.map(({ value, label, Icon }) => <label key={value} className="relative min-w-0">
                 <input type="radio" name="theme" className="peer sr-only" checked={theme === value} onChange={() => updateTheme(value)} />
                 <span className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-control border border-ink-line bg-ink-card px-1 text-sm text-text-2 hover:bg-ink-hover peer-checked:border-accent peer-checked:text-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"><Icon size={18} aria-hidden />{label}</span>

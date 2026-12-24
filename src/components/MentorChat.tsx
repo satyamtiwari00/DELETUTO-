@@ -177,6 +177,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         {!settings.demoMode && <label className="mb-2 block text-xs text-text-2">
           <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process up to six recent messages and challenge text for coaching and safety checks when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
         </label>}
+        <div className="mentor-composer">
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
           id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={3}
@@ -202,6 +203,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
               <SendHorizonal size={14} aria-hidden /> Send
             </Button>}
           </div>
+        </div>
         </div>
       </form>
 

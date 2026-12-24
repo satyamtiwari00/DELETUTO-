@@ -1,12 +1,13 @@
 import { Bulletin, OwnerLink } from './Bulletin'
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { BadgeCheck, ChartNoAxesCombined, Contrast, Flag, House, Instagram, LifeBuoy, Ellipsis, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
+import { BadgeCheck, ChartNoAxesCombined, Flag, House, Instagram, LifeBuoy, Ellipsis, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { cn } from '../lib/utils'
 import { Button } from './ui'
 import { ShellDialog } from './ShellDialog'
 import { DoloopMark } from './DoloopMark'
+import { ThemeGlyph } from './ui/theme-glyph'
 import { chooseTheme } from '../lib/appearance'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 import { Dock, DockItem, DockIcon, DockLabel } from './ui/dock'
@@ -41,7 +42,7 @@ function DockMenu({ compact = false, close, showSearch, showHelp }: { compact?: 
   const { state: { settings } } = useApp()
   const label = settings.displayName.trim()
   const link = ({ isActive }: { isActive: boolean }) => cn(
-    'flex min-h-11 items-center gap-2.5 rounded-control text-sm transition-colors',
+    'glass-menu-item flex min-h-11 items-center gap-2.5 rounded-control text-sm transition-colors',
     compact ? 'justify-center px-0' : 'px-2.5',
     isActive ? 'bg-accent/10 font-semibold text-accent' : 'text-text-2 hover:bg-ink-hover hover:text-text',
   )
@@ -73,7 +74,7 @@ function DockMenu({ compact = false, close, showSearch, showHelp }: { compact?: 
       <div className="mt-3 shrink-0 border-t border-ink-line pt-3">
         <button type="button" aria-label="Toggle dark or light theme" title="Toggle dark or light theme"
           className={link({ isActive: false }) + ' w-full text-left'} onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}>
-          <Contrast size={17} aria-hidden />{!compact && 'Theme'}
+          <span className="size-[17px] shrink-0"><ThemeGlyph /></span>{!compact && 'Theme'}
         </button>
         <button type="button" aria-label="Help and feedback" className={link({ isActive: false }) + ' w-full text-left'} onClick={showHelp}>
           <LifeBuoy size={17} aria-hidden />{!compact && 'Help and feedback'}
