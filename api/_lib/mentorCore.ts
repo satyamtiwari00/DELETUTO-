@@ -228,7 +228,9 @@ export function redact(text: string) {
   return text
     .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, '[removed]')
     .replace(/\b(?:sk-|sb_secret_|ghp_|nvapi-)[\w-]{16,}/g, '[removed]')
-    .replace(/\b(bearer\s+)(?=[\w.-]*\d)[\w.-]{16,}/gi, '$1[removed]')
+    .replace(/\b(bearer\s+)[\w.-]{12,}/gi, '$1[removed]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[removed]')
+    .replace(/\b(?:github_pat_|gho_|ghu_|ghs_|ghr_|xox[baprs]-|AIza)[\w-]{16,}/g, '[removed]')
     // Not addresses: placeholder domains, image names such as icon@2x.png, and git@host remotes.
     .replace(/[\w.+-]+(?<!\bgit)@(?!example\.(?:com|org|net)\b|\dx\.)[\w.-]+\.[a-z]{2,}/gi, '[removed]')
     // Literal values only, so code such as password = input.value stays readable.

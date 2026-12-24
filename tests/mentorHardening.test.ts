@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRateLimiter, handleMentor, redact } from '../api/_lib/mentorCore'
 import { clientKey, onRequest, reserveDay, reserveSlot } from '../functions/api/mentor'
 
@@ -11,9 +11,15 @@ function d1() {
   }) }) }
 }
 const origin = 'https://fixture.test'
-const post = (body: unknown) => new Request(origin + '/api/mentor', {
+const authEnv = {VITE_DOLOOP_SUPABASE_URL: 'https://fixture.supabase.co', VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test'}
+const account = '00000000-0000-4000-8000-000000000001'
+function signedIn(role = 'member') {
+  return vi.stubGlobal('fetch', vi.fn(async (url: string) => url.endsWith('/auth/v1/user') ? Response.json({id: account, app_metadata: {provider: 'google'}, email_confirmed_at: '2026-12-24'}) : Response.json(role)))
+}
+afterEach(() => vi.unstubAllGlobals())
+const post = (body: unknown, authenticated = true) => new Request(origin + '/api/mentor', {
   method: 'POST', body: JSON.stringify(body),
-  headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
+  headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7', ...(authenticated ? {Authorization: 'Bearer fixture.token.signature.test'} : {}) },
 })
 const ask = async (messages: { role: string; content: string }[], reply = 'Try flexbox.') => {
   const sent: string[] = []
@@ -117,9 +123,44 @@ describe('abuse limits', () => {
   it('does not spend the daily total on refused requests', async () => {
     const db = d1()
     const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'ok' }))
-    const env = { AI: { run }, MENTOR_LIMITS: db, MENTOR_DAILY_MAX: '1' }
+    signedIn()
+    const env = { ...authEnv, AI: { run }, MENTOR_LIMITS: db, MENTOR_DAILY_MAX: '1' }
     expect((await onRequest({ request: post({}), env })).status).toBe(400)
     expect((await onRequest({ request: post({ mode: 'ask', messages: [user('hi')] }), env })).status).toBe(200)
     expect((await onRequest({ request: post({ mode: 'ask', messages: [user('hi')] }), env })).status).toBe(429)
+  })
+})
+
+describe('production account authorization and quotas', () => {
+  it('refuses anonymous and restricted accounts without inference', async () => {
+    const run = vi.fn()
+    const env = {...authEnv, AI: {run}, MENTOR_LIMITS: d1()}
+    const body = {mode: 'ask', messages: [user('Explain padding')]}
+    expect((await onRequest({request: post(body, false), env})).status).toBe(401)
+    signedIn('blocked')
+    expect((await onRequest({request: post(body), env})).status).toBe(403)
+    expect(run).not.toHaveBeenCalled()
+  })
+  it('uses authenticated account quotas across networks', async () => {
+    const db = d1()
+    const env = {MENTOR_ACCOUNT_DAILY_MAX: '1', MENTOR_IP_DAILY_MAX: '9'}
+    expect(await reserveDay(db, '192.0.2.1', env, 1000, account)).toBeNull()
+    expect((await reserveDay(db, '192.0.2.2', env, 1000, account))?.status).toBe(429)
+    expect(await reserveDay(db, '192.0.2.2', env, 1000, 'other')).toBeNull()
+  })
+  it('rejects expired sessions and refuses misconfigured origins', async () => {
+    const run = vi.fn()
+    const env = {...authEnv, AI: {run}, MENTOR_LIMITS: d1()}
+    const body = {mode: 'ask', messages: [user('Explain padding')]}
+    const fetchMock = vi.fn(async () => new Response('', {status: 401}))
+    vi.stubGlobal('fetch', fetchMock)
+    expect((await onRequest({request: post(body), env})).status).toBe(401)
+    expect((await onRequest({request: post(body), env: {...env,VITE_DOLOOP_SUPABASE_URL:'https://untrusted.example'}})).status).toBe(503)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(run).not.toHaveBeenCalled()
+  })
+  it('redacts bearer tokens without digits and JWTs', () => {
+    expect(redact('Bearer abcdefghijklmnop')).toBe('Bearer [removed]')
+    expect(redact('eyJabcdefgh.abcdefgh.abcdefgh')).toBe('[removed]')
   })
 })

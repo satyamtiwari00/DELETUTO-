@@ -34,6 +34,7 @@ with sync_playwright() as p:
             page.get_by_role("button", name="Open menu").click()
         page.get_by_role("link", name="AI Mentor", exact=True).click()
         expect(page.get_by_role("heading", name="AI Mentor", exact=True)).to_be_visible()
+        page.get_by_role("checkbox", name="Allow the AI service", exact=False).check()
         page.get_by_role("textbox", name="Message to the mentor").fill("Where do I begin?")
         page.get_by_role("button", name="Send", exact=True).click()
         error = page.get_by_role("alert")

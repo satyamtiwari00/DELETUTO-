@@ -14,6 +14,10 @@ ID = "study-checklist-web"
 SECOND = "educational-reel-mission"
 NOTE = "My checklist notes हिन्दी"
 
+def notes_pane(page):
+    if page.viewport_size["width"] < 760:
+        page.get_by_role("button", name="Workspace", exact=True).click()
+
 def start(page, challenge, note):
     if challenge == SECOND:
         seed_saved(page, BASE, [challenge])
@@ -21,6 +25,7 @@ def start(page, challenge, note):
     else:
         page.goto(BASE + "/challenges/" + challenge)
         page.get_by_role("button", name="Start challenge").click()
+    notes_pane(page)
     page.get_by_label("Working notes").fill(note)
 
 def select(page, buf):
@@ -31,6 +36,8 @@ with sync_playwright() as p:
     for width in (360, 1440):
         source = browser.new_page(viewport={"width": width, "height": 940})
         start(source, ID, NOTE)
+        if width < 760:
+            source.get_by_role("button", name="Brief", exact=True).click()
         source.get_by_role("tab", name=re.compile("^Steps")).click()
         source.locator("#ws-panel").get_by_role("checkbox").first.check()
         start(source, SECOND, "Do not overwrite the other browser.")
@@ -43,11 +50,20 @@ with sync_playwright() as p:
 
         target = browser.new_page(viewport={"width": width, "height": 940})
         requests = []
-        target.on("request", lambda r: requests.append(r.method) if r.method in ("POST", "PUT", "PATCH") else None)
+        # The published notice RPC is a read-only public lookup, despite its POST transport.
+        # Verify recovery itself never transmits a learner draft.
+        def record_write(r):
+            if r.method not in ("POST", "PUT", "PATCH", "DELETE"): return
+            if r.url.endswith("/rest/v1/rpc/doloop_public_copy"):
+                assert r.post_data in (None, "{}"), r.post_data
+                return
+            requests.append((r.method, r.url))
+        target.on("request", record_write)
+        target.route("**/rest/v1/rpc/doloop_public_copy", lambda route: route.fulfill(status=200, json={}))
         start(target, SECOND, "Keep this local note.")
         target.goto(BASE + "/settings#your-data")
         select(target, b"{invalid")
-        expect(target.get_by_role("alert")).to_have_text("Choose a valid DOLOOP JSON export.")
+        expect(target.get_by_role("alert")).to_have_text("Choose a valid DELETUTO JSON export.")
         select(target, b"x" * (2 * 1024 * 1024 + 1))
         expect(target.get_by_role("alert")).to_have_text("This file is over the 2 MiB limit.")
         select(target, backup)
@@ -61,10 +77,14 @@ with sync_playwright() as p:
         expect(target.get_by_text("Recovered 1 workspace. Existing work was not replaced.")).to_be_visible()
         assert target.evaluate("innerWidth === document.documentElement.scrollWidth")
         target.goto(BASE + "/workspace/" + ID)
+        notes_pane(target)
         expect(target.get_by_label("Working notes")).to_have_value(NOTE)
+        if width < 760:
+            target.get_by_role("button", name="Brief", exact=True).click()
         target.get_by_role("tab", name="Steps 1/5").click()
         expect(target.locator("#ws-panel").get_by_role("checkbox").first).to_be_checked()
         target.goto(BASE + "/workspace/" + SECOND)
+        notes_pane(target)
         expect(target.get_by_label("Working notes")).to_have_value("Keep this local note.")
         assert not requests, requests
         target.close()

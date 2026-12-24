@@ -25,13 +25,16 @@ with sync_playwright() as p:
         page = ctx.new_page()
         page.set_default_timeout(30000)
         page.goto(BASE + "/")
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Start building.")
-        expect(page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", level=1)).to_contain_text("Beyond tutorials.")
+        expect(page.locator(".land-account-links").get_by_role("link", name="Sign up", exact=True)).to_be_visible()
         expect(page.locator('#doloop-opening, video.opening-film')).to_have_count(0)
         assert page.evaluate("!document.querySelector('#root').inert")
-        assert page.locator('.land-root').evaluate("(el) => getComputedStyle(el).getPropertyValue('--land-accent').trim()") == 'rgb(139 157 255)'
-        expect(page.locator('.land-preview')).to_be_visible()
-        assert page.locator('.land-preview button').count() == 0, 'Sample workspace must not look interactive'
+        assert page.locator('.land-root').evaluate("(el) => getComputedStyle(el).getPropertyValue('--land-accent').trim()") == 'rgb(37 99 235)'
+        expect(page.locator('.draft-example')).to_be_visible()
+        page.get_by_role("button", name="Revision", exact=True).click()
+        expect(page.locator(".draft-note")).to_contain_text("What changed")
+        page.get_by_role("button", name="First draft", exact=True).click()
+        expect(page.locator(".draft-note")).to_contain_text("Feedback")
         assert page.locator('#skills article').count() == 11
         assert page.locator('#demonstration article').count() == 2
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
@@ -49,18 +52,18 @@ with sync_playwright() as p:
         page.locator(".land-actions").get_by_role("link", name="Explore challenges").click()
         expect(page).to_have_url(BASE + "/challenges")
         page.goto(BASE + "/")
-        page.locator(".land-account-links").get_by_role("link", name="Start practicing", exact=True).click()
+        page.locator(".land-account-links").get_by_role("link", name="Sign up", exact=True).click()
         expect(page.get_by_role("heading", name="Create your account")).to_be_visible()
         page.get_by_role("link", name="Sign in", exact=True).click()
         expect(page.get_by_role("heading", name="Welcome back")).to_be_visible()
         page.goto(BASE + "/")
         page.locator(".land-actions").get_by_role("link", name="Start practicing", exact=True).click()
-        expect(page).to_have_url(BASE + "/account")
+        expect(page).to_have_url(BASE + "/app")
         page.goto(BASE + "/journey")
         expect(page).to_have_url(BASE + "/account")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "account horizontal overflow"
         assert page.locator('.auth-content').evaluate("(el) => Math.abs(el.getBoundingClientRect().left + el.offsetWidth / 2 - innerWidth / 2) < 2")
-        expect(page.get_by_role("link", name="DOLOOP home", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="DELETUTO home", exact=True)).to_be_visible()
         page.goto(BASE + "/account?error=denied&error_description=raw-provider-data")
         expect(page.get_by_role("alert")).to_contain_text("Sign-in did not complete")
         expect(page.get_by_text("raw-provider-data")).to_have_count(0)
@@ -77,7 +80,7 @@ with sync_playwright() as p:
             assert query.get("code_challenge_method") == ["s256"]
         else:
             expect(page.get_by_text("Account sign-in is not configured", exact=False)).to_be_visible()
-            expect(page.get_by_role("button", name="Continue with Google")).to_have_count(0)
+            expect(page.get_by_role("button", name="Continue with Google")).to_be_disabled()
             page.get_by_role("link", name="Explore free learning paths without an account").click()
             expect(page.get_by_role("heading", name="Learning Paths", exact=True)).to_be_visible()
         ctx.close()
@@ -100,7 +103,7 @@ with sync_playwright() as p:
             expect(page).to_have_url(BASE + "/app")
             expect(page.get_by_role("heading", name="Ready to build something today?")).to_be_visible()
         # Existing sessions should land on Overview when using either public CTA.
-        for selector, label in ((".land-account-links", "Sign in"), (".land-actions", "Start practicing"), (".land-account-links", "Start practicing")):
+        for selector, label in ((".land-account-links", "Sign in"), (".land-actions", "Start practicing"), (".land-account-links", "Sign up")):
             page.goto(BASE + "/")
             page.locator(selector).get_by_role("link", name=label, exact=True).click()
             expect(page).to_have_url(BASE + "/app")

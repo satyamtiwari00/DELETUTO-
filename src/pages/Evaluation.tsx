@@ -166,6 +166,7 @@ export default function Evaluation() {
               <div role="alert" className="mb-4 rounded-card border border-[rgba(239,107,107,0.35)] bg-[rgba(239,107,107,0.06)] p-4 text-sm">
                 <p className="font-medium">AI feedback failed</p>
                 <p className="mt-1 text-text-2">{mentorFeedbackMessage(aiError)}</p>
+                {aiError === 'login_required' && <a href="/account" className="mt-2 inline-flex min-h-9 items-center text-accent underline">Sign in</a>}
               </div>
             )}
             <label className="mb-3 block text-sm">

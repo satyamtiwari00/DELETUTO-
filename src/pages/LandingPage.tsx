@@ -159,6 +159,7 @@ export default function LandingPage() {
             {INSTAGRAM_URL && <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="gap-2"><Instagram size={18} aria-hidden />Instagram</a>}
             <Link to="/settings#your-data">Data and privacy controls</Link>
             <a href="/privacy">Privacy Policy</a>
+            <a href="/delete-account">Request account deletion</a>
             <a href="/terms">Terms of Use</a>
             <a href="/font-licenses.html">Font licenses</a>
           </div>

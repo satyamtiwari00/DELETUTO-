@@ -1,4 +1,5 @@
 import type { Challenge, Domain } from '../../types'
+import { doloopAuth } from '../doloopAuth'
 import { getDomain } from '../../data'
 import { MentorError, type MentorErrorCode, type MentorProvider, type MentorRequestInput } from './types'
 
@@ -25,14 +26,17 @@ const CODE_MAP: Record<string, MentorErrorCode> = {
   invalid_request: 'invalid_request',
   too_large: 'invalid_request',
   timeout: 'timeout',
+  login_required: 'login_required',
+  account_restricted: 'account_restricted',
 }
 
 export async function postMentor(payload: unknown, signal?: AbortSignal): Promise<{ reply: string; model?: string }> {
   let res: Response
   try {
+    const token = (await doloopAuth?.auth.getSession())?.data.session?.access_token
     res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(payload),
       signal,
     })
