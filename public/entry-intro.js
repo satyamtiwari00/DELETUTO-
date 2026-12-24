@@ -9,7 +9,7 @@
   if (nav && nav.type === 'back_forward') return;
   var root, overlay, film, observer, startupTimer, deadline, frame, mediaURL;
   var controller = new AbortController();
-  var finished = false, revealed = false, playing = false;
+  var finished = false, revealed = false, playing = false, fallback = false;
   var interrupts = ['keydown', 'wheel', 'touchmove'];
   function finish() {
     if (finished) return;
@@ -47,54 +47,50 @@
     }
     frame = requestAnimationFrame(iris);
   }
+  function showFallback() {
+    if (finished || revealed || playing || fallback || !overlay) return;
+    fallback = true; playing = true;
+    clearTimeout(startupTimer);
+    controller.abort();
+    if (film) { film.pause(); film.removeAttribute('src'); film.load(); }
+    overlay.dataset.fallback = 'true';
+    overlay.style.setProperty('--entry-open-photo', 'url("' + (overlay.dataset.openPhoto || '/hero/laptop-open.webp') + '")');
+    var lid = overlay.querySelector('.entry-photo-lid');
+    if (lid) lid.addEventListener('animationend', reveal, {once:true});
+    startupTimer = setTimeout(reveal, 1250);
+  }
   function init() {
     if (finished) return;
     overlay = document.getElementById('deletuto-entry');
     root = document.getElementById('root');
     if (!overlay || !root) return;
     observer.disconnect();
+    clearTimeout(deadline); deadline = setTimeout(finish, 4700);
     film = overlay.querySelector('video');
     if (!film) { finish(); return; }
     root.inert = true;
     overlay.addEventListener('click', finish, {once:true});
-    film.addEventListener('playing', function () { if (finished) film.pause(); else { playing = true; clearTimeout(startupTimer); } });
+    film.addEventListener('playing', function () { if (finished || fallback) film.pause(); else { playing = true; clearTimeout(startupTimer); } });
     film.addEventListener('ended', reveal, {once:true});
-    film.addEventListener('error', finish, {once:true});
+    film.addEventListener('error', showFallback, {once:true});
     if (!film.getAttribute('poster')) film.poster = '/hero/laptop-closed.webp';
     film.muted = true;
-    startupTimer = setTimeout(function () { if (!playing) finish(); }, 2700);
-    // The built homepage contains the already-small silent WebM. Starting
-    // from local document bytes avoids a separate, occasionally slow request.
-    // An unsupported codec or dev build still uses the same local media URLs.
-    var supportsWebm = film.canPlayType('video/webm; codecs="vp9"');
-    var embedded = document.getElementById('deletuto-entry-media');
-    var encoded = embedded && embedded.content.textContent.trim();
-    var media;
-    if (supportsWebm && encoded) {
-      try {
-        var binary = atob(encoded);
-        var bytes = Uint8Array.from(binary, function (c) { return c.charCodeAt(0); });
-        media = Promise.resolve(new Blob([bytes], {type:'video/webm'}));
-        embedded.remove();
-      } catch (_) { /* use the same-origin file instead */ }
-    }
-    if (!media) {
-      media = fetch(supportsWebm ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4',
-        {signal:controller.signal,cache:'force-cache'}).then(function (response) {
-        if (!response.ok) throw new Error('Entry media unavailable');
-        return response.blob();
-      });
-    }
+    startupTimer = setTimeout(showFallback, 1100);
+    var asset = film.canPlayType('video/webm; codecs="vp9"') ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4';
+    var media = fetch(asset, {signal:controller.signal,cache:'force-cache'}).then(function (response) {
+      if (!response.ok) throw new Error('Entry media unavailable');
+      return response.blob();
+    });
     media.then(function (blob) {
-      if (finished) return;
+      if (finished || fallback) return;
       mediaURL = URL.createObjectURL(blob);
       film.src = mediaURL;
-      try { var promise = film.play(); if (promise) promise.catch(finish); } catch (_) { finish(); }
-    }).catch(finish);
+      try { var promise = film.play(); if (promise) promise.catch(showFallback); } catch (_) { showFallback(); }
+    }).catch(showFallback);
   }
   // Install a watchdog before making anything visible. A stalled app or media
   // cannot trap the visitor behind this decorative overlay.
-  deadline = setTimeout(finish, 5700);
+  deadline = setTimeout(finish, 6000);
   interrupts.forEach(function (name) { window.addEventListener(name, finish, {passive:true}); });
   motion.addEventListener('change', changeMotion);
   window.addEventListener('pagehide', finish, {once:true});

@@ -8,9 +8,8 @@ const template = await readFile('dist/index.html', 'utf8')
 await build({ build: { ssr: 'src/prerenderLanding.tsx', outDir: '.prerender', emptyOutDir: true, copyPublicDir: false } })
 const { renderLanding } = await import('../.prerender/prerenderLanding.js')
 const landing = renderLanding()
-// The lightweight intro must not wait on a separate video round trip.
-// Embed the existing silent clip only in the generated homepage document.
-const introWebm = (await readFile('public/hero/laptop-opening.webm')).toString('base64')
+// Embed the lightweight fallback photographs only in the homepage document.
+const introOpen = (await readFile('public/hero/laptop-open.webp')).toString('base64')
 const introPoster = (await readFile('public/hero/laptop-closed.webp')).toString('base64')
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 // Deliver readable public content before React takes over.
@@ -39,7 +38,7 @@ const jsonLd = JSON.stringify(brand).replaceAll('<', '\\u003c')
 for (const { path, title, description, heading, sectionHeading, points } of pages) {
   const output = path === '/' ? 'dist/index.html' : join('dist', path.slice(1) + '.html')
   const pageTemplate = path === '/' ? template
-    .replace('<template id="deletuto-entry-media"></template>', '<template id="deletuto-entry-media">' + introWebm + '</template>')
+    .replace('<div id="deletuto-entry"', '<div data-open-photo="data:image/webp;base64,' + introOpen + '" id="deletuto-entry"')
     .replace('<video class="entry-film"', '<video poster="data:image/webp;base64,' + introPoster + '" class="entry-film"')
     : template
   const html = pageTemplate.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
