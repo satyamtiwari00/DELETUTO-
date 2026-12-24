@@ -1,0 +1,11 @@
+# Mentor safety and account access (24 December 2026)
+
+This integrates the useful parts of #38 into #52 without restoring the old branding or adult-only restriction. The live Pages mentor now verifies a Google session using the configured Supabase project's user endpoint, verifies the existing account role, and blocks restricted or expired accounts before an AI call. Development-only fixture requests without a Pages host/configured D1 binding remain usable for mocked tests; hosted Pages requests fail closed when the binding is missing.
+
+Existing D1 counters now cap 20 requests per client per hour, 40 per client per UTC day, 30 per verified account per UTC day, and 300 site-wide per UTC day by default. Operators may lower or disable daily limits with MENTOR_IP_DAILY_MAX, MENTOR_ACCOUNT_DAILY_MAX, MENTOR_DAILY_MAX. Limits count requests, not model tokens; the reviewer and answer may use up to three model calls per request. The quota is not a guarantee against distributed denial of service; a global limit can still be exhausted and shared-network requests use the same client limit. No paid upgrade or new database is required.
+
+The existing ops-table RLS migration enables RLS on five private tables without changing access policies or data. Server-side functions retain their owner privileges. Applied to the existing project; all five tables independently confirmed RLS enabled, public copy and simulated owner-role lookup verified using read-only queries. No raw IP/account ID is stored in the mentor counter; hashes are scoped to the time window. Common literal secrets are redacted, but users must still avoid sharing confidential information.
+
+Account deletion instructions are a request workflow rather than immediate self-service deletion; no data is deleted automatically. Existing local practice, check and proof features work without live AI. The current three learning paths, logo, theme, auth route, storage keys and hosting are preserved. Old #38 SQL and 18+ exclusion are deliberately not merged.
+
+Tests use synthetic auth/AI fixtures; genuine Google account login, real AI inference and real phone-to-laptop sync require a separate authorized interactive test. The local recovery tests cover actual browser export/import and prevent overwriting existing notes.

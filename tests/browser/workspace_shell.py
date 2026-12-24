@@ -67,7 +67,7 @@ with sync_playwright() as p:
         expect(html).to_have_attribute("data-theme", "dark")
         page.get_by_text("Light",exact=True).click()
         expect(html).to_have_attribute("data-theme","light")
-        expect(page.locator("body")).to_have_css("background-color","rgb(250, 250, 250)")
+        expect(page.locator("body")).to_have_css("background-color","rgb(255, 255, 255)")
         page.reload()
         expect(page.get_by_role("radio",name="Light")).to_be_checked()
         page.get_by_role("navigation",name="Settings sections").get_by_role("link",name="Your data").click()

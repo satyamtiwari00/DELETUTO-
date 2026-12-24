@@ -16,7 +16,7 @@ const brand = {
     {
       '@type': 'Organization', '@id': home + '#organization',
       name: 'DELETUTO', url: home, logo,
-      sameAs: ['https://www.instagram.com/doloop.tech/']
+      sameAs: ['https://www.instagram.com/deletuto.in/']
     },
     {
       '@type': 'WebSite', '@id': home + '#website',
