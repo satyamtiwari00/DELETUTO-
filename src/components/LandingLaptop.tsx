@@ -1,16 +1,8 @@
 import { ClipboardCheck, CircleCheck, CircleAlert } from 'lucide-react'
 
-const keyRows = [
-  ['esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','⏻'],
-  ['~','1','2','3','4','5','6','7','8','9','0','−','=','⌫'],
-  ['tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\'],
-  ['caps','A','S','D','F','G','H','J','K','L',';',"'",'return'],
-  ['shift','Z','X','C','V','B','N','M',',','.','/','shift','↑'],
-  ['fn','ctrl','alt','⌘','space','⌘','alt','←','↓','→'],
-]
-
-/** Original, lightweight CSS 3D hardware. Nothing plays on entry: the lid and
- *  the example revision respond exclusively to natural scrolling. */
+/** The original user-supplied laptop reference provides the physical frame and
+ * deck. Live DOM stays inside its display opening; scroll rotates the same lid
+ * from its hinge, rather than moving a screenshot over a separate device. */
 export function LandingLaptop() {
   return <figure className="land-preview">
     <figcaption className="land-preview-caption">
@@ -21,7 +13,6 @@ export function LandingLaptop() {
     <div className="land-preview-device">
       <div className="land-preview-atmosphere" aria-hidden="true"/>
       <div className="land-preview-lid">
-        <div className="land-preview-camera" aria-hidden="true" />
         <div className="land-preview-screen">
           <div className="land-preview-toolbar"><span>DELETUTO / Web Development / Level 1</span><strong>Accessible Navigation Drawer</strong><span>Sample draft</span></div>
           <div className="land-preview-panes">
@@ -50,14 +41,7 @@ export function LandingLaptop() {
         </div>
       </div>
       <div className="land-preview-deck-wrap" aria-hidden="true">
-        <div className="land-preview-hinge"/>
-        <div className="land-preview-deck">
-          <div className="land-preview-keyboard">
-            {keyRows.map((row,i)=><div className="land-preview-keyrow" key={i}>{row.map((key,j)=><span key={j} className={key==='space'?'land-preview-space':key==='shift'||key==='return'?'land-preview-wide':''}>{key==='space'?'':key}</span>)}</div>)}
-          </div>
-          <div className="land-preview-trackpad"/>
-        </div>
-        <div className="land-preview-front"/>
+        <div className="land-preview-deck"/>
       </div>
     </div>
   </figure>

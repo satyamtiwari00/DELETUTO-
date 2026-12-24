@@ -21,10 +21,10 @@ with sync_playwright() as p:
    def get():
     return figure.evaluate("el=>[parseFloat(el.style.getPropertyValue('--lid-angle')),parseFloat(el.style.getPropertyValue('--preview-reveal'))]")
    start=get()
-   assert start[0]>=27 and start[1]==0,start
+   assert start[0]>=17 and start[1]==0,start
    page.wait_for_timeout(250);assert get()==start,'Autoplay must not start at entry'
    page.screenshot(path=str(OUT/f'{w}-{theme}-entry.png'))
-   metrics=figure.evaluate("el=>{let top=0;for(let n=el;n;n=n.offsetParent)top+=n.offsetTop;const h=document.querySelector('.land-viewport-measure').offsetHeight;return [Math.max(0,top-h*.58),Math.max(260,Math.min(h*.68,580))]}")
+   metrics=figure.evaluate("el=>{let top=0;for(let n=el;n;n=n.offsetParent)top+=n.offsetTop;const h=document.querySelector('.land-viewport-measure').offsetHeight;return [Math.max(0,top-h*.58),Math.max(180,Math.min(h*.43,360))]}")
    page.evaluate('([origin,travel])=>window.scrollTo({top:origin+travel*.5,behavior:"instant"})',metrics)
    page.wait_for_function("()=>{let a=parseFloat(document.querySelector('.land-preview').style.getPropertyValue('--lid-angle'));return a>1&&a<23}")
    page.wait_for_timeout(450);mid=get();assert 0<mid[0]<start[0],(w,mid)
@@ -33,6 +33,11 @@ with sync_playwright() as p:
    page.wait_for_function("()=>parseFloat(document.querySelector('.land-preview').style.getPropertyValue('--preview-reveal'))>.98")
    page.wait_for_timeout(300);end=get();assert end[0]<mid[0] and end[1]>.98,(w,end)
    expect(page.locator('.land-preview-after')).to_contain_text('Example fix: return focus')
+   # Both photo apertures must render from a locally delivered image. Verify
+   # that the HTML screen and check remain inside the lid, with no gap at hinge.
+   assert page.evaluate("""async()=>{const im=new Image;im.src='/media/laptop-hardware-reference.png';await im.decode();return im.naturalWidth===1280}""")
+   geom=figure.evaluate("""el=>{const rect=s=>el.querySelector(s).getBoundingClientRect();const l=rect('.land-preview-lid'),s=rect('.land-preview-screen'),d=rect('.land-preview-deck'),check=rect('.land-preview-after .land-preview-check');return {inside:s.left>=l.left&&s.right<=l.right&&s.top>=l.top&&s.bottom<=l.bottom,joined:Math.abs(l.bottom-d.top)<6,base:d.width>l.width,check:check.bottom<=s.bottom+1}}""")
+   assert all(geom.values()),(w,theme,geom)
    page.screenshot(path=str(OUT/f'{w}-{theme}-revised.png'))
    page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
    page.wait_for_function("()=>parseFloat(document.querySelector('.land-preview').style.getPropertyValue('--preview-reveal'))<.001")
