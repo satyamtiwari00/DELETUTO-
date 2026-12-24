@@ -1,7 +1,7 @@
 import { Bulletin, OwnerLink } from './Bulletin'
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { BadgeCheck, ChartNoAxesCombined, Contrast, Flag, House, Instagram, LifeBuoy, PanelLeft, PanelLeftClose, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
+import { BadgeCheck, ChartNoAxesCombined, Contrast, Flag, House, Instagram, LifeBuoy, Ellipsis, Plus, Route, Search, Settings, Sparkles, Terminal, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import { cn } from '../lib/utils'
 import { Button } from './ui'
@@ -9,11 +9,11 @@ import { ShellDialog } from './ShellDialog'
 import { DoloopMark } from './DoloopMark'
 import { chooseTheme } from '../lib/appearance'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
+import { Dock, DockItem, DockIcon, DockLabel } from './ui/dock'
 
 
 const WorkspaceSearch = lazy(() => import('./WorkspaceSearch'))
 const SidebarAccountStatus = lazy(() => import('./SidebarAccountStatus'))
-const SIDEBAR_KEY = 'doloop:sidebar:v1'
 const groups = [
   { label: '', items: [
     { to: '/app', label: 'Overview', icon: House, end: true },
@@ -37,7 +37,7 @@ function Logo({ iconOnly = false, onClick }: { iconOnly?: boolean; onClick?: () 
   )
 }
 
-function Sidebar({ compact = false, close, showSearch, showHelp }: { compact?: boolean; close?: () => void; showSearch: () => void; showHelp: () => void }) {
+function DockMenu({ compact = false, close, showSearch, showHelp }: { compact?: boolean; close?: () => void; showSearch: () => void; showHelp: () => void }) {
   const { state: { settings } } = useApp()
   const label = settings.displayName.trim()
   const link = ({ isActive }: { isActive: boolean }) => cn(
@@ -55,7 +55,7 @@ function Sidebar({ compact = false, close, showSearch, showHelp }: { compact?: b
         <Search size={17} className="shrink-0" aria-hidden />
         {!compact && <><span className="flex-1 text-left">Search</span><kbd aria-hidden className="hidden lg:inline rounded border border-ink-line px-1 text-[10px] text-text-3">Ctrl / ⌘ K</kbd></>}
       </button>
-      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <nav aria-label="More navigation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {groups.map((group, index) => (
           <div key={group.label} className={index ? 'mt-5 border-t border-ink-line pt-4' : ''}>
             {!compact && group.label && <p className="mb-1 px-2.5 text-xs font-medium text-text-3">{group.label}</p>}
@@ -92,9 +92,6 @@ export function AppShell() {
   const [drawer, setDrawer] = useState(false)
   const [search, setSearch] = useState(false)
   const [help, setHelp] = useState(false)
-  const [compact, setCompact] = useState(() => {
-    try { return localStorage.getItem(SIDEBAR_KEY) === 'compact' } catch { return false }
-  })
   const { pathname } = useLocation()
   const { storageIssue, dismissStorageIssue, exportJson, recovered, discardRecovery } = useApp()
   function downloadCopy(raw: string | null) {
@@ -112,8 +109,6 @@ export function AppShell() {
   // Finish route-change cleanup before the newly rendered page can accept a shortcut.
   useLayoutEffect(() => { setDrawer(false); setSearch(false); setHelp(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)')
-    const resize = () => { if (media.matches) setDrawer(false) }
     const keyboard = (event: KeyboardEvent) => {
       if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
       if (document.querySelector('dialog[open]:not([data-shell-dialog])')) return
@@ -123,45 +118,47 @@ export function AppShell() {
       setSearch(true)
     }
     document.addEventListener('keydown', keyboard)
-    media.addEventListener('change', resize)
-    return () => { document.removeEventListener('keydown', keyboard); media.removeEventListener('change', resize) }
+    return () => document.removeEventListener('keydown', keyboard)
   }, [])
-
-  function toggleSidebar() {
-    const next = !compact
-    setCompact(next)
-    try { localStorage.setItem(SIDEBAR_KEY, next ? 'compact' : 'expanded') } catch { /* usable for this visit */ }
-  }
 
   const current = groups.flatMap(group => group.items).find(item => item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(item.to + '/'))?.label
     ?? (pathname === '/settings' ? 'Settings' : 'Workspace')
   return (
-    <div className={cn('min-h-screen lg:grid', compact ? 'lg:grid-cols-[64px_minmax(0,1fr)]' : 'lg:grid-cols-[240px_minmax(0,1fr)]')}>
+    <div className="app-shell glass-shell min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-text focus:px-3 focus:py-2 focus:text-ink-deep">Skip to content</a>
-      <aside aria-label="DELETUTO sidebar" className={cn('no-print sticky top-0 hidden h-dvh min-h-0 flex-col border-r border-ink-line bg-ink-deep py-3 lg:flex', compact ? 'px-2' : 'px-3')}>
-        <div className={cn('mb-3 flex items-center', compact ? 'justify-center' : 'justify-between px-1')}>
-          <Logo iconOnly={compact} />
-          {!compact && <Button variant="ghost" size="sm" aria-label="Collapse sidebar" title="Collapse sidebar" onClick={toggleSidebar}><PanelLeftClose size={18} aria-hidden /></Button>}
-        </div>
-        <Sidebar compact={compact} showSearch={showSearch} showHelp={showHelp} />
-      </aside>
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink-card px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2">
-            <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><PanelLeft size={20} aria-hidden /></Button>
-            <div className="lg:hidden"><Logo /></div>
-            {compact && <Button variant="ghost" size="sm" className="hidden lg:inline-flex" aria-label="Expand sidebar" title="Expand sidebar" onClick={toggleSidebar}><PanelLeft size={19} aria-hidden /></Button>}
-            <span className="hidden truncate text-sm font-medium text-text-2 lg:block">{current}</span>
-          </div>
-          <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Search DELETUTO" onClick={showSearch}><Search size={20} aria-hidden /></Button>
+        <header className="app-glass-header no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line px-4 sm:px-6 lg:px-8">
+          <Logo />
+          <span className="min-w-0 truncate text-sm font-medium text-text-2">{current}</span>
         </header>
-        {drawer && <ShellDialog label="Menu" onClose={() => setDrawer(false)} className="inset-y-0 left-0 h-dvh max-h-none w-[min(16rem,calc(100vw-2rem))] max-w-none border-y-0 border-l-0 bg-ink-deep p-0 shadow-2xl">
-          <div className="flex h-full min-h-0 flex-col p-3">
-            <div className="mb-3 flex items-center justify-between px-1">
-              <Logo onClick={() => setDrawer(false)} />
+        <nav aria-label="Main" className="bottom-dock app-bottom-dock no-print">
+          <Dock>
+            {groups.flatMap(group => group.items).map(item => {
+              const wideOnly = ['/portfolio', '/progress', '/journey'].includes(item.to)
+              return <DockItem key={item.to} className={wideOnly ? 'dock-wide-only' : undefined}>
+                <NavLink to={item.to} end={item.end} aria-label={item.label}>
+                  <DockIcon><item.icon /></DockIcon>
+                  <DockLabel>{item.to === '/explore' ? 'Paths' : item.to === '/challenges' ? 'Tasks' : item.to === '/mentor' ? 'Mentor' : item.label}</DockLabel>
+                </NavLink>
+              </DockItem>
+            })}
+            <DockItem className="dock-wide-only">
+              <button type="button" aria-label="Search DELETUTO" onClick={showSearch}><DockIcon><Search /></DockIcon><DockLabel>Search</DockLabel></button>
+            </DockItem>
+            <DockItem>
+              <button type="button" aria-label="More navigation and actions" aria-haspopup="dialog" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+                <DockIcon><Ellipsis /></DockIcon><DockLabel>More</DockLabel>
+              </button>
+            </DockItem>
+          </Dock>
+        </nav>
+        {drawer && <ShellDialog label="More navigation and actions" onClose={() => setDrawer(false)} className="dock-menu-dialog inset-x-0 bottom-0 mx-auto mb-[max(12px,env(safe-area-inset-bottom))] max-h-[min(76dvh,660px)] w-[min(28rem,calc(100vw-1.5rem))] max-w-none rounded-panel p-0 shadow-2xl">
+          <div className="flex max-h-[min(76dvh,660px)] min-h-0 flex-col p-4">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">More</h2>
               <Button data-initial-focus variant="ghost" size="sm" aria-label="Close menu" onClick={() => setDrawer(false)}><X size={19} aria-hidden /></Button>
             </div>
-            <Sidebar close={() => setDrawer(false)} showSearch={showSearch} showHelp={showHelp} />
+            <DockMenu close={() => setDrawer(false)} showSearch={showSearch} showHelp={showHelp} />
           </div>
         </ShellDialog>}
         {search && <Suspense fallback={null}><WorkspaceSearch onClose={() => setSearch(false)} /></Suspense>}

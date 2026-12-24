@@ -1,25 +1,67 @@
+/* Bottom-anchored glass dock. The reserved stage doesn't intercept page clicks. */
+.bottom-dock{
+  position:fixed;z-index:45;inset-inline:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;
+  padding-inline:8px;pointer-events:none;isolation:isolate
+}
+.deletuto-dock-stage{display:flex;align-items:flex-end;justify-content:center;max-width:100%;height:128px;pointer-events:none}
 .deletuto-dock{
-  display:flex;align-items:center;justify-content:center;gap:5px;
-  padding:3px;border-radius:12px;border:1px solid var(--land-line,rgb(var(--border-subtle)));
-  background:var(--land-panel,rgb(var(--surface-panel)));max-width:100%
+  display:flex;align-items:flex-end;justify-content:center;gap:14px;
+  padding:8px 12px;border-radius:22px;
+  border:1px solid var(--glass-edge,rgb(var(--border-control)/.4));
+  background:rgb(var(--surface-panel)/.80);
+  -webkit-backdrop-filter:blur(24px) saturate(125%);backdrop-filter:blur(24px) saturate(125%);
+  box-shadow:0 12px 32px rgb(0 0 0/.14),inset 0 1px 0 rgb(255 255 255/.08);
+  max-width:100%;pointer-events:auto
 }
-.deletuto-dock-item{flex:none;display:flex;align-items:center;position:relative}
-.deletuto-dock-item>a{
-  display:flex!important;flex-direction:column;justify-content:center;align-items:center;
-  width:44px;height:44px;min-height:44px!important;gap:2px;border-radius:8px;
-  color:var(--land-muted,rgb(var(--content-secondary)));text-decoration:none;position:relative
+.deletuto-dock-item{flex:none;display:flex;align-items:center;position:relative;aspect-ratio:1}
+.deletuto-dock-item>:is(a,button){
+  width:100%;height:100%;min-height:44px;min-width:44px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:2px;position:relative;padding:0;
+  border:1px solid rgb(var(--border-subtle)/.65);border-radius:50%;
+  background:rgb(var(--surface-raised)/.65);
+  color:rgb(var(--content-secondary));text-decoration:none
 }
-.deletuto-dock-item>a:hover,.deletuto-dock-item>a:focus-visible{background:var(--land-raised,rgb(var(--surface-raised)));color:var(--land-text,rgb(var(--content-primary)))}
-.deletuto-dock-icon{display:grid;place-items:center;width:29px;height:29px;transform-origin:center center}
-.deletuto-dock-icon svg{width:21px;height:21px;stroke-width:1.75}
-.deletuto-dock-label{position:absolute;z-index:25;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(-4px);padding:5px 8px;border-radius:6px;border:1px solid var(--land-line);background:var(--land-panel);color:var(--land-text);font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 120ms ease,transform 120ms ease}
-.deletuto-dock-item>a:focus-visible .deletuto-dock-label,.deletuto-dock-item>a:hover .deletuto-dock-label{opacity:1;transform:translateX(-50%)}
-@media(max-width:760px){
-  .deletuto-dock{width:100%;border-radius:10px;gap:2px;justify-content:space-evenly;padding:2px}
-  .deletuto-dock-item{flex:1;min-width:0}
-  .deletuto-dock-item>a{width:100%;min-width:44px;height:44px}
-  .deletuto-dock-icon{height:20px;width:24px;transform:none!important}
-  .deletuto-dock-icon svg{width:18px;height:18px}
-  .deletuto-dock-label{position:static;opacity:1;transform:none!important;border:none;background:transparent;padding:0;font-size:10px;letter-spacing:-.01em;color:inherit}
+.deletuto-dock-item>:is(a,button):hover,.deletuto-dock-item>:is(a,button):focus-visible{
+  background:rgb(var(--surface-hover)/.95);color:rgb(var(--content-primary))
 }
-@media(prefers-reduced-motion:reduce){.deletuto-dock-icon{transform:none!important}.deletuto-dock-label{transition:none}}
+.deletuto-dock-item>a[aria-current="page"],.deletuto-dock-item>button[aria-expanded=true]{
+  border-color:rgb(var(--brand-action)/.7);color:rgb(var(--brand-action));background:rgb(var(--brand-action)/.10)
+}
+.deletuto-dock-item>a[aria-current="page"]::after{
+  position:absolute;content:"";bottom:-6px;width:4px;height:4px;border-radius:50%;background:rgb(var(--brand-action))
+}
+.deletuto-dock-icon{display:grid;place-items:center;flex:none}
+.deletuto-dock-icon svg{width:100%;height:100%;stroke-width:1.8}
+.deletuto-dock-label{
+  position:absolute;z-index:2;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);
+  padding:5px 9px;border-radius:7px;border:1px solid rgb(var(--border-control)/.45);
+  background:rgb(var(--surface-panel));color:rgb(var(--content-primary));font-size:12px;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity 140ms ease,transform 140ms ease
+}
+.deletuto-dock-item>:is(a,button):hover .deletuto-dock-label,.deletuto-dock-item>:is(a,button):focus-visible .deletuto-dock-label{opacity:1;transform:translateX(-50%)}
+:root[data-theme=light] .deletuto-dock{background:rgb(255 255 255/.78);box-shadow:0 10px 32px rgb(30 40 80/.14),inset 0 1px 0 #fff}
+@media(max-width:899px),(hover:none),(pointer:coarse){
+  .bottom-dock{bottom:max(8px,env(safe-area-inset-bottom));padding-inline:8px}
+  .deletuto-dock-stage{height:auto}
+  .deletuto-dock{gap:5px;padding:6px;min-height:0!important;border-radius:17px;max-width:100%;align-items:center}
+  .deletuto-dock-item{width:48px!important;height:50px!important}
+  .deletuto-dock-item>:is(a,button){border-radius:11px;background:transparent;border-color:transparent;min-height:44px}
+  .deletuto-dock-icon{width:21px!important;height:21px!important}
+  .deletuto-dock-label{position:static;opacity:1;transform:none!important;border:none;background:transparent;padding:0;
+    font-size:9px;line-height:1.25;color:inherit;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deletuto-dock-item.dock-wide-only{display:none}
+  .deletuto-dock-item>a[aria-current="page"]::after{bottom:1px}
+}
+@media(max-width:370px){
+  .deletuto-dock{gap:3px;padding:5px}
+  .deletuto-dock-item{width:44px!important;height:48px!important}
+  .deletuto-dock-label{font-size:8.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .deletuto-dock-item{width:44px!important;height:44px!important}
+  .deletuto-dock-icon{width:23px!important;height:23px!important}
+  .deletuto-dock-label{transition:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .deletuto-dock{background:rgb(var(--surface-panel))}
+}

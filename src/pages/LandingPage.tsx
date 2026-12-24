@@ -47,7 +47,10 @@ export default function LandingPage() {
         <Link className="land-wordmark" to="/" aria-label="DELETUTO home">
           <DoloopMark full />
         </Link>
-        <nav aria-label="Primary" className="land-dock-nav">
+        <div className="land-account-links"><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
+      </div>
+    </header>
+    <nav aria-label="Primary" className="land-dock-nav bottom-dock no-print">
           <Dock>
             {[
               { label: 'Home', href: '#main-content', icon: House },
@@ -60,11 +63,13 @@ export default function LandingPage() {
                 <DockLabel>{label}</DockLabel>
               </a>
             </DockItem>)}
+            <DockItem>
+              <button type="button" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.appearancePicked && document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}>
+                <DockIcon><Contrast /></DockIcon><DockLabel>Theme</DockLabel>
+              </button>
+            </DockItem>
           </Dock>
         </nav>
-        <div className="land-account-links"><button type="button" className="land-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.appearancePicked && document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
-      </div>
-    </header>
     <main id="main-content" tabIndex={-1}>
       <section className="land-container land-hero" aria-labelledby="land-heading">
         <div className="land-hero-copy">

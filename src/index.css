@@ -97,3 +97,55 @@ html[data-startup-route="other"] #root > .startup-home { display: none; }
 .startup-summary ul { padding-left: 1.25rem; list-style: disc; margin-block: .75rem 1.5rem; }
 .startup-summary nav { display: flex; flex-wrap: wrap; gap: .75rem; }
 .startup-summary nav a { text-decoration: underline; color: rgb(var(--brand-action)); }
+
+/* DELETUTO glass system. The blur belongs to chrome and cards, never text/code. */
+:root{--glass-edge:rgb(255 255 255/.14);--glass-ambient:rgb(139 157 255/.065);--glass-panel:rgb(var(--surface-panel)/.83)}
+:root[data-theme=light]{--glass-edge:rgb(36 51 90/.14);--glass-ambient:rgb(139 157 255/.12);--glass-panel:rgb(255 255 255/.85)}
+.glass-shell,.land-root,.auth-page{
+  background-image:radial-gradient(ellipse at 12% 6%,var(--glass-ambient),transparent 42%),radial-gradient(ellipse at 88% 76%,rgb(120 135 185/.035),transparent 45%);
+  background-attachment:fixed;
+}
+.glass-shell{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+.app-glass-header,.land-header{
+  background:rgb(var(--surface-panel)/.78);-webkit-backdrop-filter:blur(18px) saturate(125%);backdrop-filter:blur(18px) saturate(125%);
+  border-color:var(--glass-edge)
+}
+:root:not([data-appearance-picked]) .land-root .land-header,:root[data-theme=dark] .land-root .land-header{
+  background:rgb(17 17 19/.80)
+}
+.glass-card,.stitch-overview .st-panel,.stitch-overview .st-quick-action,.stitch-overview .st-list,.auth-content,.dock-menu-dialog{
+  background:var(--glass-panel);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 rgb(255 255 255/.035)
+}
+.land-root .land-band{background:color-mix(in srgb,var(--land-panel) 73%,transparent);border-color:var(--glass-edge)}
+.land-root :is(.land-loop li,.land-domain-grid article,.land-evidence article,.draft-sheet){
+  background:color-mix(in srgb,var(--land-panel) 86%,transparent);border-color:var(--glass-edge);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.04)
+}
+.glass-shell .sp-editor,.glass-shell .sp-preview,.glass-shell .sp-source-input,.glass-shell .field{backdrop-filter:none;-webkit-backdrop-filter:none}
+.dock-menu-dialog{background:rgb(var(--surface-panel)/.97)}
+.toast-layer{bottom:calc(94px + env(safe-area-inset-bottom))!important}
+@media(max-width:899px),(hover:none),(pointer:coarse){
+  .glass-shell{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .glass-shell,.land-root,.auth-page{background-attachment:scroll}
+  .toast-layer{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+}
+@media print{.glass-shell,.land-root,.auth-page{padding-bottom:0;background:#fff!important;background-image:none!important}.glass-card{background:#fff!important;box-shadow:none!important}}
+@media(min-width:900px){
+  .glass-card:not(.sp-editor),.stitch-overview .st-panel,.stitch-overview .st-quick-action,.auth-content{
+    -webkit-backdrop-filter:blur(12px) saturate(110%);backdrop-filter:blur(12px) saturate(110%)
+  }
+}
+.glass-shell .stitch-overview :is(.st-panel,.st-quick-action,.st-list){
+  background:var(--glass-panel);border-color:var(--glass-edge)
+}
+@media(min-width:900px){
+  .glass-shell .stitch-overview :is(.st-panel,.st-quick-action,.st-list){
+    -webkit-backdrop-filter:blur(12px) saturate(110%);backdrop-filter:blur(12px) saturate(110%)
+  }
+}
+
+/* Keep focused controls and anchored sections clear of both fixed surfaces. */
+html:has(.bottom-dock){scroll-padding-top:64px;scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.dock-menu-dialog{top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;margin:0 auto!important}
+.dock-menu-dialog nav{scrollbar-width:thin}
+@media(max-width:899px),(hover:none),(pointer:coarse){html:has(.bottom-dock){scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}}

@@ -32,8 +32,7 @@ with sync_playwright() as p:
         expect(page.get_by_role('contentinfo',name='Workspace support').get_by_role('link',name='Contact support')).to_have_attribute('href','mailto:'+EMAIL+'?subject=DELETUTO%20help%20request')
         if os.getenv('DOLOOP_INSTAGRAM_URL'):
             expect(page.get_by_role('contentinfo',name='Workspace support').get_by_role('link',name='Instagram').locator('svg')).to_be_visible()
-        if width<1024:
-            page.get_by_role('button',name='Open menu').click()
+        page.get_by_role('button',name='More navigation and actions').click()
         page.get_by_role('button',name='Help and feedback').click()
         dialog=page.get_by_role('dialog',name='Help and feedback')
         expect(dialog.get_by_role('link',name=EMAIL)).to_have_attribute('href','mailto:'+EMAIL)

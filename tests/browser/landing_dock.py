@@ -17,18 +17,19 @@ with sync_playwright() as p:
         dock=page.get_by_role('navigation',name='Primary',exact=True)
         expect(dock).to_be_visible()
         expect(dock.locator('a')).to_have_count(4)
+        assert dock.bounding_box()["y"]>height/2
         for link in dock.locator('a').all():
             b=link.bounding_box();assert b['width']>=44 and b['height']>=44,b
         hero=page.get_by_role('link',name='Start practicing',exact=True)
         expect(hero).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
-        if width>=768:
+        if width>=900:
             skills=dock.get_by_role('link',name='Skills',exact=True)
             before=page.locator('.land-bar').bounding_box()
             skills.hover();page.wait_for_timeout(500)
             icon=skills.locator('.deletuto-dock-icon')
             expect(skills.locator('.deletuto-dock-label')).to_have_css('opacity','1')
-            assert icon.evaluate("el=>getComputedStyle(el).transform !== 'none'"), "Dock magnification missing"
+            assert skills.bounding_box()["width"]>56, "Dock tile did not magnify"
             after=page.locator('.land-bar').bounding_box()
             assert abs(after['height']-before['height'])<1
             page.screenshot(path=str(OUT/f'{width}-dock-hover.png'))
@@ -37,7 +38,7 @@ with sync_playwright() as p:
             page.screenshot(path=str(OUT/f'{width}-cta-hover.png'))
             hero.focus();expect(hero.locator('.hover-action-active')).to_have_css('opacity','1')
             page.emulate_media(reduced_motion='reduce')
-            expect(icon).to_have_css('transform','none')
+            expect(skills).to_have_css('width','44px')
             page.emulate_media(reduced_motion='no-preference')
         else:
             expect(dock.locator('.deletuto-dock-label').first).to_have_css('opacity','1')

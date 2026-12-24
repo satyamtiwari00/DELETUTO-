@@ -47,7 +47,7 @@ export function Badge({ tone = 'neutral', children, className }: { tone?: keyof 
 }
 
 export function Card({ className, children, as: Tag = 'div' }: { className?: string; children: ReactNode; as?: 'div' | 'section' | 'article' }) {
-  return <Tag className={cn('rounded-card border border-ink-line bg-ink-card', className)}>{children}</Tag>
+  return <Tag className={cn('glass-card rounded-card border border-ink-line bg-ink-card', className)}>{children}</Tag>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
