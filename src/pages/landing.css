@@ -1,5 +1,4 @@
-.land-root{color-scheme:dark;--land-bg:#0a0a0b;--land-panel:#141416;--land-raised:#1c1c1f;--land-line:#27272a;--land-strong:#3f3f46;--land-text:#f5f5f5;--land-muted:#a1a1aa;--land-accent:rgb(var(--brand-action));--land-primary:#f5f5f5;--land-on-primary:#0a0a0b;color:var(--land-text);background:var(--land-bg);min-height:100vh;overflow-x:clip}
-:root[data-theme="light"] .land-root{color-scheme:light;--land-bg:#fff;--land-panel:#fff;--land-raised:#f4f4f5;--land-line:#e4e4e7;--land-strong:#d4d4d8;--land-text:#18181b;--land-muted:#595963;--land-accent:rgb(var(--brand-action));--land-primary:#2b63ea;--land-on-primary:#fff}
+.land-root{color-scheme:inherit;--land-bg:rgb(var(--surface-canvas));--land-panel:rgb(var(--surface-panel));--land-raised:rgb(var(--surface-raised));--land-line:rgb(var(--border-subtle));--land-strong:rgb(var(--border-strong));--land-text:rgb(var(--content-primary));--land-muted:rgb(var(--content-secondary));--land-accent:rgb(var(--brand-action));--land-primary:rgb(var(--brand-action));--land-on-primary:rgb(var(--brand-ink));color:var(--land-text);background:var(--land-bg);min-height:100vh;overflow-x:clip}
 .land-root a:focus-visible{outline:2px solid var(--land-accent);outline-offset:3px;border-radius:4px}
 .land-root main:focus{outline:none}
 .land-skip{position:fixed;left:1rem;top:-5rem;background:var(--land-primary);color:var(--land-on-primary);padding:.7rem;z-index:50}
@@ -86,7 +85,7 @@
 .land-hero .land-kicker,.draft-caption{display:flex;align-items:center;gap:.55rem;font-size:.83rem;font-weight:600}
 .land-hero .land-kicker:before{content:"";height:2px;width:24px;background:currentColor}
 .draft-example{
-  background:radial-gradient(circle,#2b63ea30 1px,transparent 1.4px) 0 0/16px 16px,color-mix(in srgb,var(--land-bg),#2b63ea 8%);
+  background:radial-gradient(circle,rgb(var(--brand-action)/.19) 1px,transparent 1.4px) 0 0/16px 16px,color-mix(in srgb,var(--land-bg),var(--land-accent) 8%);
   border-radius:26px;padding:clamp(1rem,3vw,3rem);
 }
 .draft-sheet{padding:clamp(1rem,2vw,1.75rem);background:var(--land-panel);border:1px solid var(--land-line);border-radius:16px;box-shadow:0 10px 24px #173e8710}
@@ -115,10 +114,6 @@
   .land-loop,.land-domain-grid{grid-template-columns:1fr}
 }
 
-/* Stitch reference: restrained surfaces, one blue action accent, no decorative gradients. */
-.land-root,.land-root[data-theme],:root[data-theme="light"] .land-root{
-  --land-bg:rgb(var(--surface-canvas));--land-panel:rgb(var(--surface-panel));--land-raised:rgb(var(--surface-raised));--land-line:rgb(var(--border-subtle));--land-strong:rgb(var(--border-control));--land-text:rgb(var(--content-primary));--land-muted:rgb(var(--content-secondary));--land-primary:rgb(var(--brand-action));--land-on-primary:rgb(var(--brand-ink))
-}
 .land-container{width:min(100%,1152px)}
 .land-bar{min-height:64px}.land-button{border-radius:6px;min-height:44px}
 .land-hero{gap:clamp(1.5rem,4vw,3rem);padding-block:clamp(2.75rem,6vw,5.5rem)}
@@ -136,15 +131,6 @@
 @media(max-width:480px){.land-bar .deletuto-logo{width:clamp(102px,28vw,130px)}.land-theme-toggle{width:32px;min-height:44px;border:none}.land-account-links{gap:.25rem}.land-bar .land-button{padding-inline:.55rem}.land-hero h1{font-size:32px;line-height:38px}}
 @media(max-width:350px){.land-theme-toggle{width:28px}.land-bar .deletuto-logo{width:94px}}
 
-/* 2026-12-24 Stitch: isolated dark marketing palette; preserve a saved light preference
-   and leave the in-app design tokens and account pages unchanged. */
-:root:not([data-appearance-picked]) .land-root,:root[data-theme="dark"] .land-root{
-  color-scheme:dark;--land-bg:#0a0a0b;--land-panel:#111113;--land-raised:#1c1c20;
-  --land-line:#27272b;--land-strong:#3f3f46;--land-text:#fafafa;--land-muted:#a1a1aa;
-  --land-accent:rgb(139 157 255);--land-primary:rgb(139 157 255);--land-on-primary:#0a0a0b
-}
-:root:not([data-appearance-picked]) .land-root .deletuto-logo .logo-light{display:none}
-:root:not([data-appearance-picked]) .land-root .deletuto-logo .logo-dark{display:block}
 .land-root .land-container{width:min(100%,1200px)}
 .land-root .land-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.5rem;max-width:1200px;padding-block:clamp(2.5rem,5vw,4.5rem) 2.5rem;overflow:clip}
 .land-root .land-hero-copy{text-align:center;justify-items:center;gap:1rem}
@@ -185,10 +171,9 @@
  .land-root{padding-bottom:calc(81px + env(safe-area-inset-bottom) + var(--dock-lift))}
 }
 
-/* The landing can be dark even when the application has no stored preference. */
+/* The landing uses the same ambient surface as the workspace. */
 .land-root{
-  --glass-edge:color-mix(in srgb,var(--land-muted) 23%,transparent);
-  background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--land-accent) 9%,transparent),transparent 45%),radial-gradient(ellipse at 86% 70%,color-mix(in srgb,var(--land-accent) 4%,transparent),transparent 45%);
+  background-image:var(--ambient-background);
   background-attachment:fixed;
 }
 .land-root .deletuto-dock-item>:is(a,button){color:var(--land-muted);background:color-mix(in srgb,var(--land-raised) 68%,transparent);border-color:var(--land-line)}

@@ -30,7 +30,7 @@
 .auth-theme-toggle{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--auth-line);border-radius:6px}
 @media(max-width:480px){.auth-content{border:0;padding-inline:0}}
 .auth-page{
-  background-image:radial-gradient(ellipse at 15% 10%,rgb(var(--brand-action)/.08),transparent 45%),radial-gradient(ellipse at 85% 78%,rgb(var(--brand-action)/.045),transparent 45%)
+  background-image:var(--ambient-background)
 }
 .auth-content{background:var(--glass-panel);border-color:var(--glass-edge);border-radius:12px}
 @media(max-width:480px){.auth-content{padding-inline:1rem;border:1px solid var(--glass-edge)}}
