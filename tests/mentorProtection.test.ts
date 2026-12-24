@@ -10,11 +10,11 @@ const run = (complete: UpstreamProvider['complete']) => handleMentor({
 })
 const answer = (text: string) => ({ text, model: 'fixture' })
 
-it('enforces the six message and 500 character limits', () => {
+it('enforces the six message and 2000 character limits', () => {
   const check = (n: number, length: number) => validateRequest({ ...body, messages: Array(n).fill({ role: 'user', content: 'a'.repeat(length) }) }).ok
-  expect(check(6, 500)).toBe(true)
-  expect(check(7, 500)).toBe(false)
-  expect(check(1, 501)).toBe(false)
+  expect(check(6, 2000)).toBe(true)
+  expect(check(7, 100)).toBe(false)
+  expect(check(1, 2001)).toBe(false)
 })
 it.each([[ok, 'A hint', 'invalid'], ['invalid'], ['{"allow":true,"extra":1}'], [ok, 'A hint', '{"allow":false}']])('fails closed on rejected or malformed reviews', async (...responses) => {
   const result = await run(async () => answer(String(responses.shift())))

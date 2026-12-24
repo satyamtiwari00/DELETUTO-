@@ -1,4 +1,4 @@
-import { handleMentor, LIMITS, UpstreamError, type UpstreamProvider } from '../../api/_lib/mentorCore'
+import { handleMentor, LIMITS, UpstreamError, type HandlerResult, type UpstreamProvider } from '../../api/_lib/mentorCore'
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 
@@ -21,24 +21,87 @@ type LimitDatabase = {
   }
 }
 
+// One IPv6 subscriber usually controls a whole /64, so count the network, not the address.
+export function clientKey(ip: string) {
+  if (!ip.includes(':')) return ip
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)
+  if (mapped) return mapped[1]
+  const [head, tail] = ip.toLowerCase().split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+  return groups.slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':') + '::/64'
+}
+
+// window_id is stored in five-minute units so one cleanup rule covers hourly and daily rows.
+const UNIT_MS = 5 * 60_000
+
+async function takeSlot(db: LimitDatabase, label: string, windowId: number, max: number) {
+  if (max < 1) return false // 0 switches the live mentor off.
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(label))
+  const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+  return Boolean(await db.prepare(`INSERT INTO mentor_limits(bucket,window_id,hits) VALUES(?,?,1)
+    ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits < ?
+    RETURNING hits`).bind(key, windowId, max).first())
+}
+
 // Each POST takes one atomic slot shared across Pages instances.
 // The time component prevents linking the same bucket across windows.
 export async function reserveSlot(db: LimitDatabase, ip: string, now = Date.now()) {
-  // Store hours in the original five-minute units for cleanup across releases.
-  const windowId = Math.floor(now / LIMITS.rateWindowMs)
-  const bytes = new TextEncoder().encode(windowId + ':' + ip)
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
-  const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
-  await db.prepare('DELETE FROM mentor_limits WHERE window_id < ?').bind((windowId - 1) * 12).run()
-  const slot = await db.prepare(`INSERT INTO mentor_limits(bucket,window_id,hits) VALUES(?,?,1)
-    ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits < ?
-    RETURNING hits`).bind(key, windowId * 12, LIMITS.rateMax).first()
-  return slot ? 0 : Math.ceil(((windowId + 1) * LIMITS.rateWindowMs - now) / 1000)
+  const hour = Math.floor(now / LIMITS.rateWindowMs)
+  await db.prepare('DELETE FROM mentor_limits WHERE window_id < ?').bind((hour - 1) * 12).run()
+  const ok = await takeSlot(db, hour + ':' + clientKey(ip), hour * 12, LIMITS.rateMax)
+  return ok ? 0 : Math.ceil(((hour + 1) * LIMITS.rateWindowMs - now) / 1000)
+}
+
+export const DAILY = { perClient: 40, perAccount: 30, total: 300 }
+const limit = (value: string | undefined, fallback: number) => /^(?:0|[1-9]\d{0,6})$/.test(value ?? '') ? Number(value) : fallback
+
+// Daily ceilings are taken only when a request is about to use the AI allowance,
+// so invalid requests cannot use up the shared total.
+export async function reserveDay(db: LimitDatabase, ip: string, env: { MENTOR_IP_DAILY_MAX?: string; MENTOR_ACCOUNT_DAILY_MAX?: string; MENTOR_DAILY_MAX?: string }, now = Date.now(), accountId?: string): Promise<HandlerResult | null> {
+  const day = Math.floor(now / 86_400_000)
+  const end = (day + 1) * 86_400_000
+  const windowId = Math.floor(end / UNIT_MS)
+  const ok = (!accountId || await takeSlot(db, 'account:' + day + ':' + accountId, windowId, limit(env.MENTOR_ACCOUNT_DAILY_MAX, DAILY.perAccount))) &&
+    await takeSlot(db, 'day:' + day + ':' + clientKey(ip), windowId, limit(env.MENTOR_IP_DAILY_MAX, DAILY.perClient)) &&
+    await takeSlot(db, 'day:' + day + ':all', windowId, limit(env.MENTOR_DAILY_MAX, DAILY.total))
+  return ok ? null : {
+    status: 429,
+    body: { error: 'daily_quota', message: 'The daily AI limit has been reached. Use demo mode or try again tomorrow.' },
+    headers: { 'Retry-After': String(Math.ceil((end - now) / 1000)) },
+  }
 }
 
 type Context = {
   request: Request
-  env: { MENTOR_LIMITS?: LimitDatabase; AI?: AiBinding; NVIDIA_NIM_API_KEY?: string; NVIDIA_NIM_BASE_URL?: string; NVIDIA_NIM_MODEL?: string }
+  env: { MENTOR_LIMITS?: LimitDatabase; MENTOR_IP_DAILY_MAX?: string; MENTOR_ACCOUNT_DAILY_MAX?: string; MENTOR_DAILY_MAX?: string; VITE_DOLOOP_SUPABASE_URL?: string; VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY?: string; AI?: AiBinding; NVIDIA_NIM_API_KEY?: string; NVIDIA_NIM_BASE_URL?: string; NVIDIA_NIM_MODEL?: string }
+}
+
+// Validate the session against the configured Supabase project, not a client-provided ID.
+export async function verifyLearner(request: Request, env: Context['env']): Promise<{id: string} | HandlerResult> {
+  const deny = (status: number, error: string, message: string): HandlerResult => ({status, body: {error, message}})
+  const token = request.headers.get('Authorization')
+  const login = () => deny(401, 'login_required', 'Sign in with Google to use the live mentor.')
+  const unavailable = () => deny(503, 'unavailable', 'The live mentor is temporarily unavailable.')
+  if (!token || !/^Bearer [a-zA-Z0-9_.-]{20,8192}$/.test(token)) return login()
+  const host = env.VITE_DOLOOP_SUPABASE_URL?.replace(/\/$/, '')
+  const key = env.VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY
+  if (!host || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(host) || !key?.startsWith('sb_publishable_')) return unavailable()
+  try {
+    const headers = {Authorization: token, apikey: key, 'Content-Type': 'application/json'}
+    const user = await fetch(host + '/auth/v1/user', {headers, redirect: 'error', signal: AbortSignal.timeout(6000)})
+    if (user.status === 401 || user.status === 403) return login()
+    if (!user.ok) return unavailable()
+    const profile = await user.json() as {id?: unknown; app_metadata?: {provider?: unknown}; email_confirmed_at?: unknown}
+    if (typeof profile.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(profile.id) || profile.app_metadata?.provider !== 'google' || !profile.email_confirmed_at) return login()
+    const access = await fetch(host + '/rest/v1/rpc/doloop_access', {method: 'POST', body: '{}', headers, redirect: 'error', signal: AbortSignal.timeout(6000)})
+    if (access.status === 401 || access.status === 403) return login()
+    if (!access.ok) return unavailable()
+    const role = await access.json()
+    if (role !== 'owner' && role !== 'member') return deny(403, 'account_restricted', 'This account cannot use the live mentor.')
+    return {id: profile.id}
+  } catch { return unavailable() }
 }
 
 function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
@@ -69,8 +132,9 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
         }), deadline])
         const data = result as { response?: unknown; choices?: { message?: { content?: unknown } }[] } | null
         const response = data?.response ?? data?.choices?.[0]?.message?.content
-        // Workers AI can return a parsed JSON object in structured mode.
-        if (review && response && typeof response === 'object' && !Array.isArray(response)) {
+        // Workers AI returns an already parsed object when the reply is JSON,
+        // with or without structured mode. Evaluations arrive this way.
+        if (response && typeof response === 'object') {
           return { text: JSON.stringify(response), model: MODEL }
         }
         const text = typeof response === 'string' ? response.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() : ''
@@ -143,7 +207,7 @@ async function serve({ request, env }: Context) {
     }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
-    if (request.method === 'POST' && (env.MENTOR_LIMITS || new URL(request.url).hostname.endsWith('.pages.dev'))) {
+    if (request.method === 'POST' && (env.MENTOR_LIMITS || env.VITE_DOLOOP_SUPABASE_URL || new URL(request.url).hostname.endsWith('.pages.dev'))) {
       try {
         if (!env.MENTOR_LIMITS || !request.headers.get('CF-Connecting-IP')) throw new Error('Missing limiter')
         const wait = await reserveSlot(env.MENTOR_LIMITS, request.headers.get('CF-Connecting-IP') || 'unknown')
@@ -156,8 +220,15 @@ async function serve({ request, env }: Context) {
       }
     }
     const provider = typeof env.AI?.run === 'function' ? createCloudflareProvider(env.AI) : undefined
+    const db = env.MENTOR_LIMITS
     const result = await handleMentor({
       provider,
+      reserve: db ? async () => {
+        const learner = await verifyLearner(request, env)
+        if ('status' in learner) return learner
+        try { return await reserveDay(db, request.headers.get('CF-Connecting-IP') || 'unknown', env, Date.now(), learner.id) }
+        catch { return {status: 503, body: {error: 'unavailable', message: 'Please retry in a minute.'}} }
+      } : undefined,
       method: request.method,
       body,
       ip: request.headers.get('CF-Connecting-IP') ?? 'unknown',

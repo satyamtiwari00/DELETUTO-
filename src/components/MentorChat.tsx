@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Lightbulb, Loader2, RotateCcw, SendHorizonal, Square, Trash2, WifiOff } from 'lucide-react'
 import type { Challenge, ChatMessage, MentorMode } from '../types'
@@ -14,7 +15,7 @@ const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
   { value: 'guide', label: 'Project guidance' },
 ]
 
-const MAX_CHARS = 500
+const MAX_CHARS = 2000
 
 export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: string; challenge?: Challenge; tall?: boolean }) {
   const { state, setChat, updateSettings } = useApp()
@@ -160,7 +161,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             <p className="mt-1 text-text-2">{mentorFeedbackMessage(error.code)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
-              {(error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota') && (
+              {error.code === 'login_required' && <Link className="inline-flex min-h-9 items-center px-2 font-medium text-accent underline" to={challenge ? '/account?workspace=' + encodeURIComponent(challenge.id) : '/account'}>Sign in</Link>}
+              {(error.code === 'login_required' || error.code === 'account_restricted' || error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}
             </div>
