@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useLandingMotion } from '../lib/useLandingMotion'
 import { chooseTheme } from '../lib/appearance'
 import { DoloopMark } from '../components/DoloopMark'
+import { LandingLaptop } from '../components/LandingLaptop'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 import './landing.css'
 
@@ -47,7 +48,7 @@ export default function LandingPage() {
         <nav aria-label="Primary">
           <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Example</a>
         </nav>
-        <div className="land-account-links"><button type="button" className="land-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
+        <div className="land-account-links"><button type="button" className="land-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.appearancePicked && document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>
@@ -61,25 +62,10 @@ export default function LandingPage() {
             <Link className="land-button land-button-secondary" to="/challenges">Explore challenges</Link>
           </div>
         </div>
-        <aside className="draft-example" aria-label="Communication example">
-          <div className="draft-sheet">
-            <div className="draft-caption"><PencilLine size={17} aria-hidden /> Communication example</div>
-            <h2>Ask for a project review</h2>
-            <div className="draft-tabs" role="group" aria-label="Compare drafts">
-              <button type="button" aria-pressed={!revised} onClick={() => setRevised(false)}>First draft</button>
-              <button type="button" aria-pressed={revised} onClick={() => setRevised(true)}>Revision</button>
-            </div>
-            <div aria-live="polite" aria-atomic="true">
-              <blockquote>{revised ? '“Could you review the sign-up form by Friday at 3 pm and flag any unclear labels?”' : '“Hey, could you take a look at my project when you have time?”'}</blockquote>
-              <div className="draft-note">
-                {revised ? <CircleCheck size={18} aria-hidden /> : <MessageSquare size={18} aria-hidden />}
-                <div><strong>{revised ? 'What changed' : 'Feedback'}</strong>
-                  <p>{revised ? 'The reviewer knows which form to check, what to flag and when to reply.' : 'Which part needs a review? Name one thing to check and give a deadline.'}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
+        <div className="land-hero-loop" aria-label="The learning loop">
+          {['Attempt', 'Check', 'Feedback', 'Revise', 'Save proof'].map((step, index) => <span key={step}>{index > 0 && <span className="land-loop-arrow" aria-hidden="true">→</span>}<span>{step}</span></span>)}
+        </div>
+        <LandingLaptop />
       </section>
       <section className="land-band land-reveal" id="how-it-works" aria-labelledby="how-heading">
         <div className="land-container land-reveal-content">
@@ -119,6 +105,25 @@ export default function LandingPage() {
               <pre><code>{after}</code></pre><p><strong>Before-and-after evidence:</strong> Use a native button and indicate open or closed state with aria-expanded.</p>
             </article>
           </div>
+          <aside className="draft-example" aria-label="Communication example">
+          <div className="draft-sheet">
+            <div className="draft-caption"><PencilLine size={17} aria-hidden /> Communication example</div>
+            <h2>Ask for a project review</h2>
+            <div className="draft-tabs" role="group" aria-label="Compare drafts">
+              <button type="button" aria-pressed={!revised} onClick={() => setRevised(false)}>First draft</button>
+              <button type="button" aria-pressed={revised} onClick={() => setRevised(true)}>Revision</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <blockquote>{revised ? '“Could you review the sign-up form by Friday at 3 pm and flag any unclear labels?”' : '“Hey, could you take a look at my project when you have time?”'}</blockquote>
+              <div className="draft-note">
+                {revised ? <CircleCheck size={18} aria-hidden /> : <MessageSquare size={18} aria-hidden />}
+                <div><strong>{revised ? 'What changed' : 'Feedback'}</strong>
+                  <p>{revised ? 'The reviewer knows which form to check, what to flag and when to reply.' : 'Which part needs a review? Name one thing to check and give a deadline.'}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
         </div>
       </section>
       <section className="land-band land-band-flat land-final land-reveal" aria-labelledby="start-heading">

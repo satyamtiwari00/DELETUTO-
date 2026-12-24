@@ -21,16 +21,24 @@ export function applyTheme(theme: Theme) {
 }
 
 export function chooseTheme(theme: Theme): boolean {
+  document.documentElement.dataset.appearancePicked = 'true'
   applyTheme(theme)
   try { localStorage.setItem(THEME_KEY, theme); window.dispatchEvent(new CustomEvent('doloop:themechange', { detail: theme })); return true } catch { return false }
 }
 
 export function initTheme() {
+  const syncPreference = () => {
+    try {
+      if (localStorage.getItem(THEME_KEY) !== null) document.documentElement.dataset.appearancePicked = 'true'
+      else delete document.documentElement.dataset.appearancePicked
+    } catch { /* no saved preference */ }
+  }
+  syncPreference()
   applyTheme(getTheme())
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (getTheme() === 'system') applyTheme('system')
   })
   window.addEventListener('storage', (event) => {
-    if (event.key === THEME_KEY || event.key === null) applyTheme(getTheme())
+    if (event.key === THEME_KEY || event.key === null) { syncPreference(); applyTheme(getTheme()) }
   })
 }
