@@ -14,7 +14,7 @@
 .land-header nav a,.land-text-link,.land-footer a{color:var(--land-muted);font-size:.87rem;min-height:44px;display:inline-flex;align-items:center}
 .land-header nav a:hover,.land-text-link:hover,.land-footer a:hover{color:var(--land-text)}
 .land-text-link{padding-inline:.6rem;white-space:nowrap}
-.land-button{min-height:44px;padding:.55rem 1.15rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid transparent;border-radius:6px;font-size:.87rem;font-weight:600;color:var(--land-on-primary);background:var(--land-primary);white-space:nowrap;transition:opacity .18s,background .18s}
+.land-button{min-height:44px;padding:.55rem 1.15rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid transparent;border-radius:6px;font-size:.87rem;font-weight:600;color:var(--land-on-primary);background:var(--land-primary);white-space:nowrap;transition:opacity .18s}
 .land-button:hover{opacity:.89}
 .land-button-secondary{color:var(--land-text);background:var(--land-panel);border-color:var(--land-line)}
 .land-button-secondary:hover{background:var(--land-raised);opacity:1}

@@ -9,9 +9,9 @@ expect.set_options(timeout=14000)
 with sync_playwright() as p:
     opts={'executable_path':os.environ['CHROMIUM_PATH']} if os.getenv('CHROMIUM_PATH') else {}
     if BASE.startswith('https://') and os.getenv('HTTPS_PROXY'): opts['proxy']={'server':os.environ['HTTPS_PROXY']}
-    browser=p.chromium.launch(args=['--no-sandbox'],**opts)
     for width,height in ((320,640),(390,844),(768,1024),(1440,900)):
         for reduced in ('no-preference','reduce'):
+            browser=p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'],**opts)
             ctx=browser.new_context(viewport={'width':width,'height':height},reduced_motion=reduced,ignore_https_errors=BASE.startswith('https://'))
             page=ctx.new_page(); errors=[]; req=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
@@ -54,8 +54,9 @@ with sync_playwright() as p:
             expect(page.locator('.land-root')).to_have_css('background-color','rgb(255, 255, 255)')
             assert not errors,errors
             assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
-            ctx.close()
+            ctx.close();browser.close()
             print('Entry and static mockup OK',width,reduced,flush=True)
+    browser=p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'],**opts)
     for path in ('/account','/app','/#skills'):
         ctx=browser.new_context(viewport={'width':390,'height':844},ignore_https_errors=BASE.startswith('https://'))
         page=ctx.new_page();req=[]
