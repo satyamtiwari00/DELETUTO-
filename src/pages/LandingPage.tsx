@@ -74,7 +74,7 @@ export default function LandingPage() {
     <main id="main-content" tabIndex={-1}>
       <section className="land-container land-hero" aria-labelledby="land-heading">
         <div className="land-hero-copy">
-          <p className="land-kicker">Independent practice for beginners</p>
+          <p className="land-kicker"><span className="land-stage-label">01 / Begin</span> Independent practice for beginners</p>
           <h1 id="land-heading">Beyond tutorials.<br /><span>Build it yourself.</span></h1>
           <p className="land-intro">Try a real task in web development, communication or UI/UX design. Get feedback, revise your work and save both versions.</p>
           <div className="land-actions">
@@ -91,7 +91,7 @@ export default function LandingPage() {
       <section className="land-band land-story" id="how-it-works" aria-labelledby="how-heading">
         <div className="land-container land-story-stage">
           <div className="land-story-heading">
-            <p className="land-kicker">The learning loop</p>
+            <p className="land-kicker"><span className="land-stage-label">03 / Improve</span> The learning loop</p>
             <h2 id="how-heading">From a first attempt to work you can show.</h2>
           </div>
           <div className="land-story-orbit" aria-hidden="true">
