@@ -159,23 +159,15 @@
 .land-loop-arrow{color:var(--land-muted)}
 .land-laptop{margin:0;width:min(100%,1000px);min-width:0}
 .land-laptop-stage{width:100%;overflow:hidden;background:#0a0a0b;border-radius:12px;aspect-ratio:960/618}
-.land-laptop-motion{width:100%;height:100%;position:relative;transform:perspective(1200px) translate3d(var(--laptop-x,0px),var(--laptop-y,0px),0) rotateX(var(--laptop-angle,0deg)) scale(var(--laptop-scale,1));transform-origin:center;will-change:transform;
+.land-laptop-stage img{display:block;width:100%;height:100%;object-fit:contain;
   mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 8%,#000 93%,transparent 100%);mask-composite:intersect;
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 8%,#000 93%,transparent 100%);-webkit-mask-composite:source-in}
-.land-laptop-motion picture,.land-laptop-motion video,.land-laptop-motion img{display:block;width:100%;height:100%;object-fit:contain}
-.land-laptop-film{position:absolute;inset:0;opacity:0;pointer-events:none}
-.land-laptop-film.is-playing{opacity:1}
-.land-laptop-caption{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.6rem .5rem;color:var(--land-muted);text-align:left;font-size:.75rem}
-.land-laptop-replay{display:inline-flex;flex:none;align-items:center;gap:.4rem;min-height:44px;padding:0 .65rem;color:var(--land-muted);border:1px solid var(--land-line);border-radius:6px}
-.land-laptop-replay[hidden]{display:none}
-.land-laptop-replay:hover{color:var(--land-text);background:var(--land-raised)}
-.land-laptop-replay:focus-visible{outline:2px solid var(--land-accent)}
+.land-laptop-caption{padding:.6rem .5rem;color:var(--land-muted);text-align:center;font-size:.75rem}
 .land-root #demonstration .draft-example{margin:1.5rem 0 0;max-width:700px}
 @media(max-width:760px){.land-root .land-hero{gap:1.1rem;padding-block:2.5rem 2rem}.land-root .land-hero h1{font-size:clamp(2rem,8.2vw,3rem)}.land-root .land-hero .land-actions a{width:auto}.land-laptop-caption{align-items:flex-start;flex-wrap:wrap}.land-laptop-stage{border-radius:8px}.land-hero-loop{gap:.25rem .45rem}.land-hero-loop>span{gap:.45rem}}
 @media(max-width:420px){.land-root .land-hero .land-actions{gap:.5rem}.land-root .land-hero .land-actions a{min-height:44px;font-size:.8rem;padding-inline:.7rem}.land-hero-loop{font-size:.65rem}}
-@media(prefers-reduced-motion:reduce){.land-laptop-motion{transform:none!important;will-change:auto}.land-laptop-film,.land-laptop-replay{display:none!important}}
-/* On desktop, fit the whole opening in the first viewport rather than letting
-   the closed laptop sit below the fold. The larger hardware still fills tall screens. */
+
+/* Fit the open mockup to the available first-view space on shorter desktops. */
 @media(min-width:1000px){
   .land-root .land-hero{padding-block:2rem 2.5rem;gap:1.05rem}
   .land-root .land-hero-copy{gap:.8rem}
