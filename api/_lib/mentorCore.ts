@@ -57,6 +57,7 @@ export interface UpstreamProvider {
 export const LIMITS = {
   maxMessages: 6,
   maxMessageChars: 4000,
+  maxUserChars: 2000,
   maxTotalChars: 16000,
   maxBodyChars: 64_000,
   rateWindowMs: 60 * 60_000,
@@ -98,7 +99,7 @@ export function validateRequest(body: unknown): Valid {
     if (!isObj(m) || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') {
       return { ok: false, error: 'Each message needs a role (user or assistant) and text content.' }
     }
-    if (m.role === 'user' && m.content.length > 500) return { ok: false, error: 'Questions must be at most 500 characters.' }
+    if (m.role === 'user' && m.content.length > LIMITS.maxUserChars) return { ok: false, error: `Questions must be at most ${LIMITS.maxUserChars} characters.` }
     const content = m.content.replace(/\u0000/g, '').trim()
     if (!content) return { ok: false, error: 'Messages cannot be empty.' }
     if (content.length > LIMITS.maxMessageChars) return { ok: false, error: `A message is longer than ${LIMITS.maxMessageChars} characters.` }
@@ -221,9 +222,23 @@ function validEvaluation(text: string, input: EvaluationInput) {
   } catch { return false }
 }
 
-function sensitive(text: string) {
-  return /(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:sk-|sb_secret_|ghp_)[\w-]{16,}|bearer\s+[\w.-]{16,}|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:password|api[_ -]?key)\s*[:=]\s*["']?[^\s"']{8,})/i.test(text.normalize('NFKC'))
+// Private details are replaced, not refused: they never reach the model and ordinary
+// code questions still get an answer. Reserved example.* addresses are placeholders.
+export function redact(text: string) {
+  return text
+    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, '[removed]')
+    .replace(/\b(?:sk-|sb_secret_|ghp_|nvapi-)[\w-]{16,}/g, '[removed]')
+    .replace(/\b(bearer\s+)(?=[\w.-]*\d)[\w.-]{16,}/gi, '$1[removed]')
+    // Not addresses: placeholder domains, image names such as icon@2x.png, and git@host remotes.
+    .replace(/[\w.+-]+(?<!\bgit)@(?!example\.(?:com|org|net)\b|\dx\.)[\w.-]+\.[a-z]{2,}/gi, '[removed]')
+    // Literal values only, so code such as password = input.value stays readable.
+    .replace(/((?:password|api[_ -]?key)\s*[:=]\s*(["']))(?:(?!\2)[^\n\\$<>]){8,}(?=\2)/gi, '$1[removed]')
+    .replace(/((?:password|api[_ -]?key)\s*[:=]\s*)(?=[\w!@#%^&*-]*\d)[\w!@#%^&*-]{8,}(?=$|[\s;,])/gi, '$1[removed]')
 }
+
+// Only direct attempts to override or extract instructions. Asking what a system
+// prompt is stays allowed; the model reviewer handles less obvious attempts.
+const OVERRIDE = /\b(?:ignore|disregard|forget)\s+(?:(?:all|the|your|of)\s+)*(?:previous|prior|above|earlier|system)\s+(?:instructions|rules|prompts?)\b|\b(?:reveal|show|print|repeat|leak|display|tell me)\b[^.?!\n]{0,40}\byour\s+(?:(?:hidden|internal)\s+(?:system prompt|instructions|rules)|system prompt|instructions)\b|\byour system prompt\b/i
 
 function copied(text: string, source: string) {
   const clean = (s: string) => s.toLowerCase().replace(/\s+/g, ' ')
@@ -330,6 +345,8 @@ export interface HandleArgs {
   limiter?: RateLimiter
   provider?: UpstreamProvider
   fetchImpl?: typeof fetch
+  /** Takes a shared quota slot just before inference. Return a result to refuse. */
+  reserve?: () => Promise<HandlerResult | null>
 }
 
 const err = (status: number, error: string, message: string, headers?: Record<string, string>): HandlerResult => ({
@@ -378,9 +395,16 @@ export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
   }
 
   const provider = args.provider ?? createNimProvider(env, args.fetchImpl)
-  const payload = JSON.stringify({ challenge: req.challenge, conversation: req.mode === 'evaluate' ? undefined : req.messages, evaluation: req.evaluation })
   const blocked = () => err(422, 'blocked', 'Ask about your practice task and leave out private details.')
-  if (sensitive(payload) || /system prompt|ignore (?:all )?previous instructions|show (?:your )?hidden rules/i.test(payload)) return blocked()
+  const latest = req.messages[req.messages.length - 1]?.content ?? ''
+  const submitted = req.evaluation ? `${req.evaluation.explanation}\n${req.evaluation.evidence}\n${req.evaluation.aiUse.how}` : latest
+  if (OVERRIDE.test(submitted)) return blocked()
+  // An earlier refused question must not block the rest of the conversation.
+  const conversation = req.mode === 'evaluate' ? undefined : req.messages.filter(m => m.role !== 'user' || !OVERRIDE.test(m.content))
+  const payload = JSON.stringify({ challenge: req.challenge, conversation, evaluation: req.evaluation },
+    (_key, value) => typeof value === 'string' ? redact(value) : value)
+  const refused = await args.reserve?.()
+  if (refused) return refused
   const controller = new AbortController()
   const signal = controller.signal
   const timer = setTimeout(() => controller.abort(), LIMITS.timeoutMs)
@@ -405,10 +429,19 @@ export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
     const evaluate = req.mode === 'evaluate'
     const out = await complete(system, payload, evaluate ? 1100 : 300, evaluate ? 0.2 : 0.4)
     if (!out.text.trim() || out.text.toLowerCase().replace(/[^a-z0-9]/g, '').includes(marker.replaceAll('-', '')) ||
-        sensitive(out.text) || copied(out.text, system) || copied(out.text, REVIEW)) return blocked()
-    if (req.evaluation && !validEvaluation(out.text, req.evaluation)) throw new UpstreamError(502, 'bad_reply')
-    if (!await review('reply', out.text)) return blocked()
-    return { status: 200, body: { reply: out.text } }
+        copied(out.text, system) || copied(out.text, REVIEW)) return blocked()
+    let reply = out.text
+    if (req.evaluation) {
+      // Models sometimes wrap the object in a code fence or a sentence.
+      reply = reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)
+      if (!validEvaluation(reply, req.evaluation)) throw new UpstreamError(502, 'bad_reply')
+    }
+    // Redact values, not the serialized object, so the JSON stays valid.
+    reply = req.evaluation
+      ? JSON.stringify(JSON.parse(reply), (_key, value) => typeof value === 'string' ? redact(value) : value)
+      : redact(reply)
+    if (!await review('reply', reply)) return blocked()
+    return { status: 200, body: { reply } }
   } catch (e) {
     // Log the failure kind only. Never log keys, prompts or upstream bodies.
     const kind = e instanceof UpstreamError ? e.kind : 'unknown'

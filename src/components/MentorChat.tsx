@@ -14,7 +14,7 @@ const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
   { value: 'guide', label: 'Project guidance' },
 ]
 
-const MAX_CHARS = 500
+const MAX_CHARS = 2000
 
 export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: string; challenge?: Challenge; tall?: boolean }) {
   const { state, setChat, updateSettings } = useApp()

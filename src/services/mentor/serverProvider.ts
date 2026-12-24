@@ -73,7 +73,7 @@ export const serverProvider: MentorProvider = {
     const history = input.history
       .filter((m, i, all) => m.role === 'assistant' || i === all.length - 1 || all[i + 1].role === 'assistant')
       .slice(-MAX_HISTORY)
-      .map(m => ({ role: m.role, content: m.content.slice(0, m.role === 'user' ? 500 : 4000) }))
+      .map(m => ({ role: m.role, content: m.content.slice(0, m.role === 'user' ? 2000 : 4000) }))
     const out = await postMentor(
       {
         mode: input.mode,
