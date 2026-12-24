@@ -86,3 +86,14 @@
   .deletuto-logo img:not(.logo-print){display:none!important}
   .deletuto-logo .logo-print{display:block}
 }
+
+/* The public homepage is pre-rendered using its actual React component.
+   On SPA fallback URLs, don't show homepage content while the correct route loads. */
+.startup-home { display: contents; }
+html[data-startup-route="other"] #root > .startup-home { display: none; }
+.startup-summary { box-sizing: border-box; width: min(100%, 58rem); margin: auto; padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 5vw, 3rem); line-height: 1.6; }
+.startup-summary h1 { font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.15; margin-block: 1.5rem .75rem; letter-spacing: -.035em; }
+.startup-summary h2 { font-size: 1.25rem; margin-top: 1.75rem; }
+.startup-summary ul { padding-left: 1.25rem; list-style: disc; margin-block: .75rem 1.5rem; }
+.startup-summary nav { display: flex; flex-wrap: wrap; gap: .75rem; }
+.startup-summary nav a { text-decoration: underline; color: rgb(var(--brand-action)); }

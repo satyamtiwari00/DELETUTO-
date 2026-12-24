@@ -2,11 +2,11 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { PageSkeleton } from './components/ui'
+import LandingPage from './pages/LandingPage'
 import { RouteMetadata } from './components/RouteMetadata'
 
 const Admin = lazy(() => import('./pages/Admin'))
 const Feedback = lazy(() => import('./pages/Feedback'))
-const LandingPage = lazy(() => import('./pages/LandingPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const JourneyEntry = lazy(() => import('./pages/JourneyEntry'))
 const FreePath = lazy(() => import('./pages/FreePath'))
