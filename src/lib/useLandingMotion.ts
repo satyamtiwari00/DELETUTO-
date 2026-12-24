@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { curvedEntrance } from './parabolicScroll'
 
-const TARGETS = '.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence), .land-loop li, .land-domain-grid article, .land-evidence article'
+const TARGETS = '.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence,.draft-example), .land-loop li, .land-domain-grid article, .land-evidence article'
 
 /** Layout position that ignores the transforms we apply. */
 function pageTop(element: HTMLElement) {
@@ -16,6 +16,9 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
     if (!root || !window.matchMedia) return
     const items = Array.from(root.querySelectorAll<HTMLElement>(TARGETS))
     const viewport = root.querySelector<HTMLElement>('.land-viewport-measure')
+    const laptop = root.querySelector<HTMLElement>('.land-laptop-motion')
+    const hero = root.querySelector<HTMLElement>('.land-hero')
+    const laptopVars = ['--laptop-x', '--laptop-y', '--laptop-angle', '--laptop-scale']
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const mobile = window.matchMedia('(max-width: 760px)')
     let frame = 0
@@ -28,6 +31,7 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
       frame = 0
       if (motion.matches) {
         items.forEach(item => ['--land-y', '--land-tilt', '--land-scale', '--land-opacity'].forEach(name => item.style.removeProperty(name)))
+        laptopVars.forEach(name => laptop?.style.removeProperty(name))
         return
       }
       if (dirty) {
@@ -37,6 +41,14 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
         dirty = false
       }
       const scroll = Math.max(0, window.scrollY)
+      if (laptop && hero) {
+        const t = Math.min(1, Math.max(0, (scroll - Math.max(0, pageTop(hero) - 64)) / Math.max(1, hero.offsetHeight * 0.65)))
+        const factor = mobile.matches ? 0.3 : 1
+        laptop.style.setProperty('--laptop-x', (64 * t * t * factor).toFixed(2) + 'px')
+        laptop.style.setProperty('--laptop-y', (-80 * t * (1 - 0.35 * t) * factor).toFixed(2) + 'px')
+        laptop.style.setProperty('--laptop-angle', (8 * t * factor).toFixed(2) + 'deg')
+        laptop.style.setProperty('--laptop-scale', (1 - 0.12 * t).toFixed(4))
+      }
       items.forEach((item, index) => {
         const { top, column } = boxes[index]
         const next = curvedEntrance(top - scroll, height, mobile.matches, top, maxScroll, column)

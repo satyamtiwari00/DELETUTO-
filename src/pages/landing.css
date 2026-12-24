@@ -63,7 +63,7 @@
 @media(max-width:420px){.land-footer-grid{grid-template-columns:1fr;gap:1rem}.land-footer-links h2{margin-top:0}.land-footer-bottom{flex-direction:column}}
 .land-viewport-measure{position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
 /* Native scrolling; items curve up from below and replay when scrolling back. */
-.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence),.land-loop li,.land-domain-grid article,.land-evidence article{transform:perspective(900px) translate3d(0,var(--land-y,0px),0) rotateX(var(--land-tilt,0deg)) scale(var(--land-scale,1));transform-origin:50% 100%;opacity:var(--land-opacity,1)}
+.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence,.draft-example),.land-loop li,.land-domain-grid article,.land-evidence article{transform:perspective(900px) translate3d(0,var(--land-y,0px),0) rotateX(var(--land-tilt,0deg)) scale(var(--land-scale,1));transform-origin:50% 100%;opacity:var(--land-opacity,1)}
 .land-reveal:focus-within :is(.land-reveal-content > *,li,article){transform:none;opacity:1}
 @media(max-width:760px){
   .land-header nav{display:none}.land-hero{padding-block:3.25rem 4rem}
@@ -135,3 +135,50 @@
 @media(max-width:900px){.land-hero{grid-template-columns:minmax(0,1fr);max-width:620px}.land-hero-copy{text-align:left;justify-items:start}.land-actions{justify-content:start}}
 @media(max-width:480px){.land-bar .deletuto-logo{width:clamp(102px,28vw,130px)}.land-theme-toggle{width:32px;min-height:44px;border:none}.land-account-links{gap:.25rem}.land-bar .land-button{padding-inline:.55rem}.land-hero h1{font-size:32px;line-height:38px}}
 @media(max-width:350px){.land-theme-toggle{width:28px}.land-bar .deletuto-logo{width:94px}}
+
+/* 2026-12-24 Stitch: isolated dark marketing palette; preserve a saved light preference
+   and leave the in-app design tokens and account pages unchanged. */
+:root:not([data-appearance-picked]) .land-root,:root[data-theme="dark"] .land-root{
+  color-scheme:dark;--land-bg:#0a0a0b;--land-panel:#111113;--land-raised:#1c1c20;
+  --land-line:#27272b;--land-strong:#3f3f46;--land-text:#fafafa;--land-muted:#a1a1aa;
+  --land-accent:rgb(139 157 255);--land-primary:rgb(139 157 255);--land-on-primary:#0a0a0b
+}
+:root:not([data-appearance-picked]) .land-root .deletuto-logo .logo-light{display:none}
+:root:not([data-appearance-picked]) .land-root .deletuto-logo .logo-dark{display:block}
+.land-root .land-container{width:min(100%,1200px)}
+.land-root .land-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.5rem;max-width:1200px;padding-block:clamp(2.5rem,5vw,4.5rem) 2.5rem;overflow:clip}
+.land-root .land-hero-copy{text-align:center;justify-items:center;gap:1rem}
+.land-root .land-hero h1{font-size:clamp(2.25rem,5vw,4rem);font-weight:600;line-height:1.06;letter-spacing:-.04em}
+.land-root .land-hero h1 span{color:var(--land-text)}
+.land-root .land-hero .land-intro{max-width:64ch;margin-inline:auto}
+.land-root .land-hero .land-kicker{padding:.35rem .65rem;border:1px solid var(--land-line);border-radius:6px;background:var(--land-panel)}
+.land-root .land-hero .land-actions{justify-content:center;margin-top:.4rem}
+.land-hero-loop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem .75rem;font-family:"JetBrains Mono Variable",monospace;font-size:clamp(.64rem,1.3vw,.75rem);line-height:1.8;border:1px solid var(--land-line);background:var(--land-panel);border-radius:6px;padding:.4rem .75rem;color:var(--land-text)}
+.land-hero-loop>span{display:inline-flex;align-items:center;gap:.75rem}
+.land-hero-loop>span:nth-child(3)>span:last-child{color:var(--land-accent)}
+.land-loop-arrow{color:var(--land-muted)}
+.land-laptop{margin:0;width:min(100%,1000px);min-width:0}
+.land-laptop-stage{width:100%;overflow:hidden;background:#0a0a0b;border-radius:12px;aspect-ratio:960/618}
+.land-laptop-motion{width:100%;height:100%;position:relative;transform:perspective(1200px) translate3d(var(--laptop-x,0px),var(--laptop-y,0px),0) rotateX(var(--laptop-angle,0deg)) scale(var(--laptop-scale,1));transform-origin:center;will-change:transform;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 8%,#000 93%,transparent 100%);mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 8%,#000 93%,transparent 100%);-webkit-mask-composite:source-in}
+.land-laptop-motion picture,.land-laptop-motion video,.land-laptop-motion img{display:block;width:100%;height:100%;object-fit:contain}
+.land-laptop-film{position:absolute;inset:0;opacity:0;pointer-events:none}
+.land-laptop-film.is-playing{opacity:1}
+.land-laptop-caption{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.6rem .5rem;color:var(--land-muted);text-align:left;font-size:.75rem}
+.land-laptop-replay{display:inline-flex;flex:none;align-items:center;gap:.4rem;min-height:44px;padding:0 .65rem;color:var(--land-muted);border:1px solid var(--land-line);border-radius:6px}
+.land-laptop-replay[hidden]{display:none}
+.land-laptop-replay:hover{color:var(--land-text);background:var(--land-raised)}
+.land-laptop-replay:focus-visible{outline:2px solid var(--land-accent)}
+.land-root #demonstration .draft-example{margin:1.5rem 0 0;max-width:700px}
+@media(max-width:760px){.land-root .land-hero{gap:1.1rem;padding-block:2.5rem 2rem}.land-root .land-hero h1{font-size:clamp(2rem,8.2vw,3rem)}.land-root .land-hero .land-actions a{width:auto}.land-laptop-caption{align-items:flex-start;flex-wrap:wrap}.land-laptop-stage{border-radius:8px}.land-hero-loop{gap:.25rem .45rem}.land-hero-loop>span{gap:.45rem}}
+@media(max-width:420px){.land-root .land-hero .land-actions{gap:.5rem}.land-root .land-hero .land-actions a{min-height:44px;font-size:.8rem;padding-inline:.7rem}.land-hero-loop{font-size:.65rem}}
+@media(prefers-reduced-motion:reduce){.land-laptop-motion{transform:none!important;will-change:auto}.land-laptop-film,.land-laptop-replay{display:none!important}}
+/* On desktop, fit the whole opening in the first viewport rather than letting
+   the closed laptop sit below the fold. The larger hardware still fills tall screens. */
+@media(min-width:1000px){
+  .land-root .land-hero{padding-block:2rem 2.5rem;gap:1.05rem}
+  .land-root .land-hero-copy{gap:.8rem}
+  .land-root .land-hero h1{font-size:clamp(3rem,4.6vw,3.5rem)}
+  .land-laptop{width:min(100%,1000px,max(500px,calc((100svh - 405px) * 1.42)))}
+}

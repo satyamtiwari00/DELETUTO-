@@ -30,7 +30,7 @@ with sync_playwright() as p:
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
             expect(static.locator(".land-hero")).to_be_visible()
             page.evaluate("document.fonts.ready")
-            expect(page.locator(".land-root")).to_have_css("background-color", "rgb(255, 255, 255)" if theme == "light" else "rgb(9, 9, 11)")
+            expect(page.locator(".land-root")).to_have_css("background-color", "rgb(255, 255, 255)" if theme == "light" else "rgb(10, 10, 11)")
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert pending, "The script request should still be held, before React starts."
             before = heading.bounding_box()
