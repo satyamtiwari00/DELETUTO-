@@ -33,7 +33,7 @@ with sync_playwright() as p:
                 page.wait_for_timeout(180)
                 page.screenshot(path=str(OUT/f'{width}-wave.png'))
                 expect(overlay).to_be_hidden()
-                assert any('laptop-opening.' in u for u in req),req
+                assert not any('laptop-opening.' in u for u in req),req
             before_scroll = len([u for u in req if 'laptop-opening.' in u])
             expect(page.get_by_role('heading',level=1)).to_contain_text('Beyond tutorials.')
             expect(page.get_by_role('link',name='Start practicing',exact=True)).to_be_visible()
@@ -66,6 +66,12 @@ with sync_playwright() as p:
         assert not any('laptop-opening.' in u for u in req)
         ctx.close()
     ctx=browser.new_context(viewport={'width':390,'height':844},ignore_https_errors=BASE.startswith('https://'))
+    def without_embedded(route):
+        response=route.fetch()
+        import re
+        body=re.sub(r'(<template id="deletuto-entry-media">)[^<]*(</template>)',r'\1\2',response.text())
+        route.fulfill(response=response,body=body)
+    ctx.route(BASE+'/',without_embedded)
     ctx.route('**/hero/laptop-opening.*',lambda route:route.abort())
     page=ctx.new_page();page.goto(BASE+'/')
     expect(page.locator('#deletuto-entry')).to_be_hidden()

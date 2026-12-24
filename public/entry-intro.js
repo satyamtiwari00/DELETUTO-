@@ -60,11 +60,31 @@
     film.addEventListener('playing', function () { if (finished) film.pause(); else { playing = true; clearTimeout(startupTimer); } });
     film.addEventListener('ended', reveal, {once:true});
     film.addEventListener('error', finish, {once:true});
-    film.poster = '/hero/laptop-closed.webp';
+    if (!film.getAttribute('poster')) film.poster = '/hero/laptop-closed.webp';
     film.muted = true;
-    startupTimer = setTimeout(function () { if (!playing) finish(); }, 2100);
-    // Buffer the small local clip once. Avoid range-request delays or stalls
-    // while the application bundle and fonts are loading concurrently.
+    startupTimer = setTimeout(function () { if (!playing) finish(); }, 2700);
+    // The built homepage contains the already-small silent WebM. Starting
+    // from local document bytes avoids a separate, occasionally slow request.
+    // An unsupported codec or dev build still uses the same local media URLs.
+    var supportsWebm = film.canPlayType('video/webm; codecs="vp9"');
+    var embedded = document.getElementById('deletuto-entry-media');
+    var encoded = embedded && embedded.content.textContent.trim();
+    var media;
+    if (supportsWebm && encoded) {
+      try {
+        var binary = atob(encoded);
+        var bytes = Uint8Array.from(binary, function (c) { return c.charCodeAt(0); });
+        media = Promise.resolve(new Blob([bytes], {type:'video/webm'}));
+        embedded.remove();
+      } catch (_) { /* use the same-origin file instead */ }
+    }
+    if (!media) {
+      media = fetch(supportsWebm ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4',
+        {signal:controller.signal,cache:'force-cache'}).then(function (response) {
+        if (!response.ok) throw new Error('Entry media unavailable');
+        return response.blob();
+      });
+    }
     media.then(function (blob) {
       if (finished) return;
       mediaURL = URL.createObjectURL(blob);
@@ -72,16 +92,9 @@
       try { var promise = film.play(); if (promise) promise.catch(finish); } catch (_) { finish(); }
     }).catch(finish);
   }
-  var codecProbe = document.createElement('video');
-  var asset = codecProbe.canPlayType('video/webm; codecs="vp9"') ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4';
-  var media = fetch(asset, {signal:controller.signal, cache:'force-cache'}).then(function (response) {
-    if (!response.ok) throw new Error('Entry media unavailable');
-    return response.blob();
-  });
-  media.catch(function () { finish(); });
   // Install a watchdog before making anything visible. A stalled app or media
   // cannot trap the visitor behind this decorative overlay.
-  deadline = setTimeout(finish, 5200);
+  deadline = setTimeout(finish, 5700);
   interrupts.forEach(function (name) { window.addEventListener(name, finish, {passive:true}); });
   motion.addEventListener('change', changeMotion);
   window.addEventListener('pagehide', finish, {once:true});
