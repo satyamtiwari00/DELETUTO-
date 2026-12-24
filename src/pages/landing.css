@@ -157,14 +157,8 @@
 .land-hero-loop>span{display:inline-flex;align-items:center;gap:.75rem}
 .land-hero-loop>span:nth-child(3)>span:last-child{color:var(--land-accent)}
 .land-loop-arrow{color:var(--land-muted)}
-.land-laptop{margin:0;width:min(100%,1000px);min-width:0}
-.land-laptop-stage{width:100%;overflow:hidden;background:#0a0a0b;border-radius:12px;aspect-ratio:960/618}
-.land-laptop-stage img{display:block;width:100%;height:100%;object-fit:contain;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 8%,#000 93%,transparent 100%);mask-composite:intersect;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 8%,#000 93%,transparent 100%);-webkit-mask-composite:source-in}
-.land-laptop-caption{padding:.6rem .5rem;color:var(--land-muted);text-align:center;font-size:.75rem}
 .land-root #demonstration .draft-example{margin:1.5rem 0 0;max-width:700px}
-@media(max-width:760px){.land-root .land-hero{gap:1.1rem;padding-block:2.5rem 2rem}.land-root .land-hero h1{font-size:clamp(2rem,8.2vw,3rem)}.land-root .land-hero .land-actions a{width:auto}.land-laptop-caption{align-items:flex-start;flex-wrap:wrap}.land-laptop-stage{border-radius:8px}.land-hero-loop{gap:.25rem .45rem}.land-hero-loop>span{gap:.45rem}}
+@media(max-width:760px){.land-root .land-hero{gap:1.1rem;padding-block:2.5rem 2rem}.land-root .land-hero h1{font-size:clamp(2rem,8.2vw,3rem)}.land-root .land-hero .land-actions a{width:auto}.land-hero-loop{gap:.25rem .45rem}.land-hero-loop>span{gap:.45rem}}
 @media(max-width:420px){.land-root .land-hero .land-actions{gap:.5rem}.land-root .land-hero .land-actions a{min-height:44px;font-size:.8rem;padding-inline:.7rem}.land-hero-loop{font-size:.65rem}}
 
 /* Fit the open mockup to the available first-view space on shorter desktops. */
@@ -172,13 +166,13 @@
   .land-root .land-hero{padding-block:2rem 2.5rem;gap:1.05rem}
   .land-root .land-hero-copy{gap:.8rem}
   .land-root .land-hero h1{font-size:clamp(3rem,4.6vw,3.5rem)}
-  .land-laptop{width:min(100%,1000px,max(500px,calc((100svh - 405px) * 1.42)))}
+
 }
 
 
 
 /* Mac-style bottom dock, separate from the sticky brand/account bar. */
-.land-root{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.land-root{padding-bottom:calc(88px + env(safe-area-inset-bottom) + var(--dock-lift))}
 .land-root .land-dock-nav{display:flex}
 .land-root .land-dock-nav .deletuto-dock-label{color:var(--land-text);background:var(--land-panel)}
 .land-root .land-dock-nav .deletuto-dock{background:color-mix(in srgb,var(--land-panel) 80%,transparent)}
@@ -188,7 +182,7 @@
 @media(max-width:420px){.land-root .land-actions .hover-action{min-width:0;font-size:.8rem;padding-inline:.85rem}}
 @media(max-width:899px),(hover:none),(pointer:coarse){
  .land-root .land-dock-nav .deletuto-dock-label{color:inherit;background:transparent}
- .land-root{padding-bottom:calc(81px + env(safe-area-inset-bottom))}
+ .land-root{padding-bottom:calc(81px + env(safe-area-inset-bottom) + var(--dock-lift))}
 }
 
 /* The landing can be dark even when the application has no stored preference. */
@@ -205,3 +199,43 @@
   .land-root :is(.land-loop li,.land-domain-grid article,.land-evidence article,.draft-sheet){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 }
 @media(max-width:899px),(hover:none),(pointer:coarse){.land-dock-nav .deletuto-dock-item:nth-child(2){width:64px!important}}
+
+.land-preview{width:min(100%,1000px);min-width:0;margin:1.2rem auto 0;color:#f5f5f5;padding-inline:.75rem}
+.land-preview-caption{color:var(--land-muted);text-align:center;font-size:.75rem;margin-bottom:.6rem}
+.land-preview-lid{background:#1c1c1f;border:1px solid #3f3f46;border-radius:12px 12px 5px 5px;padding:.5rem;box-shadow:0 18px 34px #0003}
+.land-preview-camera{width:5px;height:5px;border-radius:100%;background:#484851;margin:0 auto .4rem}
+.land-preview-screen{overflow:hidden;border:1px solid #303036;border-radius:6px;background:#0a0a0b;text-align:left;font-size:.79rem}
+.land-preview-toolbar,.land-preview-editor-head,.land-preview-check{display:flex;align-items:center;gap:.75rem;color:#a1a1aa;font-size:.73rem;padding:.55rem .9rem}
+.land-preview-toolbar{border-bottom:1px solid #27272a;background:#141416}
+.land-preview-toolbar strong{color:#f5f5f5}
+.land-preview-toolbar span:last-child{margin-left:auto}
+.land-preview-panes{display:grid;grid-template-columns:1.05fr 2.1fr 1.05fr;min-height:285px}
+.land-preview-brief,.land-preview-hint{padding:1rem;background:#141416;min-width:0}
+.land-preview-brief{border-right:1px solid #27272a}
+.land-preview-hint{border-left:1px solid #27272a}
+.land-preview-label{display:block;color:#a1a1aa;font-size:.72rem;margin-bottom:.55rem}
+.land-preview-brief p,.land-preview-hint p{color:#b2b2bc;line-height:1.55;margin:.75rem 0}
+.land-preview-hint p{padding:.7rem;border:1px solid #353540;border-radius:7px;background:#1c1c1f}
+.land-preview-criterion{display:flex;align-items:center;gap:.35rem}
+.land-preview-criterion svg{flex:none;color:#8b9dff}
+.land-preview-check svg{flex:none;color:#34d399}
+.land-preview-editor{display:flex;min-width:0;flex-direction:column}
+.land-preview-editor-head{justify-content:space-between;border-bottom:1px solid #27272a;flex-wrap:wrap}
+.land-preview-editor pre{flex:auto;margin:0;padding:1rem .9rem;line-height:1.75;overflow:auto;color:#e4e4e7;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"JetBrains Mono Variable",monospace}
+.land-preview-editor code span{color:#8b9dff}
+.land-preview-editor code em{color:#a1a1aa;font-style:normal}
+.land-preview-check{border-top:1px solid #27272a}
+.land-preview-base{margin:auto;width:calc(100% + 1.5rem);transform:translateX(-.75rem);height:10px;background:#666670;border-radius:2px 2px 42% 42%;box-shadow:inset 0 2px #91919a,0 9px 16px #0004}
+@media(max-width:760px){
+  .land-preview{padding-inline:.4rem;margin-top:.7rem}
+  .land-preview-panes{min-height:auto;grid-template-columns:minmax(0,1fr)}
+  .land-preview-toolbar{flex-wrap:wrap;gap:.25rem .55rem;padding:.55rem .7rem}
+  .land-preview-toolbar span:last-child{display:none}
+  .land-preview-brief{border-right:none;border-bottom:1px solid #27272a}
+  .land-preview-brief p{margin:.4rem 0 0}
+  .land-preview-criterion{display:none}
+  .land-preview-hint{border-left:none;border-top:1px solid #27272a}
+  .land-preview-hint p{margin:.3rem 0 0}
+  .land-preview-editor pre{font-size:.75rem}
+  .land-preview-base{width:calc(100% + .8rem);transform:translateX(-.4rem)}
+}

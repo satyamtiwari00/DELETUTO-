@@ -1,6 +1,6 @@
 /* Bottom-anchored glass dock. The reserved stage doesn't intercept page clicks. */
 .bottom-dock{
-  position:fixed;z-index:45;inset-inline:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;
+  position:fixed;z-index:45;inset-inline:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--dock-lift));display:flex;justify-content:center;
   padding-inline:8px;pointer-events:none;isolation:isolate
 }
 .deletuto-dock-stage{display:flex;align-items:flex-end;justify-content:center;max-width:100%;height:128px;pointer-events:none}
@@ -41,7 +41,7 @@
 .deletuto-dock-item>:is(a,button):hover .deletuto-dock-label,.deletuto-dock-item>:is(a,button):focus-visible .deletuto-dock-label{opacity:1;transform:translateX(-50%)}
 :root[data-theme=light] .deletuto-dock{background:rgb(255 255 255/.78);box-shadow:0 10px 32px rgb(30 40 80/.14),inset 0 1px 0 #fff}
 @media(max-width:899px),(hover:none),(pointer:coarse){
-  .bottom-dock{bottom:max(8px,env(safe-area-inset-bottom));padding-inline:8px}
+  .bottom-dock{bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--dock-lift));padding-inline:8px}
   .deletuto-dock-stage{height:auto}
   .deletuto-dock{gap:5px;padding:6px;min-height:0!important;border-radius:17px;max-width:100%;align-items:center}
   .deletuto-dock-item{width:48px!important;height:50px!important}
