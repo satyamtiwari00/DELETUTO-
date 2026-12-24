@@ -1,7 +1,13 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { build } from 'vite'
 const { origin, pages } = JSON.parse(await readFile('src/seo-pages.json', 'utf8'))
 const template = await readFile('dist/index.html', 'utf8')
+// Build the same landing component for Node; CSS is supplied by the client entry.
+// Keep the temporary SSR entry outside dist so only browser assets are deployed.
+await build({ build: { ssr: 'src/prerenderLanding.tsx', outDir: '.prerender', emptyOutDir: true, copyPublicDir: false } })
+const { renderLanding } = await import('../.prerender/prerenderLanding.js')
+const landing = renderLanding()
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 // Deliver readable public content before React takes over.
 const links = pages.map(({path, linkLabel}) =>
@@ -45,15 +51,15 @@ for (const { path, title, description, heading, sectionHeading, points } of page
     <meta name="twitter:image" content="${escape(logo)}">
     ${path === '/' ? '<script type="application/ld+json">' + jsonLd + '</script>' : ''}
     </head>`)
-    .replace('<div id="root"></div>', `<div id="root"><main style="max-width:58rem;margin:auto;padding:8vh 6vw;font:1.1rem/1.6 system-ui">
-      <strong>DELETUTO</strong>
+    .replace('<div id="root"></div>', path === '/' ? `<div id="root"><div class="startup-home">${landing}</div></div>` : `<div id="root"><main class="startup-summary">
+      <a href="/" aria-label="DELETUTO home"><span class="deletuto-logo"><img class="logo-light" src="/brand/deletuto-primary.svg" width="152" height="39" alt="DELETUTO"><img class="logo-dark" src="/brand/deletuto-dark.svg" width="152" height="39" alt="DELETUTO"></span></a>
       <h1>${escape(heading)}</h1>
       <p>${escape(description)}</p>
       <h2>${escape(sectionHeading)}</h2>
       <ul>${points.map(point => `<li>${escape(point)}</li>`).join('')}</ul>
       <nav aria-label="Practice paths">${links}</nav>
     </main></div>`)
-  if (!html.includes('<h1>')) throw new Error('Missing static page content for ' + path)
+  if (!/<h1(?:\s|>)/.test(html)) throw new Error('Missing static page content for ' + path)
   await mkdir(dirname(output), { recursive: true })
   await writeFile(output, html)
 }
