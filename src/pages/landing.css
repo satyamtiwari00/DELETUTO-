@@ -182,3 +182,15 @@
   .land-root .land-hero h1{font-size:clamp(3rem,4.6vw,3.5rem)}
   .land-laptop{width:min(100%,1000px,max(500px,calc((100svh - 405px) * 1.42)))}
 }
+
+/* Section dock sits beside Sign in / Sign up; on narrow screens it gets its own row under them. */
+.land-bar .land-dock{display:flex;margin-left:auto;margin-right:.5rem}
+@media(max-width:700px){
+  .land-bar{flex-wrap:wrap}
+  .land-bar .land-dock{order:3;width:fit-content;margin:0 auto .5rem;justify-content:center}
+  .land-root section[id]{scroll-margin-top:8.5rem}
+}
+/* The landing page has its own palette, so the dock follows it rather than the app theme. */
+.land-root .land-dock{background:var(--land-panel);border-color:var(--land-line)}
+.land-root .land-dock > div{background:var(--land-raised);color:var(--land-muted)}
+.land-root .land-dock span[aria-hidden].absolute{background:var(--land-raised);border-color:var(--land-line);color:var(--land-text)}

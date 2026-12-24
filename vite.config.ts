@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 
 /**
  * Local-only helper: serves /api/mentor during `npm run dev` and `npm run preview`
@@ -72,6 +73,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), mentorDevApi(env)],
+    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     build: { sourcemap: false },
     test: { environment: 'node', include: ['tests/**/*.test.ts'] },
   }

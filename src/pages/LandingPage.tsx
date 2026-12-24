@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, Contrast } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLandingMotion } from '../lib/useLandingMotion'
@@ -7,6 +8,9 @@ import { DoloopMark } from '../components/DoloopMark'
 import { LandingLaptop } from '../components/LandingLaptop'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 import './landing.css'
+
+// Lazy so the animation library does not delay the first paint. The plain links show until it loads.
+const LandingDock = lazy(() => import('../components/LandingDock'))
 
 const steps = [
   { title: 'Attempt a real task', text: 'Start from a realistic brief and build your own solution without copying a video.', icon: PencilLine },
@@ -45,9 +49,9 @@ export default function LandingPage() {
         <Link className="land-wordmark" to="/" aria-label="DELETUTO home">
           <DoloopMark full />
         </Link>
-        <nav aria-label="Primary">
-          <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Example</a>
-        </nav>
+        <Suspense fallback={<nav aria-label="Primary" className="land-dock"><a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Example</a></nav>}>
+          <LandingDock />
+        </Suspense>
         <div className="land-account-links"><button type="button" className="land-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.appearancePicked && document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
       </div>
     </header>
@@ -58,7 +62,7 @@ export default function LandingPage() {
           <h1 id="land-heading">Beyond tutorials.<br /><span>Build it yourself.</span></h1>
           <p className="land-intro">Try a real task in web development, communication or UI/UX design. Get feedback, revise your work and save both versions.</p>
           <div className="land-actions">
-            <Link className="land-button" to="/app">Start practicing <ArrowRight size={18} aria-hidden /></Link>
+            <InteractiveHoverButton to="/app" text="Start practicing" />
             <Link className="land-button land-button-secondary" to="/challenges">Explore challenges</Link>
           </div>
         </div>
