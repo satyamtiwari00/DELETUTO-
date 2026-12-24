@@ -1,7 +1,8 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { curvedEntrance } from './parabolicScroll'
+import { easeStoryProgress, storyChapter, storyCardMotion } from './scrollStory'
 
-const TARGETS = '.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence,.draft-example), .land-loop li, .land-domain-grid article, .land-evidence article'
+const TARGETS = '.land-reveal-content > :not(.land-loop,.land-domain-grid,.land-evidence,.draft-example), .land-domain-grid article, .land-evidence article'
 
 /** Layout position that ignores the transforms we apply. */
 function pageTop(element: HTMLElement) {
@@ -23,28 +24,51 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
     const storyNodes = Array.from(story?.querySelectorAll<HTMLElement>('.land-story-node') ?? [])
     const storyCards = Array.from(story?.querySelectorAll<HTMLElement>('.land-story-cards li') ?? [])
     const storyIndex = story?.querySelector<HTMLElement>('.land-story-index')
-    const storyQuery = window.matchMedia('(min-height: 620px)')
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const mobile = window.matchMedia('(max-width: 760px)')
     let frame = 0
     let dirty = true
     let height = 0
+    let width = 0
     let maxScroll = 0
     let sectionTops: {id:string;top:number}[] = []
     let storyTop = 0
     let storyTravel = 0
+    let progress = -1
+    let chapter = -1
+    let lastFrameAt = 0
+    let previousSection = ""
+    let previousScroll = -1
+    let previousTravel = -1
+    const lastStyles = new WeakMap<HTMLElement, Map<string, string>>()
+    const setStyle = (el: HTMLElement, name: string, value: string) => {
+      let previous = lastStyles.get(el)
+      if (!previous) { previous = new Map(); lastStyles.set(el, previous) }
+      if (previous.get(name) === value) return
+      el.style.setProperty(name, value)
+      previous.set(name, value)
+    }
     let boxes: { top: number; column: number }[] = []
 
-    const update = () => {
+    const update = (now: number) => {
       frame = 0
+      const relayout = dirty
       if (dirty) {
+        previousTravel = -1
+        previousScroll = -1
+        height = viewport?.offsetHeight || window.innerHeight
+        width = window.innerWidth
         if (story) {
-          if (!motion.matches && storyQuery.matches) story.dataset.enhanced = 'true'
-          else delete story.dataset.enhanced
+          const enabled = !motion.matches && height >= 620
+          if (enabled !== (story.dataset.enhanced === 'true')) {
+            progress = -1
+            chapter = -1
+            if (enabled) story.dataset.enhanced = 'true'
+            else delete story.dataset.enhanced
+          }
           storyTop = pageTop(story)
           storyTravel = story.offsetHeight - (storyStage?.offsetHeight ?? 0)
         }
-        height = viewport?.offsetHeight || window.innerHeight
         maxScroll = document.documentElement.scrollHeight - window.innerHeight
         sectionTops = sections.map(el => ({id:el.id, top:pageTop(el)}))
         boxes = items.map(item => ({ top: pageTop(item), column: Math.round(item.offsetLeft / Math.max(1, item.offsetWidth)) % 5 }))
@@ -52,65 +76,88 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
       }
       const scroll = Math.max(0, window.scrollY)
       const selected = sectionTops.filter(section => section.top <= scroll + height * .35).at(-1)?.id ?? "main-content"
-      setActiveSection(selected)
+      if (selected !== previousSection) {
+        previousSection = selected
+        setActiveSection(selected)
+      }
+      const dt = lastFrameAt ? now - lastFrameAt : 16.67
+      lastFrameAt = now
       if (story?.dataset.enhanced === 'true') {
-        const p = Math.max(0, Math.min(1, (scroll + 64 - storyTop) / Math.max(1, storyTravel)))
-        const chapter = Math.min(storyCards.length - 1, Math.floor(p * storyCards.length))
-        const bend = (1 - p) ** 2
-        story.style.setProperty('--story-progress', (p * 100).toFixed(2) + '%')
-        story.style.setProperty('--story-curve-opacity', bend.toFixed(3))
-        if (storyIndex && storyIndex.textContent !== String(chapter + 1).padStart(2, '0')) storyIndex.textContent = String(chapter + 1).padStart(2, '0')
-        storyNodes.forEach((node, i) => {
-          const x = (i - 2) / 2
-          node.style.setProperty('--node-y', (bend * (1 - x * x) * (mobile.matches ? 35 : 64)).toFixed(1) + 'px')
-          node.style.setProperty('--node-angle', (bend * -x * 19).toFixed(2) + 'deg')
-          node.dataset.active = String(i === chapter)
-        })
-        storyCards.forEach((card, i) => {
-          card.dataset.active = String(i === chapter)
-          const rel = i - chapter
-          card.style.setProperty('--chapter-x', (Math.max(-1, Math.min(1, rel)) * (mobile.matches ? 40 : 68)) + 'px')
-          card.style.setProperty('--chapter-y', (rel === 0 ? 0 : 20) + 'px')
-          card.style.setProperty('--chapter-angle', (Math.max(-1, Math.min(1, rel)) * 7) + 'deg')
-        })
+        const target = Math.max(0, Math.min(1, (scroll + 64 - storyTop) / Math.max(1, storyTravel)))
+        const before = progress
+        // Outside the scene, settle immediately; never keep a hidden animation running.
+        progress = progress < 0 || scroll + height < storyTop || scroll > storyTop + storyTravel + height
+          ? target : easeStoryProgress(progress, target, dt)
+        if (progress !== before || relayout) {
+          const p = progress
+          const selectedChapter = storyChapter(p, chapter, storyCards.length)
+          const bend = (1 - p) ** 2
+          setStyle(story, '--story-bend', bend.toFixed(4))
+          setStyle(story, '--story-progress', p.toFixed(4))
+          if (chapter !== selectedChapter) {
+            chapter = selectedChapter
+            if (storyIndex) storyIndex.textContent = String(chapter + 1).padStart(2, '0')
+            storyNodes.forEach((node, i) => { node.dataset.active = String(i === chapter) })
+            storyCards.forEach((card, i) => { card.dataset.active = String(i === chapter) })
+          }
+          storyCards.forEach((card, i) => {
+            const {opacity, y} = storyCardMotion(p, i, storyCards.length)
+            setStyle(card, '--chapter-opacity', opacity.toFixed(3))
+            setStyle(card, '--chapter-y', y.toFixed(2) + 'px')
+            const visible = opacity > .001
+            if (card.dataset.visible !== String(visible)) card.dataset.visible = String(visible)
+          })
+        }
+        if (progress !== target) schedule()
       }
       if (motion.matches) {
         items.forEach(item => ["--land-y","--land-tilt","--land-scale","--land-opacity"].forEach(name => item.style.removeProperty(name)))
         for (const name of ["--hero-travel","--hero-tilt","--hero-scale","--hero-dither"]) root.style.removeProperty(name)
+        items.forEach(item => lastStyles.delete(item)); lastStyles.delete(root)
         return
       }
       const travel = Math.max(0, Math.min(1, scroll / Math.max(height * .9, 1)))
-      root.style.setProperty("--hero-travel", (-Math.sin(travel * Math.PI / 2) * (mobile.matches ? 12 : 54)).toFixed(1)+"px")
-      root.style.setProperty("--hero-tilt", (travel * (mobile.matches ? 3 : 13)).toFixed(2)+"deg")
-      root.style.setProperty("--hero-scale", (1 + Math.sin(travel * Math.PI) * (mobile.matches ? .015 : .085)).toFixed(3))
-      root.style.setProperty("--hero-dither", (travel * 65).toFixed(1)+"%")
+      if (travel !== previousTravel) {
+        previousTravel = travel
+        setStyle(root, "--hero-travel", (-Math.sin(travel * Math.PI / 2) * (mobile.matches ? 12 : 54)).toFixed(1)+"px")
+        setStyle(root, "--hero-tilt", (travel * (mobile.matches ? 3 : 13)).toFixed(2)+"deg")
+        setStyle(root, "--hero-scale", (1 + Math.sin(travel * Math.PI) * (mobile.matches ? .015 : .085)).toFixed(3))
+        // The dither texture remains static on mobile: changing its mask each scroll
+        // risks expensive repaints on touch devices.
+        setStyle(root, "--hero-dither", (mobile.matches ? "0%" : (travel * 65).toFixed(1)+"%"))
+      }
+      if (scroll === previousScroll) return
+      previousScroll = scroll
       items.forEach((item, index) => {
         const { top, column } = boxes[index]
         const next = curvedEntrance(top - scroll, height, mobile.matches, top, maxScroll, column)
-        item.style.setProperty('--land-y', next.y.toFixed(1) + 'px')
-        item.style.setProperty('--land-tilt', next.tilt.toFixed(2) + 'deg')
-        item.style.setProperty('--land-scale', next.scale.toFixed(4))
-        item.style.setProperty('--land-opacity', next.opacity.toFixed(3))
+        setStyle(item, '--land-y', next.y.toFixed(1) + 'px')
+        setStyle(item, '--land-tilt', next.tilt.toFixed(2) + 'deg')
+        setStyle(item, '--land-scale', next.scale.toFixed(4))
+        setStyle(item, '--land-opacity', next.opacity.toFixed(3))
       })
     }
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
     const invalidate = () => { dirty = true; schedule() }
+    const onResize = () => {
+      // Address bar movement changes innerHeight, not the stable small viewport.
+      // Do not restart or remeasure the story for that change.
+      if (width !== window.innerWidth || height !== (viewport?.offsetHeight || window.innerHeight)) invalidate()
+    }
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(invalidate)
     observer?.observe(root)
     void document.fonts?.ready.then(invalidate, () => {})
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', invalidate)
+    window.addEventListener('resize', onResize)
     motion.addEventListener?.('change', invalidate)
-    storyQuery.addEventListener?.('change', invalidate)
     schedule()
     return () => {
       if (frame) window.cancelAnimationFrame(frame)
       frame = 0
       observer?.disconnect()
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', invalidate)
+      window.removeEventListener('resize', onResize)
       motion.removeEventListener?.('change', invalidate)
-      storyQuery.removeEventListener?.('change', invalidate)
     }
   }, [landing])
   return activeSection
