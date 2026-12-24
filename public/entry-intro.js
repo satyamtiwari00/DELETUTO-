@@ -75,7 +75,7 @@
     film.addEventListener('error', showFallback, {once:true});
     if (!film.getAttribute('poster')) film.poster = '/hero/laptop-closed.webp';
     film.muted = true;
-    startupTimer = setTimeout(showFallback, 1100);
+    startupTimer = setTimeout(showFallback, 1700);
     var asset = film.canPlayType('video/webm; codecs="vp9"') ? '/hero/laptop-opening.webm' : '/hero/laptop-opening.mp4';
     var media = fetch(asset, {signal:controller.signal,cache:'force-cache'}).then(function (response) {
       if (!response.ok) throw new Error('Entry media unavailable');
