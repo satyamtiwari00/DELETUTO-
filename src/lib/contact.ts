@@ -1,4 +1,4 @@
-export const SUPPORT_EMAIL = 'doloopchallenges@gmail.com'
+export const SUPPORT_EMAIL = 'satyamtiwari100221@gmail.com'
 export const supportMail = (subject?: string) =>
   'mailto:' + SUPPORT_EMAIL + (subject ? '?subject=' + encodeURIComponent(subject) : '')
 
