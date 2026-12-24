@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, Contrast } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, Contrast, House, Workflow, Layers3, Code2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLandingMotion } from '../lib/useLandingMotion'
 import { chooseTheme } from '../lib/appearance'
 import { DoloopMark } from '../components/DoloopMark'
 import { LandingLaptop } from '../components/LandingLaptop'
+import { InteractiveHoverLink } from '../components/ui/interactive-hover-button'
+import { Dock, DockItem, DockLabel, DockIcon } from '../components/ui/dock'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
 import './landing.css'
 
@@ -45,8 +47,20 @@ export default function LandingPage() {
         <Link className="land-wordmark" to="/" aria-label="DELETUTO home">
           <DoloopMark full />
         </Link>
-        <nav aria-label="Primary">
-          <a href="#how-it-works">How it works</a><a href="#skills">Skills</a><a href="#demonstration">Example</a>
+        <nav aria-label="Primary" className="land-dock-nav">
+          <Dock>
+            {[
+              { label: 'Home', href: '#main-content', icon: House },
+              { label: 'How it works', href: '#how-it-works', icon: Workflow },
+              { label: 'Skills', href: '#skills', icon: Layers3 },
+              { label: 'Example', href: '#demonstration', icon: Code2 },
+            ].map(({ label, href, icon: Icon }) => <DockItem key={href}>
+              <a href={href} aria-label={label}>
+                <DockIcon><Icon /></DockIcon>
+                <DockLabel>{label}</DockLabel>
+              </a>
+            </DockItem>)}
+          </Dock>
         </nav>
         <div className="land-account-links"><button type="button" className="land-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.appearancePicked && document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button><Link className="land-text-link" to="/account">Sign in</Link><Link className="land-button" to="/account?mode=signup">Sign up</Link></div>
       </div>
@@ -58,7 +72,7 @@ export default function LandingPage() {
           <h1 id="land-heading">Beyond tutorials.<br /><span>Build it yourself.</span></h1>
           <p className="land-intro">Try a real task in web development, communication or UI/UX design. Get feedback, revise your work and save both versions.</p>
           <div className="land-actions">
-            <Link className="land-button" to="/app">Start practicing <ArrowRight size={18} aria-hidden /></Link>
+            <InteractiveHoverLink to="/app" text="Start practicing" />
             <Link className="land-button land-button-secondary" to="/challenges">Explore challenges</Link>
           </div>
         </div>
@@ -129,7 +143,7 @@ export default function LandingPage() {
       <section className="land-band land-band-flat land-final land-reveal" aria-labelledby="start-heading">
         <div className="land-container land-reveal-content">
           <h2 id="start-heading">What can you build on your own?</h2>
-          <Link className="land-button" to="/level-1">Start your first challenge <ArrowRight size={18} aria-hidden /></Link>
+          <InteractiveHoverLink to="/level-1" text="Start your first challenge" />
         </div>
       </section>
     </main>

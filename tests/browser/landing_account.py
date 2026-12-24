@@ -28,6 +28,7 @@ with sync_playwright() as p:
         expect(page.get_by_role("heading", level=1)).to_contain_text("Beyond tutorials.")
         expect(page.locator(".land-account-links").get_by_role("link", name="Sign up", exact=True)).to_be_visible()
         expect(page.locator('#doloop-opening, video.opening-film')).to_have_count(0)
+        expect(page.locator("#deletuto-entry")).to_be_hidden()
         assert page.evaluate("!document.querySelector('#root').inert")
         assert page.locator('.land-root').evaluate("(el) => getComputedStyle(el).getPropertyValue('--land-accent').trim()") == 'rgb(139 157 255)'
         expect(page.locator('.draft-example')).to_be_visible()

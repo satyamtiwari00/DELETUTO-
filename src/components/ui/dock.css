@@ -1,0 +1,25 @@
+.deletuto-dock{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:3px;border-radius:12px;border:1px solid var(--land-line,rgb(var(--border-subtle)));
+  background:var(--land-panel,rgb(var(--surface-panel)));max-width:100%
+}
+.deletuto-dock-item{flex:none;display:flex;align-items:center;position:relative}
+.deletuto-dock-item>a{
+  display:flex!important;flex-direction:column;justify-content:center;align-items:center;
+  width:44px;height:44px;min-height:44px!important;gap:2px;border-radius:8px;
+  color:var(--land-muted,rgb(var(--content-secondary)));text-decoration:none;position:relative
+}
+.deletuto-dock-item>a:hover,.deletuto-dock-item>a:focus-visible{background:var(--land-raised,rgb(var(--surface-raised)));color:var(--land-text,rgb(var(--content-primary)))}
+.deletuto-dock-icon{display:grid;place-items:center;width:29px;height:29px;transform-origin:center center}
+.deletuto-dock-icon svg{width:21px;height:21px;stroke-width:1.75}
+.deletuto-dock-label{position:absolute;z-index:25;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(-4px);padding:5px 8px;border-radius:6px;border:1px solid var(--land-line);background:var(--land-panel);color:var(--land-text);font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 120ms ease,transform 120ms ease}
+.deletuto-dock-item>a:focus-visible .deletuto-dock-label,.deletuto-dock-item>a:hover .deletuto-dock-label{opacity:1;transform:translateX(-50%)}
+@media(max-width:760px){
+  .deletuto-dock{width:100%;border-radius:10px;gap:2px;justify-content:space-evenly;padding:2px}
+  .deletuto-dock-item{flex:1;min-width:0}
+  .deletuto-dock-item>a{width:100%;min-width:44px;height:44px}
+  .deletuto-dock-icon{height:20px;width:24px;transform:none!important}
+  .deletuto-dock-icon svg{width:18px;height:18px}
+  .deletuto-dock-label{position:static;opacity:1;transform:none!important;border:none;background:transparent;padding:0;font-size:10px;letter-spacing:-.01em;color:inherit}
+}
+@media(prefers-reduced-motion:reduce){.deletuto-dock-icon{transform:none!important}.deletuto-dock-label{transition:none}}

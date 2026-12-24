@@ -8,11 +8,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
     <script src="/startup-theme.js"></script>
+    <link rel="stylesheet" href="/entry-intro.css" />
+    <script src="/entry-intro.js"></script>
     <meta name="description" content="Build practical skills through hands-on projects in web development, communication and UI/UX design. Practice, get feedback, revise and save proof." />
     <link rel="canonical" href="https://deletuto.pages.dev/" />
     <title>DELETUTO | Hands-on Practice for Beginners</title>
   </head>
   <body>
+    <div id="deletuto-entry" aria-hidden="true">
+      <div class="entry-camera">
+        <video class="entry-film" width="960" height="618" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
