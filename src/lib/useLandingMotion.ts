@@ -19,6 +19,7 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
     const items = Array.from(root.querySelectorAll<HTMLElement>(TARGETS))
     const sections = ["main-content", "how-it-works", "skills", "demonstration"].map(id => root.querySelector<HTMLElement>("#"+id)).filter((el): el is HTMLElement => !!el)
     const viewport = root.querySelector<HTMLElement>('.land-viewport-measure')
+    const preview = root.querySelector<HTMLElement>('.land-preview')
     const story = root.querySelector<HTMLElement>('.land-story')
     const storyStage = story?.querySelector<HTMLElement>('.land-story-stage')
     const storyNodes = Array.from(story?.querySelectorAll<HTMLElement>('.land-story-node') ?? [])
@@ -39,7 +40,9 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
     let lastFrameAt = 0
     let previousSection = ""
     let previousScroll = -1
-    let previousTravel = -1
+    let previewTop = 0
+    let previewTravel = 0
+    let previewProgress = -1
     const lastStyles = new WeakMap<HTMLElement, Map<string, string>>()
     const setStyle = (el: HTMLElement, name: string, value: string) => {
       let previous = lastStyles.get(el)
@@ -54,7 +57,6 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
       frame = 0
       const relayout = dirty
       if (dirty) {
-        previousTravel = -1
         previousScroll = -1
         height = viewport?.offsetHeight || window.innerHeight
         width = window.innerWidth
@@ -69,6 +71,8 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
           storyTop = pageTop(story)
           storyTravel = story.offsetHeight - (storyStage?.offsetHeight ?? 0)
         }
+        previewTop = preview ? pageTop(preview) : 0
+        previewTravel = Math.max(260, Math.min(height * .68, 580))
         maxScroll = document.documentElement.scrollHeight - window.innerHeight
         sectionTops = sections.map(el => ({id:el.id, top:pageTop(el)}))
         boxes = items.map(item => ({ top: pageTop(item), column: Math.round(item.offsetLeft / Math.max(1, item.offsetWidth)) % 5 }))
@@ -114,17 +118,27 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
         items.forEach(item => ["--land-y","--land-tilt","--land-scale","--land-opacity"].forEach(name => item.style.removeProperty(name)))
         for (const name of ["--hero-travel","--hero-tilt","--hero-scale","--hero-dither"]) root.style.removeProperty(name)
         items.forEach(item => lastStyles.delete(item)); lastStyles.delete(root)
+        if (preview) { for (const key of ["--lid-angle","--preview-reveal","--preview-wash"]) preview.style.removeProperty(key); lastStyles.delete(preview) }
+        previewProgress = -1
         return
       }
-      const travel = Math.max(0, Math.min(1, scroll / Math.max(height * .9, 1)))
-      if (travel !== previousTravel) {
-        previousTravel = travel
-        setStyle(root, "--hero-travel", (-Math.sin(travel * Math.PI / 2) * (mobile.matches ? 12 : 54)).toFixed(1)+"px")
-        setStyle(root, "--hero-tilt", (travel * (mobile.matches ? 3 : 13)).toFixed(2)+"deg")
-        setStyle(root, "--hero-scale", (1 + Math.sin(travel * Math.PI) * (mobile.matches ? .015 : .085)).toFixed(3))
-        // The dither texture remains static on mobile: changing its mask each scroll
-        // risks expensive repaints on touch devices.
-        setStyle(root, "--hero-dither", (mobile.matches ? "0%" : (travel * 65).toFixed(1)+"%"))
+      if (preview) {
+        // Start with the headline visible and the laptop partly open. The physical
+        // hinge moves only with scroll, and the draft becomes the revised example.
+        const origin = Math.max(0, previewTop - height * .58)
+        const target = Math.max(0, Math.min(1, (scroll - origin) / previewTravel))
+        const old = previewProgress
+        previewProgress = previewProgress < 0 || scroll > previewTop + height || scroll + height < previewTop
+          ? target : easeStoryProgress(previewProgress, target, dt)
+        if (old !== previewProgress || relayout) {
+          const p = previewProgress
+          const e = p * p * (3 - 2 * p)
+          const blend = Math.max(0, Math.min(1, (p - .28) / .32))
+          setStyle(preview, "--lid-angle", ((mobile.matches ? 28 : 42) * (1 - e)).toFixed(2) + "deg")
+          setStyle(preview, "--preview-reveal", (blend * blend * (3 - 2 * blend)).toFixed(4))
+          setStyle(preview, "--preview-wash", e.toFixed(4))
+        }
+        if (previewProgress !== target) schedule()
       }
       if (scroll === previousScroll) return
       previousScroll = scroll
