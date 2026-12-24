@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         page.locator(".draft-sheet").wait_for()
         page.evaluate("document.fonts.ready")
         assert "DELETUTO" in page.title()
-        assert page.locator("html").get_attribute("data-theme") == "light"
+        assert page.locator("html").get_attribute("data-theme") == "dark"
         assert page.evaluate("document.querySelector('.land-bar').scrollWidth <= innerWidth")
         page.get_by_role("button", name="Revision", exact=True).click()
         expect(page.locator("blockquote")).to_contain_text("Friday")

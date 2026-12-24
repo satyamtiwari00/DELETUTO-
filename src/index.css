@@ -5,46 +5,6 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    color-scheme: dark;
-    --surface-inset: 9 9 11;
-    --surface-canvas: 9 9 11;
-    --surface-panel: 17 17 19;
-    --surface-hover: 24 24 27;
-    --surface-raised: 39 39 42;
-    --border-subtle: 39 39 42;
-    --border-control: 113 113 122;
-    --content-primary: 250 250 250;
-    --content-secondary: 161 161 170;
-    --content-tertiary: 161 161 170;
-    --brand-action: 96 165 250;
-    --brand-hover: 147 197 253;
-    --brand-ink: 9 9 11;
-    --status-info: 96 165 250;
-    --status-ok: 74 222 128;
-    --status-warn: 251 191 36;
-    --status-bad: 248 113 113;
-  }
-  :root[data-theme='light'] {
-    color-scheme: light;
-    --surface-inset: 250 250 250;
-    --surface-canvas: 255 255 255;
-    --surface-panel: 255 255 255;
-    --surface-hover: 244 244 245;
-    --surface-raised: 244 244 245;
-    --border-subtle: 228 228 231;
-    --border-control: 113 113 122;
-    --content-primary: 9 9 11;
-    --content-secondary: 82 82 91;
-    --content-tertiary: 82 82 91;
-    --brand-action: 37 99 235;
-    --brand-hover: 30 64 175;
-    --brand-ink: 255 255 255;
-    --status-info: 37 99 235;
-    --status-ok: 21 128 61;
-    --status-warn: 180 83 9;
-    --status-bad: 185 28 28;
-  }
   body {
     @apply bg-ink-page text-text font-sans antialiased;
     font-size: 14px;
@@ -99,10 +59,9 @@ html[data-startup-route="other"] #root > .startup-home { display: none; }
 .startup-summary nav a { text-decoration: underline; color: rgb(var(--brand-action)); }
 
 /* DELETUTO glass system. The blur belongs to chrome and cards, never text/code. */
-:root{--dock-lift:.5cm;--glass-edge:rgb(255 255 255/.14);--glass-ambient:rgb(139 157 255/.065);--glass-panel:rgb(var(--surface-panel)/.83)}
-:root[data-theme=light]{--glass-edge:rgb(36 51 90/.14);--glass-ambient:rgb(139 157 255/.12);--glass-panel:rgb(255 255 255/.85)}
+:root{--dock-lift:.5cm}
 .glass-shell,.land-root,.auth-page{
-  background-image:radial-gradient(ellipse at 12% 6%,var(--glass-ambient),transparent 42%),radial-gradient(ellipse at 88% 76%,rgb(120 135 185/.035),transparent 45%);
+  background-image:var(--ambient-background);
   background-attachment:fixed;
 }
 .glass-shell{padding-bottom:calc(98px + env(safe-area-inset-bottom) + var(--dock-lift))}
@@ -110,9 +69,7 @@ html[data-startup-route="other"] #root > .startup-home { display: none; }
   background:rgb(var(--surface-panel)/.78);-webkit-backdrop-filter:blur(18px) saturate(125%);backdrop-filter:blur(18px) saturate(125%);
   border-color:var(--glass-edge)
 }
-:root:not([data-appearance-picked]) .land-root .land-header,:root[data-theme=dark] .land-root .land-header{
-  background:rgb(17 17 19/.80)
-}
+
 .glass-card,.stitch-overview .st-panel,.stitch-overview .st-quick-action,.stitch-overview .st-list,.auth-content,.dock-menu-dialog{
   background:var(--glass-panel);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 rgb(255 255 255/.035)
 }
