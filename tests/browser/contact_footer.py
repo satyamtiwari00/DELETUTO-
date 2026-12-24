@@ -4,7 +4,7 @@ from playwright.sync_api import expect, sync_playwright
 BASE=os.getenv('DOLOOP_TEST_URL','http://127.0.0.1:4173')
 opts={'args':['--no-sandbox','--disable-dev-shm-usage']}
 if os.getenv('CHROMIUM_PATH'):opts['executable_path']=os.getenv('CHROMIUM_PATH')
-EMAIL='doloopchallenges@gmail.com'
+EMAIL='satyamtiwari100221@gmail.com'
 with sync_playwright() as p:
     browser=p.chromium.launch(**opts)
     for width in (320,390,1440):
