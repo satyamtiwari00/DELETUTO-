@@ -8,6 +8,9 @@ const template = await readFile('dist/index.html', 'utf8')
 await build({ build: { ssr: 'src/prerenderLanding.tsx', outDir: '.prerender', emptyOutDir: true, copyPublicDir: false } })
 const { renderLanding } = await import('../.prerender/prerenderLanding.js')
 const landing = renderLanding()
+// Embed the lightweight fallback photographs only in the homepage document.
+const introOpen = (await readFile('public/hero/laptop-open.webp')).toString('base64')
+const introPoster = (await readFile('public/hero/laptop-closed.webp')).toString('base64')
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 // Deliver readable public content before React takes over.
 const links = pages.map(({path, linkLabel}) =>
@@ -34,7 +37,11 @@ const brand = {
 const jsonLd = JSON.stringify(brand).replaceAll('<', '\\u003c')
 for (const { path, title, description, heading, sectionHeading, points } of pages) {
   const output = path === '/' ? 'dist/index.html' : join('dist', path.slice(1) + '.html')
-  const html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
+  const pageTemplate = path === '/' ? template
+    .replace('<div id="deletuto-entry"', '<div data-open-photo="data:image/webp;base64,' + introOpen + '" id="deletuto-entry"')
+    .replace('<video class="entry-film"', '<video poster="data:image/webp;base64,' + introPoster + '" class="entry-film"')
+    : template
+  const html = pageTemplate.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?\s*>/, `<meta name="description" content="${escape(description)}" />`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/?\s*>/, `<link rel="canonical" href="${escape(origin + path)}" />`)
     .replace('</head>', `${startup ? '<link rel="modulepreload" href="' + escape(startup) + '">' : ''}
