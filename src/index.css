@@ -143,3 +143,9 @@ html[data-startup-route="other"] #root > .startup-home { display: none; }
     -webkit-backdrop-filter:blur(12px) saturate(110%);backdrop-filter:blur(12px) saturate(110%)
   }
 }
+
+/* Keep focused controls and anchored sections clear of both fixed surfaces. */
+html:has(.bottom-dock){scroll-padding-top:64px;scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.dock-menu-dialog{top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;margin:0 auto!important}
+.dock-menu-dialog nav{scrollbar-width:thin}
+@media(max-width:899px),(hover:none),(pointer:coarse){html:has(.bottom-dock){scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}}

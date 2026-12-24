@@ -43,7 +43,7 @@ with sync_playwright() as p:
   page.screenshot(path=str(OUT/f'{w}-more.png'))
   page.keyboard.press('Escape');expect(menu).to_have_count(0);expect(more).to_be_focused()
   dock.get_by_role('link',name='Settings',exact=True).click()
-  page.get_by_role('radio',name='Light').click()
+  page.get_by_text('Light',exact=True).click()
   expect(page.locator('html')).to_have_attribute('data-theme','light')
   page.screenshot(path=str(OUT/f'{w}-settings-light.png'))
   # Last support link remains above the fixed navigation after the user scrolls.
