@@ -72,7 +72,7 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
           storyTravel = story.offsetHeight - (storyStage?.offsetHeight ?? 0)
         }
         previewTop = preview ? pageTop(preview) : 0
-        previewTravel = Math.max(260, Math.min(height * .68, 580))
+        previewTravel = Math.max(180, Math.min(height * .43, 360))
         maxScroll = document.documentElement.scrollHeight - window.innerHeight
         sectionTops = sections.map(el => ({id:el.id, top:pageTop(el)}))
         boxes = items.map(item => ({ top: pageTop(item), column: Math.round(item.offsetLeft / Math.max(1, item.offsetWidth)) % 5 }))
@@ -134,7 +134,7 @@ export function useLandingMotion(landing: RefObject<HTMLDivElement | null>) {
           const p = previewProgress
           const e = p * p * (3 - 2 * p)
           const blend = Math.max(0, Math.min(1, (p - .28) / .32))
-          setStyle(preview, "--lid-angle", ((mobile.matches ? 28 : 42) * (1 - e)).toFixed(2) + "deg")
+          setStyle(preview, "--lid-angle", ((mobile.matches ? 18 : 27) * (1 - e)).toFixed(2) + "deg")
           setStyle(preview, "--preview-reveal", (blend * blend * (3 - 2 * blend)).toFixed(4))
           setStyle(preview, "--preview-wash", e.toFixed(4))
         }

@@ -498,3 +498,81 @@
 }
 @media(prefers-reduced-motion:reduce){.land-preview-after{clip-path:none!important}}
 @media(min-width:761px){.land-preview-deck-wrap{height:clamp(90px,10vw,138px)}}
+
+/* Photograph-matched black aluminum hardware: the supplied image is only
+   displayed through its physical lid and deck apertures. The DOM display is
+   nested in the lid, so it rotates WITH the frame and can never float off it.
+   Both pieces use the same source scale and shared rear/hinge width. */
+.land-root .land-preview{
+  width:min(100%,850px);--lid-angle:27deg;
+  padding-inline:clamp(4px,1.2vw,14px);
+}
+.land-preview-device{
+  --hardware-photo:url('/media/laptop-hardware-reference.png');
+  perspective:1600px;
+  perspective-origin:50% 50%;
+}
+.land-root .land-preview-lid{
+  position:relative;width:81.32%;aspect-ratio:618/381;
+  margin:0 auto;padding:0;border:0;border-radius:2.25% 2.25% .7% .7%;
+  background:#101012;box-shadow:none;
+  transform-origin:50% 100%;
+  transform:rotateX(var(--lid-angle));isolation:isolate;
+}
+.land-preview-lid::before{
+  content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;
+  background-image:var(--hardware-photo);
+  background-size:207.12% auto;background-position:50.45% 26.84%;
+  background-repeat:no-repeat;
+  filter:grayscale(1) brightness(.85);
+  pointer-events:none;
+}
+.land-root .land-preview-screen{
+  position:absolute;inset:5.25% 2.2% 8.65%;
+  border:0;border-radius:1px;overflow:hidden;
+  background:#0a0a0b;display:flex;flex-direction:column;
+  box-shadow:inset 0 0 0 1px #151516;
+}
+.land-preview-toolbar{flex-shrink:0}
+.land-preview-panes{min-height:0;flex:1;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.land-preview-editor,.land-preview-code-stack,.land-preview-code-layer{min-height:0}
+.land-preview-code-stack{grid-template-rows:minmax(0,1fr)}
+.land-preview-editor pre{min-height:0;overflow:hidden}
+.land-preview-check{flex-shrink:0}
+.land-preview-deck-wrap{
+  width:100%;height:auto;aspect-ratio:760/158;margin:-.4% auto 0;
+  position:relative;transform:none;
+  filter:drop-shadow(0 9px 8px rgb(0 0 0/.26));
+}
+.land-preview-deck{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  transform:none;padding:0;border:0;border-radius:0;box-shadow:none;
+  background-image:var(--hardware-photo);
+  background-size:168.42% auto;background-position:50.38% 83.81%;
+  background-repeat:no-repeat;
+  clip-path:polygon(9.7% 0%,90.3% 0%,99.5% 81%,100% 85%,99.5% 91%,97.6% 95%,2.4% 95%,.5% 91%,0 85%,.5% 81%);
+  filter:grayscale(1) brightness(.82);
+}
+@media(max-width:760px){
+  .land-root .land-preview{padding-inline:1px;--lid-angle:18deg}
+  .land-preview-device{perspective:850px}
+  .land-root .land-preview-lid{padding:0;border-radius:2.25% 2.25% .7% .7%}
+  .land-root .land-preview-screen{border-radius:1px}
+  .land-preview-toolbar{padding:4px 5px;gap:2px}
+  .land-preview-toolbar>span:first-child{font-size:6px}
+  .land-preview-toolbar strong{font-size:7px}
+  .land-preview-brief{padding:5px;font-size:7px}
+  .land-preview-brief p{font-size:7px;margin:3px 0}
+  .land-preview-label{font-size:7px;margin:0 0 3px}
+  .land-preview-editor-head{font-size:7px;padding:3px 5px}
+  .land-preview-editor pre{font-size:clamp(6px,1.5vw,8px);padding:4px;line-height:1.37}
+  .land-preview-check{font-size:7px;padding:4px;line-height:1.25}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .land-preview-brief,.land-preview-hint{padding:.55rem;font-size:.7rem}
+  .land-preview-toolbar,.land-preview-editor-head,.land-preview-check{font-size:.62rem;padding:.42rem .55rem}
+  .land-preview-editor pre{font-size:.69rem;padding:.6rem}
+}
+@media(prefers-reduced-transparency:reduce){.land-preview-atmosphere{display:none}}
+
+@media(max-width:360px){.land-preview-toolbar strong{font-size:6.5px}.land-preview-toolbar>span:first-child{display:none}.land-preview-brief p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.land-preview-editor-head span:last-child{display:none}.land-preview-check{font-size:6px}}

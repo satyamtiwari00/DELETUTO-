@@ -1,9 +1,11 @@
 # Landing workspace mockup
-The owner requested the original CSS laptop illustration again and no
-separate opening animation on 24 December. The real photographic/video
-mockup and entry assets are retired from the published website, with
-previous derivatives recoverable in Git history and original uploads
-unchanged. The restored mockup is labelled Example practice workspace,
-with a sample challenge, code revision, and guided hint. It is static;
-the surrounding page uses the owner's bottom glass dock and normal
-section scroll.
+The owner requested a realistic matte-black laptop with correct screen overlay.
+The device now displays the supplied front-facing black laptop reference through
+two precisely positioned CSS apertures: the lid and the keyboard/trackpad deck.
+The original reference is not modified. Only the hardware is visible, not the
+surrounding studio background or its unrelated markings. Neutral black material
+is set on the hardware layers only. The live illustrative workspace is DOM
+content inside the screen aperture, not baked into the photograph, and rotates
+with the lid about the hinge. No separate opening intro/video, paid template or
+third-party runtime is necessary. Scroll-linked revision and the reduced-motion
+static state remain. All workspace content is explicitly labelled as an example.
