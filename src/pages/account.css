@@ -34,3 +34,9 @@
 }
 .auth-content{background:var(--glass-panel);border-color:var(--glass-edge);border-radius:12px}
 @media(max-width:480px){.auth-content{padding-inline:1rem;border:1px solid var(--glass-edge)}}
+
+/* Shared liquid material also applies to the lazily loaded account route. */
+.auth-page .auth-content{background:var(--glass-lens);border-color:var(--glass-edge);border-top-color:var(--glass-edge-top);border-radius:22px;box-shadow:var(--glass-shadow)}
+.auth-page .auth-google{border-radius:999px;background:var(--glass-control);border-color:var(--glass-edge);border-top-color:var(--glass-edge-top)}
+.auth-page .auth-google:not(:disabled):hover{border-color:rgb(var(--brand-action)/.55)}
+.auth-page .auth-notice{border-radius:12px}

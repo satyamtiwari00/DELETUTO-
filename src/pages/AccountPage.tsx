@@ -1,4 +1,4 @@
-import { Contrast } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { chooseTheme } from '../lib/appearance'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
@@ -34,7 +34,7 @@ export default function AccountPage() {
       <Link to="/" className="auth-home" aria-label="DELETUTO home">
         <DoloopMark full />
       </Link>
-      <button type="button" className="auth-theme-toggle" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><Contrast size={18} aria-hidden /></button>
+      <button type="button" className="theme-pill" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><span className="theme-thumb" aria-hidden="true"/><Moon className="theme-moon" size={17} aria-hidden/><Sun className="theme-sun" size={17} aria-hidden/></button>
     </header>
     <main className="auth-content" aria-labelledby="account-title">
       <h1 id="account-title">{signup ? 'Create your account' : 'Welcome back'}</h1>

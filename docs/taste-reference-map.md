@@ -1,0 +1,14 @@
+# DELETUTO / 21st.dev saved Taste (24 Dec)
+14 saved references were inspected. This is an original, consciously adapted UI,
+not a purchased template, copied video, or exact reproduction of Apple's renderer.
+- Liquid Glass (@suraj-xd): luminous glass edges, frosted chrome, layered surfaces.
+- Gradient Menu (@minhxthanh): one restrained periwinkle selected/hover treatment.
+- Theme Toggle (@ayushmxxn): dual-icon theme switch and animated thumb; saved dark/light/system unchanged.
+- AI Prompt Box (@jahed): integrated prompt composer around existing consent, text, hint, clear, and send controls. No fake attachment affordances.
+- Expandable Tabs (@victorwelander): selected mobile dock expands; native link semantics preserved.
+- Dock (@ibelick) and Hover Button (@dillionverma): existing spring magnification, accessible CTA interaction retained and polished.
+- Full Screen Scroll FX, Scroll Morph Hero, Dithering Scroll Animated Hero: native scroll-driven reveal, modest 3D mockup movement, dotted technical backdrop, no scroll hijacking or automatic opening intro.
+- MERIDIAN 3D laptop SaaS: dimensional hardware framing around the existing example workspace; paid original not bought or copied.
+- Playful Brand Scroll and Sirocco: editorial chapter rhythm, larger breathing room and a focused CTA; no bright unrelated palette or invented agency stats.
+- Wonder motion breakdown: clear stage-by-stage attempt/check/revise/evidence sequence, not reuse of third-party video.
+Accessibility: high-contrast semantic statuses, solid text/code fields, reduced motion and reduced transparency, no heavy mobile per-card blur. No new dependencies or private service changes.

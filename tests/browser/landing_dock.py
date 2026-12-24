@@ -53,7 +53,7 @@ with sync_playwright() as p:
         dock.get_by_role('link',name='Home',exact=True).click()
         page.get_by_role('button',name='Toggle color theme').click()
         expect(page.locator('.land-root')).to_have_css('background-color','rgb(255, 255, 255)')
-        expect(page.locator('.land-actions .land-button-secondary')).to_have_css('background-color','rgb(255, 255, 255)')
+        assert page.locator('.land-actions .land-button-secondary').evaluate("el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')")
         page.screenshot(path=str(OUT/f'{width}-light.png'))
         hero.click();expect(page).to_have_url(BASE+'/app')
         expect(page.get_by_role('heading',name='Ready to build something today?')).to_be_visible()

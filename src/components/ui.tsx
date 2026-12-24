@@ -15,7 +15,7 @@ const variants: Record<Variant, string> = {
   danger: 'bg-ink-raised text-bad border border-ink-lineStrong hover:border-bad',
 }
 const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-[13px]', md: 'min-h-11 px-4 text-sm', lg: 'h-12 px-5 text-[15px]' }
-const btn = (v: Variant, s: Size, extra?: string) => cn(base, variants[v], sizes[s], extra)
+const btn = (v: Variant, s: Size, extra?: string) => cn(base, variants[v], sizes[s], "glass-control", "glass-control--" + v, extra)
 
 export function Button({
   variant = 'secondary', size = 'md', className, loading, children, ...rest
@@ -125,7 +125,7 @@ export function Segmented<T extends string>({
   label, value, options, onChange,
 }: { label: string; value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-card border border-ink-line bg-ink-deep p-1">
+    <div role="radiogroup" aria-label={label} className="glass-segmented inline-flex max-w-full flex-wrap gap-1 rounded-card border border-ink-line bg-ink-deep p-1">
       {options.map((o, index) => {
         const on = o.value === value
         return (

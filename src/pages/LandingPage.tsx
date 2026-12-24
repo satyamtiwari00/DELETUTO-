@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, Contrast, House, Workflow, Layers3, Code2 } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, House, Workflow, Layers3, Code2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLandingMotion } from '../lib/useLandingMotion'
+import { ThemeGlyph } from '../components/ui/theme-glyph'
 import { chooseTheme } from '../lib/appearance'
 import { DoloopMark } from '../components/DoloopMark'
 import { LandingLaptop } from '../components/LandingLaptop'
@@ -38,7 +39,7 @@ const after = '<button type="button" aria-expanded="false" aria-controls="drawer
 export default function LandingPage() {
   const [revised, setRevised] = useState(false)
   const landing = useRef<HTMLDivElement>(null)
-  useLandingMotion(landing)
+  const activeSection = useLandingMotion(landing)
   return <div className="land-root" ref={landing}>
     <span className="land-viewport-measure" aria-hidden="true" />
     <a className="land-skip" href="#main-content">Skip to content</a>
@@ -58,14 +59,14 @@ export default function LandingPage() {
               { label: 'Skills', href: '#skills', icon: Layers3 },
               { label: 'Example', href: '#demonstration', icon: Code2 },
             ].map(({ label, href, icon: Icon }) => <DockItem key={href}>
-              <a href={href} aria-label={label}>
+              <a href={href} aria-label={label} aria-current={activeSection === href.slice(1) ? "location" : undefined}>
                 <DockIcon><Icon /></DockIcon>
                 <DockLabel>{label}</DockLabel>
               </a>
             </DockItem>)}
             <DockItem>
-              <button type="button" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.appearancePicked && document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}>
-                <DockIcon><Contrast /></DockIcon><DockLabel>Theme</DockLabel>
+              <button type="button" aria-label="Toggle color theme" onClick={() => chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}>
+                <DockIcon><ThemeGlyph /></DockIcon><DockLabel>Theme</DockLabel>
               </button>
             </DockItem>
           </Dock>

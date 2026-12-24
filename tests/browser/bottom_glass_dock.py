@@ -24,7 +24,7 @@ with sync_playwright() as p:
    box=link.bounding_box();assert box['width']>=44 and box['height']>=44
    assert box['x']>=0 and box['x']+box['width']<=w+1
   expect(dock.get_by_role('link',name='Overview',exact=True)).to_have_attribute('aria-current','page')
-  expect(page.locator('.app-glass-header')).to_have_css('backdrop-filter','blur(18px) saturate(1.25)')
+  expect(page.locator('.app-glass-header')).to_have_css('backdrop-filter','blur(20px) saturate(1.45)')
   if w>=900:
    item=dock.get_by_role('link',name='Learning Paths',exact=True)
    item.hover();page.wait_for_timeout(550)

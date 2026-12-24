@@ -224,3 +224,70 @@
   .land-preview-editor pre{font-size:.75rem}
   .land-preview-base{width:calc(100% + .8rem);transform:translateX(-.4rem)}
 }
+
+/* Editorial scroll references: MERIDIAN's dimensional product framing,
+   Scroll Morph and Dithering Hero's spatial reveal, without a blocking intro. */
+.land-root .land-header{position:sticky;top:0;background:var(--glass-chrome)}
+.land-root .land-header .land-bar{min-height:64px}
+.land-root .land-button{border-radius:999px;box-shadow:inset 0 1px 1px rgb(255 255 255/.19)}
+.land-root .land-button-secondary{background:var(--glass-control);border-color:var(--glass-edge);border-top-color:var(--glass-edge-top)}
+.land-root .land-button-secondary:hover{background:var(--glass-lens)}
+.land-root .hover-action{box-shadow:inset 0 1px 1px rgb(255 255 255/.32),0 6px 20px rgb(var(--brand-action)/.15);border-color:rgb(255 255 255/.16)}
+.land-root .land-hero{position:relative;isolation:isolate;overflow:clip;gap:1.25rem;padding-block:clamp(2.5rem,5vw,4.4rem) 2.25rem}
+.land-root .land-hero::before{position:absolute;content:"";inset:0 0 7% 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 68% 62%,rgb(var(--brand-action)/.20),transparent 60%),radial-gradient(circle,rgb(var(--content-secondary)/.16) 1px,transparent 1.4px) 0 0/14px 14px;mask-image:linear-gradient(transparent 6%,#000 46%,#000 78%,transparent)}
+.land-root .land-hero::after{position:absolute;content:"";inset:32% 11% 6%;z-index:-1;border-radius:48% 52% 38% 62%;background:linear-gradient(145deg,transparent 12%,rgb(var(--brand-action)/.14),transparent 80%);transform:skewY(-5deg);pointer-events:none;filter:blur(14px)}
+.land-root .land-hero h1{font-size:clamp(2.25rem,5.4vw,4.2rem);letter-spacing:-.054em;line-height:1.06}
+.land-root .land-hero .land-kicker,.land-hero-loop{background:var(--glass-control);border-color:var(--glass-edge);border-radius:999px;box-shadow:inset 0 1px 0 rgb(255 255 255/.09)}
+.land-root .land-band{background:transparent;border-color:var(--glass-edge);padding-block:clamp(3rem,6vw,5rem)}
+.land-root .land-band:where(#how-it-works,#demonstration){background:linear-gradient(155deg,rgb(var(--brand-action)/.055),transparent 65%)}
+.land-root :is(.land-loop li,.land-domain-grid article,.land-evidence article,.draft-sheet){
+ background:var(--glass-lens);border-color:var(--glass-edge);border-top-color:var(--glass-edge-top);border-radius:18px;box-shadow:var(--glass-shadow)
+}
+.land-root .land-loop li{padding:1.15rem}
+.land-root .land-domain-grid article{padding:1.25rem;min-height:142px}
+.land-root .land-domain-grid article:has(a){border-color:rgb(var(--brand-action)/.38)}
+.land-root .land-domain-grid article:has(a):hover{border-color:rgb(var(--brand-action)/.65)}
+.land-root .land-chip{border-radius:999px;background:rgb(var(--surface-panel)/.84)}
+.land-root .land-chip-warning{color:rgb(var(--status-warn))}
+.land-root .land-chip-success{color:rgb(var(--status-ok))}
+.land-root .land-evidence pre{background:rgb(var(--surface-inset));border-radius:11px}
+.land-root .draft-example{background:linear-gradient(115deg,rgb(var(--brand-action)/.10),rgb(var(--surface-raised)/.25));border:1px solid var(--glass-edge);border-radius:22px}
+.land-root .draft-tabs{display:flex;width:fit-content;max-width:100%;gap:4px;padding:4px;border:1px solid var(--glass-edge);background:var(--glass-control);border-radius:999px}
+.land-root .draft-tabs button{border:1px solid transparent;padding-inline:14px;border-radius:999px;min-height:40px}
+.land-root .draft-tabs button[aria-pressed=true]{color:var(--land-accent);background:rgb(var(--brand-action)/.13);border-color:rgb(var(--brand-action)/.42)}
+.land-root .draft-note{border:1px solid var(--glass-edge);border-radius:14px;background:var(--glass-control)}
+.land-root .land-final>.land-container{max-width:1120px;width:calc(100% - 2rem);border-radius:28px;padding:clamp(2rem,6vw,4rem) 1rem;border:1px solid var(--glass-edge);border-top-color:var(--glass-edge-top);background:var(--glass-lens);box-shadow:var(--glass-shadow)}
+.land-root .land-footer{border-color:var(--glass-edge);background:linear-gradient(160deg,rgb(var(--surface-panel)/.70),transparent)}
+.land-root .land-preview{width:min(100%,1070px);position:relative;margin-top:1rem;transform-origin:center bottom;transform:perspective(1600px) translateY(var(--hero-travel,0px)) rotateX(var(--hero-tilt,0deg)) scale(var(--hero-scale,1));}
+.land-root .land-preview-lid{padding:8px;background:linear-gradient(145deg,#3d414b,#1b1d25 52%,#282b34);border:1px solid #6d7283;border-radius:18px 18px 7px 7px;box-shadow:0 22px 52px rgb(0 0 0/.36),inset 0 1px 1px #d9dcee55}
+.land-root .land-preview-screen{border-radius:10px;border-color:#424552}
+.land-root .land-preview-base{height:14px;background:linear-gradient(180deg,#757b8a 0%,#3b404c 42%,#1c2028 100%);border:1px solid #747987;border-radius:3px 3px 42% 42%;box-shadow:inset 0 1px 1px #fff7,0 10px 20px #0005}
+.land-root .land-preview-base::before{content:"";display:block;width:14%;height:5px;margin:auto;background:linear-gradient(#171922,#4a4d57);border-radius:0 0 8px 8px}
+.land-root .land-dock-nav .deletuto-dock{background:var(--glass-chrome);border-color:var(--glass-edge);border-top-color:var(--glass-edge-top)}
+.land-root .deletuto-dock-item>a[aria-current=location]{color:var(--land-accent);background:linear-gradient(145deg,rgb(var(--brand-action)/.22),rgb(var(--brand-action)/.055));border-color:rgb(var(--brand-action)/.52)}
+@media(min-width:1000px){
+  .land-root .land-hero{min-height:min(830px,calc(100svh - 64px));justify-content:center}
+  .land-root .land-preview-lid{margin-inline:1rem}
+  .land-root .land-preview-base{width:100%;transform:none}
+}
+@media(max-width:760px){
+ .land-root .land-hero::before{mask-image:linear-gradient(transparent,#000 45%,transparent);opacity:.7}
+ .land-root .land-hero::after{filter:none;opacity:.7}
+ .land-root .land-preview{transform:none;margin-top:.3rem}
+ .land-root .land-preview-lid{padding:.4rem;border-radius:12px 12px 5px 5px}
+ .land-root .land-preview-base{height:9px}
+ .land-root .land-domain-grid article{min-height:0}
+ .land-root .land-loop li{padding:1rem}
+ .land-root .land-hero h1{font-size:clamp(2rem,8.4vw,3rem)}
+}
+@media(prefers-reduced-motion:reduce){.land-root .land-preview{transform:none!important}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){.land-root .land-hero::before,.land-root .land-hero::after{display:none}.land-root :is(.land-loop li,.land-domain-grid article,.land-evidence article,.draft-sheet){box-shadow:none;backdrop-filter:none}}
+/* Fade the dither in both axes and keep the complete laptop within the desktop
+   first-story rhythm, rather than letting a hard rectangular field show. */
+.land-root .land-hero::before{mask-image:radial-gradient(ellipse at 50% 59%,#000 0%,#000 38%,transparent 78%)}
+@media(min-width:1000px){
+ .land-root .land-hero{padding-block:2.1rem 2.2rem;gap:.9rem;min-height:auto}
+ .land-root .land-hero-copy{gap:.8rem}
+ .land-root .land-hero h1{font-size:clamp(3rem,4.6vw,3.8rem)}
+ .land-root .land-preview{margin-top:.4rem}
+}
