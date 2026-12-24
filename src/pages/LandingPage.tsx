@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, House, Workflow, Layers3, Code2 } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, House, Workflow, Layers3, Code2, ArrowDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLandingMotion } from '../lib/useLandingMotion'
 import { ThemeGlyph } from '../components/ui/theme-glyph'
@@ -57,7 +57,7 @@ export default function LandingPage() {
               { label: 'Home', href: '#main-content', icon: House },
               { label: 'How it works', href: '#how-it-works', icon: Workflow },
               { label: 'Skills', href: '#skills', icon: Layers3 },
-              { label: 'Example', href: '#demonstration', icon: Code2 },
+              { label: 'Example', href: '#demonstration', icon: Code2, ArrowDown },
             ].map(({ label, href, icon: Icon }) => <DockItem key={href}>
               <a href={href} aria-label={label} aria-current={activeSection === href.slice(1) ? "location" : undefined}>
                 <DockIcon><Icon /></DockIcon>
@@ -86,17 +86,25 @@ export default function LandingPage() {
           {['Attempt', 'Check', 'Feedback', 'Revise', 'Save proof'].map((step, index) => <span key={step}>{index > 0 && <span className="land-loop-arrow" aria-hidden="true">→</span>}<span>{step}</span></span>)}
         </div>
         <LandingLaptop />
+        <a className="land-scroll-cue" href="#how-it-works"><ArrowDown size={15} aria-hidden /> Scroll to explore</a>
       </section>
-      <section className="land-band land-reveal" id="how-it-works" aria-labelledby="how-heading">
-        <div className="land-container land-reveal-content">
-          <p className="land-kicker">The Learning Loop</p>
-          <h2 id="how-heading">From a first attempt to work you can show.</h2>
-          <ol className="land-loop">
+      <section className="land-band land-story" id="how-it-works" aria-labelledby="how-heading">
+        <div className="land-container land-story-stage">
+          <div className="land-story-heading">
+            <p className="land-kicker">The learning loop</p>
+            <h2 id="how-heading">From a first attempt to work you can show.</h2>
+          </div>
+          <div className="land-story-orbit" aria-hidden="true">
+            <svg className="land-story-curve" viewBox="0 0 1000 180" preserveAspectRatio="none"><path d="M 25 24 Q 500 280 975 24" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7"/></svg>
+            {steps.map(({icon: Icon}, i) => <span className="land-story-node" key={i}><Icon size={28} /><small>{['Attempt','Check','Feedback','Revise','Save proof'][i]}</small></span>)}
+          </div>
+          <ol className="land-loop land-story-cards">
             {steps.map(({ title, text, icon: Icon }, i) => <li key={title}>
               <div className="land-card-top"><span>Step {i + 1}</span><Icon size={19} aria-hidden /></div>
               <h3>{title}</h3><p>{text}</p>
             </li>)}
           </ol>
+          <div className="land-story-meter" aria-hidden="true"><span className="land-story-index">01</span><div><i /></div><span>05</span></div>
         </div>
       </section>
       <section className="land-band land-band-flat land-reveal" id="skills" aria-labelledby="paths-heading">

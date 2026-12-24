@@ -291,3 +291,71 @@
  .land-root .land-hero h1{font-size:clamp(3rem,4.6vw,3.8rem)}
  .land-root .land-preview{margin-top:.4rem}
 }
+
+/* Scroll-led product story: @jahed's dithered hero transition, @prashantsom75's
+   curved orbit that unfolds with scroll, and @lovesickfromthe6ix's full-screen
+   editorial chapters. Actual product steps; native, reversible scrolling. */
+.land-root .land-hero::before{
+  background:radial-gradient(ellipse at 50% calc(45% + var(--hero-dither,0%)),rgb(var(--brand-action)/.35),transparent 68%),
+    radial-gradient(circle,rgb(var(--content-secondary)/.26) 1px,transparent 1.5px) 0 0/7px 7px;
+  mask-image:radial-gradient(ellipse at 50% calc(57% + var(--hero-dither,0%)),#000 0%,#000 28%,transparent 77%);
+}
+.land-root .land-hero-copy{position:relative;z-index:1}
+.land-root .land-preview{transform-origin:center center}
+.land-scroll-cue{display:inline-flex;gap:8px;align-items:center;color:var(--land-muted);font-size:12px;letter-spacing:.055em;text-transform:uppercase;min-height:44px}
+.land-scroll-cue:hover{color:var(--land-text)}
+.land-story-orbit,.land-story-meter{display:none}
+.land-story[data-enhanced=true]{position:relative;overflow:visible;padding-block:0;min-height:calc(100svh + clamp(580px, 112vh, 920px));background:var(--land-bg)}
+.land-story[data-enhanced=true] .land-story-stage{
+  position:sticky;top:64px;min-height:calc(100svh - 155px);width:min(100%,1180px);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding-block:clamp(16px,4vh,38px);isolation:isolate;
+}
+.land-story[data-enhanced=true] .land-story-stage::before{
+  content:"";position:absolute;inset:10% 3% 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgb(var(--brand-action)/.11),transparent 70%),radial-gradient(circle,rgb(var(--content-secondary)/.16) 1px,transparent 1.3px) 0 0/9px 9px;
+  mask-image:radial-gradient(ellipse,#000,transparent 74%);
+}
+.land-story[data-enhanced=true] .land-story-heading{text-align:center;max-width:780px}
+.land-story[data-enhanced=true] .land-story-heading h2{font-size:clamp(1.85rem,4.5vw,3.8rem);letter-spacing:-.055em;max-width:21ch;margin:.5rem auto 0}
+.land-story[data-enhanced=true] .land-story-orbit{position:relative;display:block;width:min(100%,880px);height:clamp(100px,18vh,166px);margin:1.4rem auto .5rem}
+.land-story-curve{position:absolute;inset:0;width:100%;height:100%;color:var(--land-accent);opacity:var(--story-curve-opacity,1)}
+.land-story-node{position:absolute;left:10%;top:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:clamp(48px,10vw,88px);height:clamp(62px,9vw,94px);border:1px solid var(--glass-edge);background:var(--glass-control);border-radius:18px;color:var(--land-muted);box-shadow:var(--glass-shadow);transform:translate(-50%,var(--node-y,0px)) rotate(var(--node-angle,0deg));transition:background .24s,border-color .24s,color .24s}
+.land-story-node:nth-of-type(2){left:30%}.land-story-node:nth-of-type(3){left:50%}.land-story-node:nth-of-type(4){left:70%}.land-story-node:nth-of-type(5){left:90%}
+.land-story-node small{font-size:11px;font-weight:550;white-space:nowrap}
+.land-story-node[data-active=true]{color:var(--land-accent);border-color:rgb(var(--brand-action)/.65);background:var(--glass-lens)}
+.land-story[data-enhanced=true] .land-story-cards{
+  position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);width:min(100%,660px);
+  min-height:clamp(150px,22vh,208px);margin:0 auto;isolation:isolate;
+}
+.land-story[data-enhanced=true] .land-story-cards li{
+  grid-area:1/1;display:flex;flex-direction:column;justify-content:center;text-align:left;
+  padding:clamp(16px,3vw,32px);margin:0;opacity:0;
+  transform:translate3d(var(--chapter-x,0px),var(--chapter-y,0px),0) rotate(var(--chapter-angle,0deg)) scale(.91);
+  transition:opacity .30s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;visibility:hidden;
+}
+.land-story[data-enhanced=true] .land-story-cards li[data-active=true]{opacity:1;transform:none;visibility:visible;pointer-events:auto;z-index:1}
+.land-story[data-enhanced=true] .land-story-cards h3{font-size:clamp(1.4rem,2.7vw,2.25rem);letter-spacing:-.04em}
+.land-story[data-enhanced=true] .land-story-cards li p{font-size:clamp(.9rem,1.6vw,1.07rem);max-width:49ch}
+.land-story[data-enhanced=true] .land-card-top{font-family:"JetBrains Mono Variable",monospace;font-size:.83rem}
+.land-story[data-enhanced=true] .land-story-meter{display:flex;gap:14px;align-items:center;width:min(70%,340px);font:12px "JetBrains Mono Variable",monospace;margin:1.4rem auto 0;color:var(--land-muted)}
+.land-story-meter>div{flex:1;height:2px;background:var(--land-line);border-radius:2px;overflow:hidden}
+.land-story-meter i{display:block;height:100%;width:var(--story-progress,0%);background:var(--land-accent)}
+@media(max-width:760px){
+  .land-root .land-preview{transform:perspective(1600px) translateY(var(--hero-travel,0px)) rotateX(var(--hero-tilt,0deg)) scale(var(--hero-scale,1))}
+  .land-story[data-enhanced=true] .land-story-stage{min-height:calc(100svh - 155px);padding:18px 16px}
+  .land-story[data-enhanced=true] .land-story-orbit{height:112px;margin:1rem auto .5rem}
+  .land-story-node{border-radius:12px;width:clamp(46px,14vw,66px);height:65px;gap:5px}
+  .land-story-node svg{width:21px;height:21px}.land-story-node small{font-size:9px}
+  .land-story[data-enhanced=true] .land-story-heading h2{font-size:clamp(1.7rem,6.5vw,2.2rem)}
+  .land-story[data-enhanced=true] .land-story-cards{min-height:162px}
+}
+@media(prefers-reduced-motion:reduce){
+  .land-root .land-preview{transform:none!important}
+  .land-story[data-enhanced=true]{min-height:0;padding-block:3rem}
+  .land-story[data-enhanced=true] .land-story-stage{position:static;min-height:0;display:block}
+  .land-story[data-enhanced=true] .land-story-cards{display:grid;grid-template-rows:auto;min-height:0;width:100%}
+  .land-story[data-enhanced=true] .land-story-cards li{grid-area:auto;visibility:visible;opacity:1;transform:none}
+  .land-story[data-enhanced=true] :is(.land-story-meter,.land-story-orbit){display:none}
+}
