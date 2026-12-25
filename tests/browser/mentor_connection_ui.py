@@ -32,8 +32,7 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         page.get_by_role("link", name="AI Mentor", exact=True).click()
         expect(page.get_by_role("heading", name="AI Mentor", exact=True)).to_be_visible()
-        expect(page.get_by_role("navigation", name="Main", exact=True)).to_have_count(0)
-        expect(page.get_by_role("link", name="Back to overview")).to_have_attribute("href", "/app")
+        expect(page.get_by_role("navigation", name="Main", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         page.get_by_role("checkbox", name="Allow the AI service", exact=False).check()
         page.get_by_role("textbox", name="Message to the mentor").fill("Where do I begin?")
@@ -76,7 +75,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Send", exact=True).click()
         expect(page.get_by_text("Demo reply, not AI", exact=True)).to_be_visible()
         assert requests == ["POST", "POST"]
-        page.get_by_role("link", name="Back to overview").click()
+        page.get_by_role("link", name="Overview", exact=True).click()
         expect(page.get_by_role("navigation", name="Main", exact=True)).to_be_visible()
         page.close()
     print("No connection details or background health request; mentor mocked retry and labelled offline demo passed at 360 and 1440 pixels.")
