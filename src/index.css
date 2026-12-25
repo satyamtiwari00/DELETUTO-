@@ -86,6 +86,9 @@ html[data-startup-route="other"] #root > .startup-home { display: none; }
   .glass-shell,.land-root,.auth-page{background-attachment:scroll}
   .toast-layer{bottom:calc(80px + env(safe-area-inset-bottom) + var(--dock-lift))!important}
 }
+/* A full-screen mentor conversation has its own back link, not a floating dock. */
+.glass-shell.app-shell--focused{padding-bottom:env(safe-area-inset-bottom)}
+html:has(.app-shell--focused){scroll-padding-top:64px;scroll-padding-bottom:12px}
 @media print{.glass-shell,.land-root,.auth-page{padding-bottom:0;background:#fff!important;background-image:none!important}.glass-card{background:#fff!important;box-shadow:none!important}}
 @media(min-width:900px){
   .glass-card:not(.sp-editor),.stitch-overview .st-panel,.stitch-overview .st-quick-action,.auth-content{
