@@ -94,7 +94,6 @@ export function AppShell() {
   const [search, setSearch] = useState(false)
   const [help, setHelp] = useState(false)
   const { pathname } = useLocation()
-  const mentorView = pathname === '/mentor'
   const { storageIssue, dismissStorageIssue, exportJson, recovered, discardRecovery } = useApp()
   function downloadCopy(raw: string | null) {
     if (!raw) return
@@ -126,14 +125,14 @@ export function AppShell() {
   const current = groups.flatMap(group => group.items).find(item => item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(item.to + '/'))?.label
     ?? (pathname === '/settings' ? 'Settings' : 'Workspace')
   return (
-    <div className={cn("app-shell glass-shell min-h-screen", mentorView && "app-shell--focused")}>
+    <div className="app-shell glass-shell min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-text focus:px-3 focus:py-2 focus:text-ink-deep">Skip to content</a>
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="app-glass-header no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-ink-line px-4 sm:px-6 lg:px-8">
           <Logo />
           <span className="min-w-0 truncate text-sm font-medium text-text-2">{current}</span>
         </header>
-        {!mentorView && <nav aria-label="Main" className="bottom-dock app-bottom-dock no-print">
+        <nav aria-label="Main" className="bottom-dock app-bottom-dock no-print">
           <Dock>
             {groups.flatMap(group => group.items).map(item => {
               const wideOnly = ['/portfolio', '/progress', '/journey'].includes(item.to)
@@ -153,7 +152,7 @@ export function AppShell() {
               </button>
             </DockItem>
           </Dock>
-        </nav>}
+        </nav>
         {drawer && <ShellDialog label="More navigation and actions" onClose={() => setDrawer(false)} className="dock-menu-dialog inset-x-0 bottom-0 mx-auto mb-[max(12px,env(safe-area-inset-bottom))] max-h-[min(76dvh,660px)] w-[min(28rem,calc(100vw-1.5rem))] max-w-none rounded-panel p-0 shadow-2xl">
           <div className="flex max-h-[min(76dvh,660px)] min-h-0 flex-col p-4">
             <div className="mb-3 flex items-center justify-between gap-3">

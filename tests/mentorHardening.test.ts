@@ -141,6 +141,32 @@ describe('production account authorization and quotas', () => {
     expect((await onRequest({request: post(body), env})).status).toBe(403)
     expect(run).not.toHaveBeenCalled()
   })
+  it('authenticates on older Pages runtimes without ever following credentialed redirects', async () => {
+    const body = {mode: 'ask', messages: [user('Hi')]}
+    const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'Hello!' }))
+    const env = {...authEnv, AI: {run}, MENTOR_LIMITS: d1()}
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      // Older Cloudflare compatibility dates throw on redirect: 'error' before sending.
+      expect(init.redirect).toBe('manual')
+      return url.endsWith('/auth/v1/user') ? Response.json({id: account, app_metadata: {provider: 'google'}, email_confirmed_at: '2026-12-24'}) : Response.json('member')
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    expect((await onRequest({request: post(body), env})).status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(run).toHaveBeenCalledTimes(3)
+    run.mockClear()
+    fetchMock.mockClear()
+    fetchMock.mockResolvedValueOnce(new Response(null, {status: 302, headers: {Location: 'https://untrusted.example'}}))
+    expect((await onRequest({request: post(body), env})).status).toBe(503)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(run).not.toHaveBeenCalled()
+    fetchMock.mockClear()
+    fetchMock.mockResolvedValueOnce(Response.json({id: account, app_metadata: {provider: 'google'}, email_confirmed_at: '2026-12-24'}))
+      .mockResolvedValueOnce(new Response(null, {status: 307, headers: {Location: 'https://untrusted.example'}}))
+    expect((await onRequest({request: post(body), env})).status).toBe(503)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(run).not.toHaveBeenCalled()
+  })
   it('uses authenticated account quotas across networks', async () => {
     const db = d1()
     const env = {MENTOR_ACCOUNT_DAILY_MAX: '1', MENTOR_IP_DAILY_MAX: '9'}

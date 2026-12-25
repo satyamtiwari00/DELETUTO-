@@ -17,9 +17,9 @@ export default function MentorPage() {
   return <section className="stitch-overview stitch-mentor mx-auto max-w-5xl" aria-labelledby="mentor-title">
     <header className="st-mentor-heading flex flex-wrap items-end justify-between gap-4">
       <div>
-        <Link to={challenge ? progress ? `/workspace/${challenge.id}` : `/challenges/${challenge.id}` : '/app'} className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-text-2 hover:text-text">
-          <ArrowLeft size={16} aria-hidden /> Back to {challenge ? progress ? 'workspace' : 'challenge' : 'overview'}
-        </Link>
+        {challenge && <Link to={progress ? `/workspace/${challenge.id}` : `/challenges/${challenge.id}`} className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-text-2 hover:text-text">
+          <ArrowLeft size={16} aria-hidden /> Back to {progress ? 'workspace' : 'challenge'}
+        </Link>}
         <h1 id="mentor-title" className="flex items-center gap-2.5 text-[28px] font-semibold leading-tight tracking-tight"><MessageSquareText size={25} className="text-accent" aria-hidden /> AI Mentor</h1>
         <p className="mt-1 text-sm text-text-2">{challenge ? `Context: ${challenge.title}${progress ? ` · Attempt #${progress.submissions.length + (progress.status === 'submitted' || progress.status === 'completed' ? 0 : 1)}` : ''}` : 'Get unstuck without being handed a finished answer.'}</p>
       </div>

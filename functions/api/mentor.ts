@@ -90,12 +90,14 @@ export async function verifyLearner(request: Request, env: Context['env']): Prom
   if (!host || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(host) || !key?.startsWith('sb_publishable_')) return unavailable()
   try {
     const headers = {Authorization: token, apikey: key, 'Content-Type': 'application/json'}
-    const user = await fetch(host + '/auth/v1/user', {headers, redirect: 'error', signal: AbortSignal.timeout(6000)})
+    // Pages compatibility date may precede fetch_redirect_error (2026-12-22).
+    // Manual redirects plus !ok below still fail closed without forwarding credentials.
+    const user = await fetch(host + '/auth/v1/user', {headers, redirect: 'manual', signal: AbortSignal.timeout(6000)})
     if (user.status === 401 || user.status === 403) return login()
     if (!user.ok) return unavailable()
     const profile = await user.json() as {id?: unknown; app_metadata?: {provider?: unknown}; email_confirmed_at?: unknown}
     if (typeof profile.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(profile.id) || profile.app_metadata?.provider !== 'google' || !profile.email_confirmed_at) return login()
-    const access = await fetch(host + '/rest/v1/rpc/doloop_access', {method: 'POST', body: '{}', headers, redirect: 'error', signal: AbortSignal.timeout(6000)})
+    const access = await fetch(host + '/rest/v1/rpc/doloop_access', {method: 'POST', body: '{}', headers, redirect: 'manual', signal: AbortSignal.timeout(6000)})
     if (access.status === 401 || access.status === 403) return login()
     if (!access.ok) return unavailable()
     const role = await access.json()
