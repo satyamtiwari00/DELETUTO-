@@ -43,7 +43,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
   }, [])
   const [allowedChat, setAllowedChat] = useState<string | null>(null)
-  const canSend = settings.demoMode || (online && allowedChat === chatKey)
+  const hasConsent = settings.demoMode || allowedChat === chatKey
+  const canSend = settings.demoMode || (online && hasConsent)
   function stop() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -204,8 +205,8 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           </div>
           <div className="mentor-send-group">
             {text.length > MAX_CHARS - 300 && <span className="tabular font-mono text-xs text-text-3">{text.length}/{MAX_CHARS}</span>}
-            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label={canSend ? "Send" : "Send and allow AI coaching"} title={canSend ? "Send" : "Send and allow AI coaching"} disabled={!text.trim() || (!settings.demoMode && !online)} style={!canSend ? { width: 'auto', minWidth: 44, paddingInline: 12, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' } : undefined}>
-              {canSend ? <ArrowUp size={21} strokeWidth={2.6} aria-hidden /> : <span>Send &amp; allow</span>}
+            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label={hasConsent ? "Send" : "Send and allow AI coaching"} title={hasConsent ? "Send" : "Send and allow AI coaching"} disabled={!text.trim() || (!settings.demoMode && !online)} style={!hasConsent ? { width: 'auto', minWidth: 44, borderRadius: 9999, paddingInline: 12, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' } : undefined}>
+              {hasConsent ? <ArrowUp size={21} strokeWidth={2.6} aria-hidden /> : <span>Send &amp; allow</span>}
             </button>}
           </div>
         </div>
