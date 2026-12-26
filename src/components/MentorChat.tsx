@@ -75,9 +75,11 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     }
   }
 
-  function send(content: string, useMode: MentorMode) {
+  function send(content: string, useMode: MentorMode, authorize = false) {
     const clean = content.trim()
-    if (!clean || loading || !canSend) return
+    // The first send explicitly authorizes coaching; typing alone never sends context.
+    if (!clean || loading || (!canSend && !(authorize && online))) return
+    if (!canSend && authorize) setAllowedChat(chatKey)
     const level = (useMode === 'hint' ? nextHint : Math.max(1, Math.min(3, hintsUsed))) as 1 | 2 | 3
     const userMsg: ChatMessage = { id: uid(), role: 'user', content: clean, at: new Date().toISOString(), mode: useMode }
     const history = [...latest.current, userMsg]
@@ -129,7 +131,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             </p>
             <div className="flex flex-wrap gap-2">
               {starters.map((s) => (
-                <Button key={s.label} size="sm" disabled={!canSend} onClick={() => { setMode(s.mode); send(s.text, s.mode) }}>{s.label}</Button>
+                <Button key={s.label} size="sm" disabled={!settings.demoMode && !online} onClick={() => { setMode(s.mode); if (canSend) send(s.text, s.mode); else setText(s.text) }}>{s.label}</Button>
               ))}
             </div>
           </div>
@@ -170,7 +172,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
 
       <form
         className="mentor-form p-3"
-        onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
+        onSubmit={(e) => { e.preventDefault(); send(text, mode, true) }}
       >
         <div className="mentor-composer">
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
@@ -202,20 +204,15 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           </div>
           <div className="mentor-send-group">
             {text.length > MAX_CHARS - 300 && <span className="tabular font-mono text-xs text-text-3">{text.length}/{MAX_CHARS}</span>}
-            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label="Send" title="Send" disabled={!text.trim() || !canSend}>
-              <ArrowUp size={21} strokeWidth={2.6} aria-hidden />
+            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label={canSend ? "Send" : "Send and allow AI coaching"} title={canSend ? "Send" : "Send and allow AI coaching"} disabled={!text.trim() || (!settings.demoMode && !online)} style={!canSend ? { width: 'auto', minWidth: 44, paddingInline: 12, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' } : undefined}>
+              {canSend ? <ArrowUp size={21} strokeWidth={2.6} aria-hidden /> : <span>Send &amp; allow</span>}
             </button>}
           </div>
         </div>
         </div>
         {!settings.demoMode && (
           <div className="mentor-consent mt-2 text-center text-xs leading-5 text-text-2" aria-label="AI privacy notice">
-            <p>AI mentor may process up to six recent messages and challenge text for coaching and safety checks. Leave out secrets and personal details. <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
-            {allowedChat === chatKey ? (
-              <button type="button" className="min-h-8 text-text-3 underline" onClick={() => { stop(); setAllowedChat(null) }}>Withdraw permission</button>
-            ) : (
-              <button type="button" className="min-h-9 font-medium text-accent underline" onClick={() => setAllowedChat(chatKey)}>Allow AI coaching</button>
-            )}
+            <p>{allowedChat === chatKey ? 'AI can make mistakes.' : 'By choosing Send & allow, you permit AI coaching.'} The service may process up to six recent messages and challenge text for coaching and safety checks. Leave out private details. <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>{allowedChat === chatKey && <> · <button type="button" className="min-h-8 text-text-3 underline" onClick={() => { stop(); setAllowedChat(null) }}>Withdraw permission</button></>}</p>
           </div>
         )}
       </form>
