@@ -39,10 +39,9 @@ with sync_playwright() as p:
    mode.select_option('debug')
    expect(page.get_by_role('textbox',name='Message to the mentor')).to_have_attribute('placeholder','Paste your error and the code around it…')
    page.get_by_role('textbox',name='Message to the mentor').fill('My sample')
-   send=page.get_by_role('button',name='Send',exact=True)
-   expect(send).to_be_disabled()
-   page.get_by_role("button", name="Allow AI coaching", exact=True).click()
+   send=page.get_by_role('button',name='Send and allow AI coaching',exact=True)
    expect(send).to_be_enabled()
+   expect(page.get_by_label('AI privacy notice')).to_contain_text('By choosing Send & allow')
    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
    page.screenshot(path=str(OUT/f'{w}-{theme}-mentor.png'))
    assert not errors,errors
