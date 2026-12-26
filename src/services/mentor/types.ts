@@ -56,7 +56,7 @@ export function mentorFeedbackMessage(code: MentorErrorCode): string {
     case 'daily_quota': return 'The daily AI limit was reached. Try demo mode or come back tomorrow.'
     case 'rate_limited': return 'Too many requests. Wait a moment and try again.'
     case 'timeout': return 'That took too long. Try again in a moment.'
-    case 'blocked': return 'Ask about your practice task and leave out private details.'
+    case 'blocked': return 'The safety check could not approve this message or reply. Try rephrasing your learning question without private details.'
     case 'invalid_request': return 'Try again with a shorter message.'
     case 'aborted': return 'Request cancelled.'
     default: return 'Something went wrong. Try again in a moment.'
