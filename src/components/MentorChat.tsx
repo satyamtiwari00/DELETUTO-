@@ -172,9 +172,6 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         className="mentor-form p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
-        {!settings.demoMode && <label className="mentor-consent mb-2 block text-xs text-text-2">
-          <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process up to six recent messages and challenge text for coaching and safety checks when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
-        </label>}
         <div className="mentor-composer">
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
@@ -211,6 +208,16 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           </div>
         </div>
         </div>
+        {!settings.demoMode && (
+          <div className="mentor-consent mt-2 text-center text-xs leading-5 text-text-2" aria-label="AI privacy notice">
+            <p>AI mentor may process up to six recent messages and challenge text for coaching and safety checks. Leave out secrets and personal details. <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
+            {allowedChat === chatKey ? (
+              <button type="button" className="min-h-8 text-text-3 underline" onClick={() => { stop(); setAllowedChat(null) }}>Withdraw permission</button>
+            ) : (
+              <button type="button" className="min-h-9 font-medium text-accent underline" onClick={() => setAllowedChat(chatKey)}>Allow AI coaching</button>
+            )}
+          </div>
+        )}
       </form>
 
       <ConfirmDialog
