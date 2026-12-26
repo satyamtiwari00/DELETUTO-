@@ -1,14 +1,19 @@
-# Deploy DOLOOP to Cloudflare Pages
+# DELETUTO on Cloudflare Pages
 
-Deploy the stable main branch using Node 22, build command `npm run build`, and output directory `dist`. No Cloudflare billable resources are required for the default deployment. The existing Netlify build remains unchanged; Cloudflare Pages uses `functions/api/mentor.ts` and restricts the function routing to `/api/mentor` so static assets do not invoke the function.
+Build with Node 22 or later using `npm run build` and publish `dist`. The Mentor endpoint uses `functions/api/mentor.ts`. Keep the existing Supabase sign-in settings, the `MENTOR_LIMITS` D1 binding and the `AI` Workers AI binding. The status check uses no inference. Without the AI binding, Pages offers local demo guidance. Pages ignores external model keys.
 
-The backend explicitly reports demo mode when no provider key is configured. To enable live mentor requests, set `NVIDIA_NIM_API_KEY` as a secret on the new Pages project. Optional provider overrides are also server-side; do not create any Vite-prefixed provider credential. Existing in-memory rate limits are not global across the Cloudflare edge; do not switch on a paid provider for a public pilot without an appropriate budget/rate limit.
+## Avoiding AI charges
 
-This deployment does not enable the separate landing/account draft or sync browser storage between hosting origins. Verify the new homepage, direct `/journey`, Web Pilot and Mentor status before disabling or deleting Netlify. Use Settings' export/recovery for supported data; files and other browser-local records may need separate copies.
+Confirm **Workers Free** on the account before deploying. A free domain plan alone does not establish the Workers plan. [Cloudflare pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) lists 10,000 free Neurons daily, shared across the account. Workers Free stops at the allowance. Workers Paid can charge for overages. Keep paid upgrades and gateway billing off.
 
+The app reserves up to 9,000 estimated Neurons per UTC day across instances sharing the same D1 database. Each call reserves its budget atomically using input bytes, a template margin, maximum output tokens and the published model rates. This deliberately overestimates typical short messages. Failed calls also keep their reservations. Usage by other apps, separate databases, provider accounting and price changes can affect actual totals. Check pricing before changing models. The app counter cannot enforce an account-wide billing limit.
 
-## Live AI Mentor with Workers AI
+The existing hourly and daily request limits still apply. Set `MENTOR_DAILY_MAX` to 0 to pause inference. When the allowance runs out, chat offers local demo guidance. No automatic provider retries occur.
 
-Add a Workers AI binding named `AI` to the Pages environment and redeploy. The built-in adapter uses the Cloudflare-hosted Llama 3.3 70B Instruct model without a browser key, and takes precedence over any optional NVIDIA setup on Pages. The status endpoint checks configuration without spending inference quota. Use the Workers Free plan, not a paid subscription or gateway credits; when the shared free allowance runs out, the page offers the existing labelled demo. Per-instance throttling helps with ordinary bursts but is not a billing cap.
+## Model selection
 
-Live requests send the selected conversation and related challenge or evaluation text to the provider when requested. Browser-local evidence files are not sent. Stopping a response closes the client wait; it may not stop inference already started upstream. Removing the binding and redeploying returns Pages to demo-only mode unless an alternate server-side provider is configured.
+- Granite 4.0 H Micro handles both safety checks and basic questions, explanations and hints with English explicitly selected.
+- Gemma 4 26B A4B handles automatic language matching, Hindi, Hinglish, debugging, project guidance and evaluations. Extended thinking is disabled to limit output tokens.
+- Only sending a question, choosing a starter or hint, retrying, or requesting an evaluation triggers inference. Chat can include up to six messages and the challenge brief. Local evidence files stay on the device.
+
+Run `npm test` for mocked routing and SQLite quota checks. The client tests use synthetic accounts and simulated AI responses. Before release, verify model quality with representative Hindi, Hinglish, debugging and rubric examples on a confirmed free account.

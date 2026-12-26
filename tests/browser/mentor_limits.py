@@ -17,7 +17,6 @@ with sync_playwright() as p:
 
     page.route("**/api/mentor", mentor)
     page.goto(base + "/mentor?challenge=study-checklist-web")
-    page.get_by_role("checkbox", name="Allow the AI service").check()
     first = page.get_by_role("button", name="Hint 1 of 3")
     first.click()
     expect(page.get_by_role("button", name="Switch to demo mode")).to_be_visible()

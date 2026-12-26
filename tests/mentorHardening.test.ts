@@ -29,6 +29,7 @@ describe('parsed Workers AI evaluation', () => {
     const res = await onRequest({ request: post({ mode: 'evaluate', challenge: { title: 'Layout' }, evaluation: {
       explanation: 'I used CSS grid and tested two widths.', rubric: [{ id: 'layout' }] } }), env: { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } } })
     expect(res.status).toBe(200)
+    expect(run.mock.calls[1][0]).toBe('@cf/google/gemma-4-26b-a4b-it')
     expect(JSON.parse(((await res.json()) as { reply: string }).reply)).toEqual(draft)
   })
 })

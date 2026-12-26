@@ -79,4 +79,3 @@
 /* Keep the chat's chrome quiet so the reference-shaped composer is the focus. */
 .glass-shell .glass-card.st-mentor-chat{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none}
 .st-mentor-chat .mentor-form{padding:8px 0 12px}
-.st-mentor-chat .mentor-consent{text-align:left;line-height:1.55}

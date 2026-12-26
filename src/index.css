@@ -175,7 +175,6 @@ html:has(.bottom-dock){scroll-padding-top:64px;scroll-padding-bottom:calc(100px 
 .mentor-layout--full .mentor-empty h2{font-size:clamp(24px,4vw,36px);letter-spacing:-.045em;line-height:1.15}
 .mentor-layout--full .mentor-empty>div{justify-content:center}
 .mentor-welcome-mark{width:50px;height:50px;border:1px solid var(--glass-edge);border-radius:18px;display:grid;place-items:center;background:var(--glass-control);color:rgb(var(--brand-action))}
-.mentor-consent input{accent-color:rgb(var(--brand-action));margin-right:3px}
 @media(max-width:420px){.mentor-tools{gap:1px}.mentor-mode-control{gap:3px;padding-inline:4px}.mentor-mode-control select{font-size:12px;max-width:111px}.mentor-icon-button{padding-inline:4px}.mentor-tool-divider{display:none}.mentor-composer{padding:9px 8px 6px}}
 .glass-shell .dock-menu-dialog .glass-menu-item:hover{background:linear-gradient(105deg,rgb(var(--brand-action)/.15),rgb(var(--brand-action)/.025))}
 .glass-shell .dock-menu-dialog nav a[aria-current=page]{background:linear-gradient(105deg,rgb(var(--brand-action)/.20),rgb(var(--brand-action)/.055));border:1px solid rgb(var(--brand-action)/.27)}

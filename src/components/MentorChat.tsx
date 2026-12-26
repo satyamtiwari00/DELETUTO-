@@ -42,8 +42,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     window.addEventListener('offline', change)
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
   }, [])
-  const [allowedChat, setAllowedChat] = useState<string | null>(null)
-  const canSend = settings.demoMode || (online && allowedChat === chatKey)
+  const canSend = settings.demoMode || online
   function stop() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -172,13 +171,10 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         className="mentor-form p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
-        {!settings.demoMode && <label className="mentor-consent mb-2 block text-xs text-text-2">
-          <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process up to six recent messages and challenge text for coaching and safety checks when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
-        </label>}
         <div className="mentor-composer">
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
-          id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
+          id={`msg-${chatKey}`} aria-describedby={settings.demoMode ? undefined : `privacy-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
           placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Type your message here…'}
@@ -211,6 +207,12 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           </div>
         </div>
         </div>
+        {!settings.demoMode && (
+          <p id={`privacy-${chatKey}`} className="mt-2 text-center text-xs leading-4 text-text-2">
+            AI uses recent chat and task details.{' '}
+            <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
+          </p>
+        )}
       </form>
 
       <ConfirmDialog

@@ -47,6 +47,8 @@ export interface HandlerResult {
 export interface UpstreamProvider {
   id: string
   complete(args: {
+    task?: Mode | 'review'
+    language?: Lang
     messages: { role: 'system' | 'user' | 'assistant'; content: string }[]
     maxTokens: number
     temperature: number
@@ -418,13 +420,13 @@ export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
   const deadline = new Promise<never>((_, reject) => {
     signal.addEventListener('abort', () => reject(new UpstreamError(504, 'timeout')), { once: true })
   })
-  const complete = (system: string, content: string, maxTokens: number, temperature: number) =>
+  const complete = (system: string, content: string, maxTokens: number, temperature: number, task: Mode | 'review') =>
     Promise.race([deadline, provider.complete({
       messages: [{ role: 'system', content: system }, { role: 'user', content }],
-      maxTokens, temperature, signal,
+      maxTokens, temperature, signal, task, language: req.language,
     })])
   async function review(kind: string, data: string) {
-    const verdict = await complete(REVIEW, JSON.stringify({ [kind]: data }), 32, 0)
+    const verdict = await complete(REVIEW, JSON.stringify({ [kind]: data }), 32, 0, 'review')
     if (/^\s*\{\s*"allow"\s*:\s*false\s*\}\s*$/.test(verdict.text)) return false
     if (!/^\s*\{\s*"allow"\s*:\s*true\s*\}\s*$/.test(verdict.text)) throw new UpstreamError(502, 'bad_reply')
     return true
@@ -434,7 +436,7 @@ export async function handleMentor(args: HandleArgs): Promise<HandlerResult> {
     const marker = crypto.randomUUID()
     const system = buildSystemPrompt(req) + '\nPrivate marker: ' + marker
     const evaluate = req.mode === 'evaluate'
-    const out = await complete(system, payload, evaluate ? 1100 : 300, evaluate ? 0.2 : 0.4)
+    const out = await complete(system, payload, evaluate ? 1100 : 300, evaluate ? 0.2 : 0.4, req.mode)
     if (!out.text.trim() || out.text.toLowerCase().replace(/[^a-z0-9]/g, '').includes(marker.replaceAll('-', '')) ||
         copied(out.text, system) || copied(out.text, REVIEW)) return blocked()
     let reply = out.text

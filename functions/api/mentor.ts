@@ -1,10 +1,17 @@
 import { handleMentor, LIMITS, UpstreamError, type HandlerResult, type UpstreamProvider } from '../../api/_lib/mentorCore'
 
-const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+const MICRO = '@cf/ibm-granite/granite-4.0-h-micro'
+const MULTILINGUAL = '@cf/google/gemma-4-26b-a4b-it'
+const DAILY_NEURONS = 9000
+const prices = {
+  [MICRO]: { input: 1542, output: 10158 },
+  [MULTILINGUAL]: { input: 9091, output: 27273 },
+}
 
 type AiBinding = {
   run(model: string, input: {
     messages: Parameters<UpstreamProvider['complete']>[0]['messages']
+    chat_template_kwargs?: { enable_thinking: false }
     response_format?: { type: string; json_schema: Record<string, unknown> }
     max_tokens: number
     temperature: number
@@ -75,7 +82,7 @@ export async function reserveDay(db: LimitDatabase, ip: string, env: { MENTOR_IP
 
 type Context = {
   request: Request
-  env: { MENTOR_LIMITS?: LimitDatabase; MENTOR_IP_DAILY_MAX?: string; MENTOR_ACCOUNT_DAILY_MAX?: string; MENTOR_DAILY_MAX?: string; VITE_DOLOOP_SUPABASE_URL?: string; VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY?: string; AI?: AiBinding; NVIDIA_NIM_API_KEY?: string; NVIDIA_NIM_BASE_URL?: string; NVIDIA_NIM_MODEL?: string }
+  env: { MENTOR_LIMITS?: LimitDatabase; MENTOR_IP_DAILY_MAX?: string; MENTOR_ACCOUNT_DAILY_MAX?: string; MENTOR_DAILY_MAX?: string; VITE_DOLOOP_SUPABASE_URL?: string; VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY?: string; AI?: AiBinding }
 }
 
 // Validate the session against the configured Supabase project, not a client-provided ID.
@@ -106,10 +113,23 @@ export async function verifyLearner(request: Request, env: Context['env']): Prom
   } catch { return unavailable() }
 }
 
-function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
+// Reserve before each call, including safety reviews. Use UTF-8 bytes as a
+// conservative token estimate plus template overhead. Only Workers Free gives
+// an account-wide hard stop. This counter covers this D1 database only.
+export async function reserveNeurons(db: LimitDatabase, units: number, now = Date.now()) {
+  if (!Number.isSafeInteger(units) || units < 1 || units > DAILY_NEURONS) return false
+  const day = Math.floor(now / 86_400_000)
+  const expires = (day + 1) * 86_400_000 / UNIT_MS
+  return Boolean(await db.prepare(`INSERT INTO mentor_limits(bucket,window_id,hits) VALUES(?,?,?)
+    ON CONFLICT(bucket) DO UPDATE SET hits=hits+excluded.hits
+    WHERE hits+excluded.hits <= ? RETURNING hits`)
+    .bind('neurons:' + day, expires, units, DAILY_NEURONS).first())
+}
+
+function createCloudflareProvider(ai: AiBinding, db: LimitDatabase): UpstreamProvider {
   return {
     id: 'cloudflare-workers-ai',
-    async complete({ messages, maxTokens, temperature, signal }) {
+    async complete({ messages, maxTokens, temperature, signal, task, language }) {
       const timeout = () => new UpstreamError(504, 'timeout')
       if (signal.aborted) throw timeout()
       let abort: () => void = () => {}
@@ -118,9 +138,18 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
         signal.addEventListener('abort', abort, { once: true })
       })
       try {
-        const review = maxTokens === 32
-        const result = await Promise.race([ai.run(MODEL, {
+        const review = task === 'review'
+        // Auto can contain Romanized Hindi even when every character is ASCII.
+        const basic = language === 'en' && (task === 'simple' || task === 'hint' || task === 'ask')
+        const model = review || basic ? MICRO : MULTILINGUAL
+        const rate = prices[model]
+        const input = new TextEncoder().encode(JSON.stringify(messages)).length + 256
+        const units = Math.ceil((input * rate.input + maxTokens * rate.output) / 1_000_000)
+        if (!await reserveNeurons(db, units)) throw new UpstreamError(429, 'quota')
+        if (signal.aborted) throw timeout()
+        const result = await Promise.race([ai.run(model, {
           messages,
+          ...(model === MULTILINGUAL ? { chat_template_kwargs: { enable_thinking: false as const } } : {}),
           ...(review ? { response_format: {
             type: 'json_schema',
             json_schema: {
@@ -128,7 +157,7 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
               required: ['allow'], additionalProperties: false,
             },
           } } : {}),
-          max_tokens: Math.min(maxTokens, maxTokens > 1024 ? 1100 : 500),
+          max_tokens: maxTokens,
           temperature,
           stream: false,
         }), deadline])
@@ -137,11 +166,11 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
         // Workers AI returns an already parsed object when the reply is JSON,
         // with or without structured mode. Evaluations arrive this way.
         if (response && typeof response === 'object') {
-          return { text: JSON.stringify(response), model: MODEL }
+          return { text: JSON.stringify(response), model }
         }
         const text = typeof response === 'string' ? response.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() : ''
         if (!text) throw new UpstreamError(502, 'bad_reply')
-        return { text, model: MODEL }
+        return { text, model }
       } catch (error) {
         if (error instanceof UpstreamError) throw error
         const problem = error as { status?: number; code?: number | string; message?: string } | null
@@ -225,8 +254,8 @@ async function serve({ request, env }: Context) {
           { status: 503, headers: { ...headers, 'Retry-After': '60' } })
       }
     }
-    const provider = typeof env.AI?.run === 'function' ? createCloudflareProvider(env.AI) : undefined
     const db = env.MENTOR_LIMITS
+    const provider = db && typeof env.AI?.run === 'function' ? createCloudflareProvider(env.AI, db) : undefined
     const result = await handleMentor({
       provider,
       reserve: async () => {
@@ -239,11 +268,7 @@ async function serve({ request, env }: Context) {
       method: request.method,
       body,
       ip: request.headers.get('CF-Connecting-IP') ?? 'unknown',
-      env: {
-        NVIDIA_NIM_API_KEY: env.NVIDIA_NIM_API_KEY,
-        NVIDIA_NIM_BASE_URL: env.NVIDIA_NIM_BASE_URL,
-        NVIDIA_NIM_MODEL: env.NVIDIA_NIM_MODEL,
-      },
+      env: {}, // Cloudflare only. Never fall back to an external API key.
     })
     if (result.status === 429 || result.status >= 500) {
       console.warn('mentor_response', result.status)

@@ -42,7 +42,6 @@ with sync_playwright() as p:
             preference.select_option(language)
             page.wait_for_function("lang => JSON.parse(localStorage.getItem('doloop:v1')).settings.mentorLanguage === lang", arg=language)
         page.goto(base + "/mentor")
-        page.get_by_role("checkbox", name="Allow the AI service").check()
         page.get_by_role("textbox", name="Message to the mentor").fill(question)
         page.get_by_role("button", name="Send", exact=True).click()
         expect(page.get_by_text("Start with one small step.", exact=True)).to_have_count(count)

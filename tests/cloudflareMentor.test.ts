@@ -1,6 +1,6 @@
 import { authEnv, d1, signedIn } from './mentorFixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { onRequest } from '../functions/api/mentor'
+import { onRequest, reserveNeurons } from '../functions/api/mentor'
 
 beforeEach(() => { signedIn() })
 afterEach(() => vi.unstubAllGlobals())
@@ -46,6 +46,14 @@ describe('Workers AI provider', () => {
     expect(run).not.toHaveBeenCalled()
   })
 
+  it('keeps external provider keys inactive when the AI binding is absent', async () => {
+    const env = { ...authEnv, MENTOR_LIMITS: d1(), NVIDIA_NIM_API_KEY: 'unused-test-key' }
+    expect(await (await onRequest({request: new Request(url), env})).json()).toEqual({configured: false})
+    const result = await onRequest({request: chat(), env})
+    expect(result.status).toBe(503)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('reports binding without inference and generates a bounded English mentor reply', async () => {
     const run = vi.fn().mockResolvedValueOnce({ response: '{"allow":true}' })
       .mockResolvedValueOnce({ response: 'Start with the main heading.' })
@@ -56,13 +64,49 @@ describe('Workers AI provider', () => {
     const res = await onRequest({ request: chat(), env })
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({ reply: 'Start with the main heading.' })
-    expect(run).toHaveBeenCalledWith(expect.stringContaining('@cf/'), {
+    expect(run).toHaveBeenCalledWith('@cf/google/gemma-4-26b-a4b-it', {
+      chat_template_kwargs: { enable_thinking: false },
       messages: [
         { role: 'system', content: expect.stringContaining('match the latest learner question') },
         { role: 'user', content: expect.stringContaining('How do I start this layout?') },
       ],
       max_tokens: 300, temperature: 0.4, stream: false,
     })
+  })
+
+  it.each([
+    ['simple', 'en', 'granite-4.0-h-micro'],
+    ['hint', 'hi', 'gemma-4-26b-a4b-it'],
+    ['ask', 'hinglish', 'gemma-4-26b-a4b-it'],
+    ['ask', 'auto', 'gemma-4-26b-a4b-it'],
+    ['debug', 'en', 'gemma-4-26b-a4b-it'],
+  ])('routes %s in %s with two inexpensive safety checks', async (mode, language, name) => {
+    const run = vi.fn().mockResolvedValueOnce({response: {allow: true}})
+      .mockResolvedValueOnce({response: 'Try padding.'}).mockResolvedValueOnce({response: {allow: true}})
+    const request = chat(JSON.stringify({mode, language, messages: [{role: 'user', content: 'CSS padding?'}]}))
+    const res = await onRequest({request, env: {...authEnv, MENTOR_LIMITS: d1(), AI: {run}}})
+    expect(res.status).toBe(200)
+    const micro = '@cf/ibm-granite/granite-4.0-h-micro'
+    expect(run.mock.calls.map(c => c[0])).toEqual([micro, expect.stringContaining(name), micro])
+  })
+
+  it('atomically caps daily estimates and starts fresh at UTC midnight', async () => {
+    const db = d1()
+    const slots = await Promise.all(Array.from({length: 50}, () => reserveNeurons(db, 300, 1)))
+    expect(slots.filter(Boolean)).toHaveLength(30)
+    expect(await reserveNeurons(db, 1, 86399999)).toBe(false)
+    expect(await reserveNeurons(db, 9000, 86400000)).toBe(true)
+    expect(await reserveNeurons(db, 9001, 2 * 86400000)).toBe(false)
+  })
+
+  it('stops before inference when the shared budget is exhausted', async () => {
+    const db = d1()
+    await reserveNeurons(db, 9000)
+    const run = vi.fn()
+    const res = await onRequest({request: chat(), env: {...authEnv, MENTOR_LIMITS: db, AI: {run}}})
+    expect(res.status).toBe(429)
+    expect(await res.json()).toMatchObject({error: 'daily_quota'})
+    expect(run).not.toHaveBeenCalled()
   })
 
   it('refuses POSTs from another website before inference', async () => {

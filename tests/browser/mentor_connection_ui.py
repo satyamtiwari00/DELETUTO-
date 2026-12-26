@@ -34,7 +34,6 @@ with sync_playwright() as p:
         expect(page.get_by_role("heading", name="AI Mentor", exact=True)).to_be_visible()
         expect(page.get_by_role("navigation", name="Main", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-        page.get_by_role("checkbox", name="Allow the AI service", exact=False).check()
         page.get_by_role("textbox", name="Message to the mentor").fill("Where do I begin?")
         page.get_by_role("button", name="Send", exact=True).click()
         error = page.get_by_role("alert")
