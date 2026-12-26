@@ -41,7 +41,7 @@ with sync_playwright() as p:
    page.get_by_role('textbox',name='Message to the mentor').fill('My sample')
    send=page.get_by_role('button',name='Send',exact=True)
    expect(send).to_be_disabled()
-   page.get_by_role('checkbox',name='Allow the AI service',exact=False).check()
+   page.get_by_role("button", name="Allow AI coaching", exact=True).click()
    expect(send).to_be_enabled()
    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
    page.screenshot(path=str(OUT/f'{w}-{theme}-mentor.png'))
