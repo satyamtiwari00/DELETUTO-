@@ -1,0 +1,4 @@
+# Keep sitemap requests out of the single-page app HTML fallback.
+/sitemap.xml/ /sitemap.xml 301
+/sitemap /sitemap.xml 301
+/sitemap/ /sitemap.xml 301
