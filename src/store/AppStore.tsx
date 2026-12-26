@@ -362,11 +362,3 @@ export function useApp() {
   if (!ctx) throw new Error('useApp must be used inside AppStoreProvider')
   return ctx
 }
-
-/** Stable helper used by pages that need a fresh id for submissions. */
-export const newSubmissionId = () => uid()
-export const useStableCallback = <T extends (...a: never[]) => unknown>(fn: T) => {
-  const ref = useRef(fn)
-  ref.current = fn
-  return useCallback(((...args: never[]) => ref.current(...args)) as T, [])
-}

@@ -66,17 +66,6 @@ export async function postMentor(payload: unknown, signal?: AbortSignal): Promis
   throw new MentorError(code, data.message || 'The mentor could not answer. Retry shortly.', retryAfter)
 }
 
-export async function fetchMentorStatus(signal?: AbortSignal): Promise<boolean | null> {
-  try {
-    const res = await fetch(ENDPOINT, { signal })
-    if (!(res.headers.get('content-type') ?? '').includes('application/json')) return null
-    const data = (await res.json()) as { configured?: boolean }
-    return typeof data.configured === 'boolean' ? data.configured : null
-  } catch {
-    return null
-  }
-}
-
 export const serverProvider: MentorProvider = {
   id: 'server',
   async send(input: MentorRequestInput, signal) {

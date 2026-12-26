@@ -35,6 +35,3 @@ export function formatMinutes(total: number) {
   const m = total % 60
   return m ? `${h} h ${m} min` : `${h} h`
 }
-
-export const todayLabel = () =>
-  new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })

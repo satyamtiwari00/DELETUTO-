@@ -122,7 +122,7 @@ src/
   store/AppStore.tsx   state + localStorage persistence
   services/mentor/     provider interface, server provider, demo provider
   lib/                 rule-based and AI evaluation, helpers
-  components/          UI kit, AppShell, MentorChat, LoopStages, ProofCard
+  components/          UI kit, AppShell, MentorChat, LoopStages
   pages/               one file per screen
 tests/                 vitest unit tests
 ```

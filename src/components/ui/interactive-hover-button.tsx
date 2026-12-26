@@ -1,10 +1,9 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react'
+import { forwardRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link, type LinkProps } from 'react-router-dom'
 import { cn } from '../../lib/utils'
 import './interactive-hover-button.css'
 
-type InteractiveHoverButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { text?: string }
 type InteractiveHoverLinkProps = Omit<LinkProps, 'children'> & { text: string }
 
 // Adapted from Dillion Verma's Interactive Hover Button reference.
@@ -16,12 +15,6 @@ function HoverContent({ text }: { text: string }) {
     <span className="hover-action-active" aria-hidden="true">{text}<ArrowRight size={17} strokeWidth={2} /></span>
   </>
 }
-
-export const InteractiveHoverButton = forwardRef<HTMLButtonElement, InteractiveHoverButtonProps>(
-  ({ text = 'Button', className, type = 'button', ...props }, ref) =>
-    <button {...props} type={type} ref={ref} className={cn('hover-action', className)}><HoverContent text={text} /></button>,
-)
-InteractiveHoverButton.displayName = 'InteractiveHoverButton'
 
 // Navigation must remain a native link rather than a button nested in a link.
 export const InteractiveHoverLink = forwardRef<HTMLAnchorElement, InteractiveHoverLinkProps>(
