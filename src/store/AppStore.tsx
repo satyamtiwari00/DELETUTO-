@@ -36,7 +36,7 @@ export interface State {
 
 const initial = (): State => ({
   v: 1,
-  settings: { displayName: '', language: 'en', demoMode: false },
+  settings: { displayName: '', mentorLanguage: 'auto', demoMode: false },
   progress: {},
   chats: {},
 })
@@ -159,6 +159,9 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
     const data = JSON.parse(raw) as Partial<State>
     if (data?.v !== 1 || typeof data.progress !== 'object' || data.progress === null) throw new Error('shape')
     const base = initial()
+    // Older versions wrote language: 'en' for everyone, regardless of preference.
+    const settings = { ...base.settings, ...data.settings }
+    if (!['auto', 'en', 'hi', 'hinglish'].includes(settings.mentorLanguage)) settings.mentorLanguage = 'auto'
     const progress: Record<string, Progress> = {}
     for (const [id, p] of Object.entries(data.progress)) {
       if (p && getChallenge(id) && typeof p.status === 'string') {
@@ -166,7 +169,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
       }
     }
     return {
-      state: { v: 1, settings: { ...base.settings, ...(data.settings ?? {}), language: 'en' }, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
+      state: { v: 1, settings, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
       corrupted: false,
       unavailable: false,
       raw,

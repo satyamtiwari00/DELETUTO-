@@ -13,7 +13,7 @@ See [Brand and release checklist](docs/deletuto.md) for the rollout and compatib
 | Skills | 10 domains, 36 subskills, 25 practical challenges (Beginner, Intermediate, Advanced) in local JSON |
 | Flow | Dashboard → Explore → Skill details (subskill, difficulty) → Challenge details → Workspace → Submission → Evaluation → Revise or Complete → Portfolio |
 | Workspace | Brief, step checklist, deliverables, author-written progressive hints, private notes, embedded AI Mentor |
-| AI Mentor | Chat with history, modes (ask, explain simply, debugging, project guidance), 3-level progressive hints, English, loading, error and retry states, labelled demo mode |
+| AI Mentor | Chat with history, modes (ask, explain simply, debugging, project guidance), 3-level progressive hints, automatic English/Hindi/Hinglish replies with a saved override in Mentor preferences, loading, error and retry states, labelled demo mode |
 | Submission | Project link, written explanation, evidence description, AI-use disclosure, deliverable check, rubric self-assessment, validation, draft autosave |
 | Evaluation | Rule-based check (always available) plus optional AI feedback on the submitted text; transparent rubric, strengths, gaps, suggestions, revision loop with versions |
 | Portfolio | Completed projects, skills practised, evidence, feedback, visibility control, copy as Markdown, print |
@@ -85,7 +85,7 @@ MentorChat → services/mentor ──POST──▶ api/mentor.ts → _lib/mentor
 - **Endpoint:** `POST /api/mentor` (root `api/` folder, Vercel Serverless Function). `GET /api/mentor` returns only `{ "configured": true | false }`.
 - **Provider:** NVIDIA NIM, base URL `https://integrate.api.nvidia.com/v1`, model `nvidia/nemotron-3-ultra-550b-a55b`, called at `{base}/chat/completions` (OpenAI-compatible request format).
 - **Key handling:** read from `process.env.NVIDIA_NIM_API_KEY` on the server. There is no `VITE_` variable, so it cannot enter the browser bundle. The key is never logged or returned. Upstream error bodies are never forwarded to the client. Only the failure kind is logged.
-- **Validation:** Legacy language input is accepted for older clients but normalized to English; mode and hint level are allow-listed. Messages need a valid role and non-empty text, with limits of 16 messages, 4,000 characters each, 16,000 in total, and 64 KB per request. The system prompt is built on the server, so a client cannot override the mentor's rules.
+- **Validation:** Mentor language accepts auto (default), en, hi or hinglish; mode and hint level are allow-listed. Messages need a valid role and non-empty text, with limits of 16 messages, 4,000 characters each, 16,000 in total, and 64 KB per request. The system prompt is built on the server, so a client cannot override the mentor's rules.
 - **Rate limiting:** 20 requests per 5 minutes per client IP, with `Retry-After`. This is **best effort**: serverless instances do not share memory. For hard guarantees add Vercel Firewall rate limiting or a shared store.
 - **Errors:** missing key returns `503 not_configured`. Bad input returns 400. Provider auth, rate limit, timeout and network failures each map to a distinct safe message. Learners see short, actionable messages rather than provider details.
 - **Honest limits:** the model cannot browse, open links or run code, and its prompt says so. Debugging mode asks for the code and error first and never claims to have run anything. Hint levels are enforced by prompt and are guidance, not a hard guarantee.

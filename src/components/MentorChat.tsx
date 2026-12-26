@@ -61,7 +61,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     setError(null)
     try {
       const out = await getMentorProvider(settings.demoMode).send(
-        { mode: useMode, language: 'en', hintLevel: level, history, challenge },
+        { mode: useMode, language: settings.mentorLanguage, hintLevel: level, history, challenge },
         controller.signal,
       )
       if (controller.signal.aborted || abortRef.current !== controller) return
