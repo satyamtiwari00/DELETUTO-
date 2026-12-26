@@ -128,7 +128,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             </p>
             <div className="flex flex-wrap gap-2">
               {starters.map((s) => (
-                <Button key={s.label} size="sm" disabled={!canSend} onClick={() => { setMode(s.mode); send(s.text, s.mode) }}>{s.label}</Button>
+                <Button key={s.label} size="sm" disabled={!canSend} onClick={() => { setMode(s.mode); if (settings.demoMode) send(s.text, s.mode); else setText(s.text) }}>{s.label}</Button>
               ))}
             </div>
           </div>
@@ -209,7 +209,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         </div>
         {!settings.demoMode && (
           <p id={`privacy-${chatKey}`} className="mt-2 text-center text-xs leading-4 text-text-2">
-            AI uses recent chat and task details.{' '}
+            Sending shares recent chat and task details with AI.{' '}
             <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
           </p>
         )}
