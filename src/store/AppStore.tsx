@@ -59,7 +59,6 @@ type Action =
   | { t: 'visibility'; id: string; visibility: Visibility }
   | { t: 'settings'; patch: Partial<Settings> }
   | { t: 'chat'; key: string; messages: ChatMessage[] }
-  | { t: 'reset' }
 
 const now = () => new Date().toISOString()
 
@@ -75,8 +74,6 @@ function reducer(state: State, a: Action): State {
   switch (a.t) {
     case 'replace':
       return a.state
-    case 'reset':
-      return initial()
     case 'start': {
       if (state.progress[a.id] || !getChallenge(a.id)) return state
       const at = now()
@@ -162,6 +159,14 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
     // Older versions wrote language: 'en' for everyone, regardless of preference.
     const settings = { ...base.settings, ...data.settings }
     if (!['auto', 'en', 'hi', 'hinglish'].includes(settings.mentorLanguage)) settings.mentorLanguage = 'auto'
+    if (typeof settings.displayName !== 'string') settings.displayName = ''
+    settings.demoMode = settings.demoMode === true
+    const chats: State['chats'] = {}
+    for (const [key, messages] of Object.entries(data.chats ?? {})) {
+      if (!Array.isArray(messages)) continue
+      chats[key] = messages.filter(m => m && typeof m.id === 'string' &&
+        typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant'))
+    }
     const progress: Record<string, Progress> = {}
     for (const [id, p] of Object.entries(data.progress)) {
       if (p && getChallenge(id) && typeof p.status === 'string') {
@@ -169,7 +174,7 @@ function load(): { state: State; corrupted: boolean; unavailable: boolean; raw: 
       }
     }
     return {
-      state: { v: 1, settings, progress, chats: data.chats && typeof data.chats === 'object' ? data.chats : {} },
+      state: { v: 1, settings, progress, chats },
       corrupted: false,
       unavailable: false,
       raw,
@@ -328,12 +333,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         }
       },
       resetAll: () => {
-        erasedElsewhere.current = false
         clearRecoveries()
+        // Let Settings report failed removal. A pending save must not restore deleted data.
+        localStorage.removeItem(KEY)
+        lastSaved.current = null
+        const next = initial()
+        written.current = latest.current = next
+        setPersisted(next)
+        erasedElsewhere.current = false
         setRecovered([])
         setIssue(null)
-        dispatch({ t: 'reset' })
-        try { localStorage.removeItem(KEY); lastSaved.current = null } catch { /* ignore */ }
+        dispatch({ t: 'replace', state: next })
       },
       restoreWorkspaces: (recovery) => {
         const current = latest.current

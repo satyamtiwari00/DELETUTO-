@@ -54,12 +54,12 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Add passed check to draft").click()
         page.get_by_role("link", name="Open submission draft").click()
         expect(page.get_by_label("Evidence description")).to_have_value(
-            "My chart goes beside this note.\n\nDOLOOP · Data practice check (Transfer)\n"
+            "My chart goes beside this note.\n\nDELETUTO · Data practice check (Transfer)\n"
             "5/5 dataset checks passed in this browser. Checks cover the entered numbers and selection, not the submitted project or written reasoning."
         )
         page.reload()
         expect(page.get_by_label("Evidence description")).to_have_value(
-            "My chart goes beside this note.\n\nDOLOOP · Data practice check (Transfer)\n"
+            "My chart goes beside this note.\n\nDELETUTO · Data practice check (Transfer)\n"
             "5/5 dataset checks passed in this browser. Checks cover the entered numbers and selection, not the submitted project or written reasoning."
         )
         page.get_by_role("textbox", name="Written explanation").fill(

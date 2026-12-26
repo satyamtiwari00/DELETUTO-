@@ -32,7 +32,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
   const latest = useRef(messages)
   latest.current = messages
 
-  const hintsUsed = messages.filter((m) => m.role === 'user' && m.mode === 'hint').length
+  const hintsUsed = messages.filter((m) => m.role === 'assistant' && m.mode === 'hint').length
   const nextHint = Math.min(3, hintsUsed + 1) as 1 | 2 | 3
 
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -89,7 +89,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
   function retry() {
     const lastUser = [...latest.current].reverse().find((m) => m.role === 'user')
     if (!lastUser || loading || !canSend) return
-    const level = Math.max(1, Math.min(3, hintsUsed)) as 1 | 2 | 3
+    const level = lastUser.mode === 'hint' ? nextHint : Math.max(1, Math.min(3, hintsUsed)) as 1 | 2 | 3
     void run(latest.current, lastUser.mode ?? 'ask', level)
   }
 
@@ -160,7 +160,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
               {error.code === 'login_required' && <Link className="inline-flex min-h-9 items-center px-2 font-medium text-accent underline" to={challenge ? '/account?workspace=' + encodeURIComponent(challenge.id) : '/account'}>Sign in</Link>}
-              {(error.code === 'login_required' || error.code === 'account_restricted' || error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota') && (
+              {(error.code === 'login_required' || error.code === 'account_restricted' || error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota' || error.code === 'rate_limited') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}
             </div>

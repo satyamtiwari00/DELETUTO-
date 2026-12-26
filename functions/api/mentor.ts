@@ -209,7 +209,11 @@ async function serve({ request, env }: Context) {
     }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
-    if (request.method === 'POST' && (env.MENTOR_LIMITS || env.VITE_DOLOOP_SUPABASE_URL || new URL(request.url).hostname.endsWith('.pages.dev'))) {
+    // Apply the same access and quota requirements on Pages and custom domains.
+    if (request.method === 'GET' && (!env.MENTOR_LIMITS || !env.VITE_DOLOOP_SUPABASE_URL || !env.VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY)) {
+      return Response.json({ configured: false }, { headers })
+    }
+    if (request.method === 'POST') {
       try {
         if (!env.MENTOR_LIMITS || !request.headers.get('CF-Connecting-IP')) throw new Error('Missing limiter')
         const wait = await reserveSlot(env.MENTOR_LIMITS, request.headers.get('CF-Connecting-IP') || 'unknown')
@@ -225,12 +229,13 @@ async function serve({ request, env }: Context) {
     const db = env.MENTOR_LIMITS
     const result = await handleMentor({
       provider,
-      reserve: db ? async () => {
+      reserve: async () => {
+        if (!db) return {status: 503, body: {error: 'unavailable', message: 'Please retry in a minute.'}}
         const learner = await verifyLearner(request, env)
         if ('status' in learner) return learner
         try { return await reserveDay(db, request.headers.get('CF-Connecting-IP') || 'unknown', env, Date.now(), learner.id) }
         catch { return {status: 503, body: {error: 'unavailable', message: 'Please retry in a minute.'}} }
-      } : undefined,
+      },
       method: request.method,
       body,
       ip: request.headers.get('CF-Connecting-IP') ?? 'unknown',

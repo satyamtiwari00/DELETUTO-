@@ -72,7 +72,10 @@ with sync_playwright() as p:
         page.goto(BASE + "/settings#your-data")
         page.get_by_role("button", name="Delete browser data").click()
         page.get_by_role("dialog").get_by_role("button", name="Delete everything").click()
-        expect(page.get_by_text("All data deleted")).to_be_visible()
+        expect(page.get_by_text("Browser data deleted")).to_be_visible()
+        page.reload()
+        expect(page.get_by_role("button", name="Delete browser data")).to_be_visible()
+        assert page.evaluate("localStorage.getItem('doloop:v1')") is None
         count = page.evaluate("""() => new Promise((resolve, reject) => {
           const r = indexedDB.open('doloop-evidence', 1);
           r.onerror = reject;

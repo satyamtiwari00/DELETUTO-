@@ -1,5 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { authEnv, d1, signedIn } from './mentorFixtures'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { onRequest } from '../functions/api/mentor'
+
+beforeEach(() => { signedIn() })
+afterEach(() => vi.unstubAllGlobals())
 
 const url = 'https://doloop.example.test/api/mentor'
 
@@ -32,13 +36,21 @@ describe('Cloudflare Mentor adapter', () => {
 
 describe('Workers AI provider', () => {
   const chat = (body = JSON.stringify({ mode: 'hint', messages: [{ role: 'user', content: 'How do I start this layout?' }] })) =>
-    new Request(url, { method: 'POST', body, headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': 'worker-test' } })
+    new Request(url, { method: 'POST', body, headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': 'worker-test', Authorization: 'Bearer fixture.token.signature.test' } })
+
+  it('keeps the mentor unavailable on an incompletely configured custom domain', async () => {
+    const run = vi.fn()
+    const env = { AI: { run } }
+    expect(await (await onRequest({ request: new Request(url), env })).json()).toEqual({ configured: false })
+    expect((await onRequest({ request: chat(), env })).status).toBe(503)
+    expect(run).not.toHaveBeenCalled()
+  })
 
   it('reports binding without inference and generates a bounded English mentor reply', async () => {
     const run = vi.fn().mockResolvedValueOnce({ response: '{"allow":true}' })
       .mockResolvedValueOnce({ response: 'Start with the main heading.' })
       .mockResolvedValueOnce({ response: '{"allow":true}' })
-    const env = { AI: { run } }
+    const env = { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } }
     expect(await (await onRequest({ request: new Request(url), env })).json()).toEqual({ configured: true })
     expect(run).not.toHaveBeenCalled()
     const res = await onRequest({ request: chat(), env })
@@ -56,26 +68,26 @@ describe('Workers AI provider', () => {
   it('refuses POSTs from another website before inference', async () => {
     const run = vi.fn()
     const request = new Request(url, { method: 'POST', body: '{}', headers: { Origin: 'https://evil.example' } })
-    expect((await onRequest({ request, env: { AI: { run } } })).status).toBe(403)
+    expect((await onRequest({ request, env: { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } } })).status).toBe(403)
     expect(run).not.toHaveBeenCalled()
   })
 
   it('validates before inference', async () => {
     const run = vi.fn()
-    expect((await onRequest({ request: chat('{}'), env: { AI: { run } } })).status).toBe(400)
+    expect((await onRequest({ request: chat('{}'), env: { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } } })).status).toBe(400)
     expect(run).not.toHaveBeenCalled()
   })
 
   it('reports exhausted allowance without leaking the upstream error', async () => {
     const run = vi.fn().mockRejectedValue(new Error('3036: PRIVATE details'))
-    const res = await onRequest({ request: chat(), env: { AI: { run } } })
+    const res = await onRequest({ request: chat(), env: { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } } })
     expect(res.status).toBe(429)
     expect(await res.json()).toEqual({ error: 'daily_quota', message: expect.stringContaining('demo mode') })
   })
 
   it('keeps capacity limits and empty results distinct', async () => {
     const run = vi.fn().mockRejectedValueOnce({ status: 429 }).mockResolvedValueOnce({ response: '   ' })
-    const env = { AI: { run } }
+    const env = { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } }
     expect(await (await onRequest({ request: chat(), env })).json()).toMatchObject({ error: 'upstream_rate_limited' })
     expect(await (await onRequest({ request: chat(), env })).json()).toMatchObject({ error: 'upstream_bad_reply' })
   })
@@ -88,10 +100,10 @@ it('accepts structured review objects and keeps malformed decisions closed', asy
       .mockResolvedValueOnce({ choices: [{ message: { content: 'Try padding.' } }] })
       .mockResolvedValueOnce({ response: { allow: true } })
     const request = new Request(url, {
-      method: 'POST', headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json' },
+      method: 'POST', headers: { Origin: new URL(url).origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': 'worker-test', Authorization: 'Bearer fixture.token.signature.test' },
       body: JSON.stringify({ mode: 'hint', messages: [{ role: 'user', content: 'Explain padding' }] }),
     })
-    const res = await onRequest({ request, env: { AI: { run } } })
+    const res = await onRequest({ request, env: { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } } })
     expect(run.mock.calls[0][1].response_format.json_schema.required).toEqual(['allow'])
     expect(res.status).toBe(allow === true ? 200 : 502)
   }

@@ -87,6 +87,7 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Start challenge").click()
         expect(page.get_by_role("heading",level=1)).to_contain_text("room booking recommendation")
         expect(page).to_have_url(BASE + "/workspace/club-room-decision-memo")
+        expect(page.get_by_role("button", name="Submit project")).to_be_visible()
         if width<900:opener.click()
         page.get_by_role("button",name="Search DELETUTO").filter(visible=True).click()
         dialog = page.get_by_role("dialog",name="Search DELETUTO")

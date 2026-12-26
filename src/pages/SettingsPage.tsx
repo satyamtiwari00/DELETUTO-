@@ -148,7 +148,7 @@ export default function SettingsPage() {
           <h2 id="your-data" tabIndex={-1} className="mb-1 scroll-mt-20 text-base">Data controls &amp; privacy</h2>
           <p className="mb-4 text-sm text-text-2">Signing in does not copy your work. Use Workspace draft sync in a challenge workspace to copy notes, checked steps and HTML/CSS between this browser and your account. Other records stay here.</p>
           <p className="mb-4 text-sm text-text-2">Clearing this browser’s site data removes those local copies. This export includes workspace history and evidence text, but not separate pilot or Learning Path progress or attached files. Download those separately where available.</p>
-          {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Evidence files could not be deleted. Your other data was not removed.</p>}
+          {deleteError && <p role="alert" className="mb-4 text-sm text-bad">Some browser data could not be deleted. Check browser storage permissions and try again.</p>}
           <div className="flex flex-wrap gap-3">
             <Button onClick={download}>Export data (JSON)</Button>
             <Button variant="danger" disabled={deleting} onClick={() => { setDeleteError(false); setConfirm(true) }}>Delete browser data</Button>
