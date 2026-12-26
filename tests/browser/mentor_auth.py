@@ -19,9 +19,10 @@ with sync_playwright() as p:
         page.route("**/api/mentor",mentor)
         page.goto(BASE+"/mentor")
         page.get_by_role("textbox",name="Message to the mentor").fill("How do I fix this grid?")
-        expect(page.get_by_role("button",name="Send",exact=True)).to_be_disabled()
-        page.get_by_role("button", name="Allow AI coaching", exact=True).click()
-        page.get_by_role("button",name="Send",exact=True).click()
+        page.get_by_role("textbox",name="Message to the mentor").press("Enter")
+        assert posts == []
+
+        page.get_by_role("button", name="Send and allow AI coaching", exact=True).click()
         expect(page.get_by_role("alert")).to_contain_text("Sign in with Google")
         expect(page.get_by_role("link",name="Sign in",exact=True).last).to_be_visible()
         assert posts==[None],posts
@@ -30,9 +31,9 @@ with sync_playwright() as p:
         session={"access_token":token,"refresh_token":"mock","token_type":"bearer","expires_at":expiry,"user":{"id":USER,"email":"learner@example.test"}}
         page.evaluate("(s) => localStorage.setItem('sb-doloop-landing-test-auth-token',JSON.stringify(s))",session)
         page.reload()
-        page.get_by_role("button", name="Allow AI coaching", exact=True).click()
+
         page.get_by_role("textbox",name="Message to the mentor").fill("How do I make a flexible grid?")
-        page.get_by_role("button",name="Send",exact=True).click()
+        page.get_by_role("button", name="Send and allow AI coaching", exact=True).click()
         expect(page.get_by_text("Use a flexible grid.",exact=True)).to_be_visible()
         assert posts[-1]=="Bearer "+token
         ctx.close()
