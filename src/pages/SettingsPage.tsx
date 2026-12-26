@@ -127,6 +127,17 @@ export default function SettingsPage() {
 
         {activeSection === 'mentor-preferences' && <Card className="p-4 sm:p-6" as="section">
           <h2 id="mentor-preferences" tabIndex={-1} className="mb-3 scroll-mt-20 text-base">Mentor preferences</h2>
+          <label className="mb-4 block">
+            <span className="block text-text">Mentor language</span>
+            <select className="field my-1" aria-label="Mentor language" value={settings.mentorLanguage}
+              onChange={e => updateSettings({ mentorLanguage: e.target.value as typeof settings.mentorLanguage })}>
+              <option value="auto">Auto (match my message)</option>
+              <option value="en">English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="hinglish">Hinglish</option>
+            </select>
+            <span className="block text-sm text-text-2">Applies to live chat, hints and AI feedback. Demo replies stay in English.</span>
+          </label>
           <label className="flex cursor-pointer gap-3">
             <input type="checkbox" className="mt-1 size-4 accent-accent" checked={settings.demoMode} onChange={(e) => updateSettings({ demoMode: e.target.checked })} />
             <span><span className="block text-text">Demo mode</span><span className="block text-sm text-text-2">Replies come from fixed local guidance, not an AI model, and are labelled as demo.</span></span>

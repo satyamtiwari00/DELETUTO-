@@ -32,7 +32,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
   const latest = useRef(messages)
   latest.current = messages
 
-  const hintsUsed = messages.filter((m) => m.role === 'user' && m.mode === 'hint').length
+  const hintsUsed = messages.filter((m) => m.role === 'assistant' && m.mode === 'hint').length
   const nextHint = Math.min(3, hintsUsed + 1) as 1 | 2 | 3
 
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -42,8 +42,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     window.addEventListener('offline', change)
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
   }, [])
-  const [allowedChat, setAllowedChat] = useState<string | null>(null)
-  const canSend = settings.demoMode || (online && allowedChat === chatKey)
+  const canSend = settings.demoMode || online
   function stop() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -61,7 +60,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     setError(null)
     try {
       const out = await getMentorProvider(settings.demoMode).send(
-        { mode: useMode, language: 'en', hintLevel: level, history, challenge },
+        { mode: useMode, language: settings.mentorLanguage, hintLevel: level, history, challenge },
         controller.signal,
       )
       if (controller.signal.aborted || abortRef.current !== controller) return
@@ -89,7 +88,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
   function retry() {
     const lastUser = [...latest.current].reverse().find((m) => m.role === 'user')
     if (!lastUser || loading || !canSend) return
-    const level = Math.max(1, Math.min(3, hintsUsed)) as 1 | 2 | 3
+    const level = lastUser.mode === 'hint' ? nextHint : Math.max(1, Math.min(3, hintsUsed)) as 1 | 2 | 3
     void run(latest.current, lastUser.mode ?? 'ask', level)
   }
 
@@ -160,7 +159,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
               {error.code === 'login_required' && <Link className="inline-flex min-h-9 items-center px-2 font-medium text-accent underline" to={challenge ? '/account?workspace=' + encodeURIComponent(challenge.id) : '/account'}>Sign in</Link>}
-              {(error.code === 'login_required' || error.code === 'account_restricted' || error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota') && (
+              {(error.code === 'login_required' || error.code === 'account_restricted' || error.code === 'not_configured' || error.code === 'unavailable' || error.code === 'daily_quota' || error.code === 'rate_limited') && (
                 <Button size="sm" variant="primary" onClick={() => { updateSettings({ demoMode: true }); setError(null) }}>Switch to demo mode</Button>
               )}
             </div>
@@ -172,13 +171,10 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         className="mentor-form p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
-        {!settings.demoMode && <label className="mentor-consent mb-2 block text-xs text-text-2">
-          <input type="checkbox" checked={allowedChat === chatKey} onChange={e => setAllowedChat(e.target.checked ? chatKey : null)} /> Allow the AI service to process up to six recent messages and challenge text for coaching and safety checks when I send in this chat. Leave out secrets and personal details. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
-        </label>}
         <div className="mentor-composer">
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
-          id={`msg-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
+          id={`msg-${chatKey}`} aria-describedby={settings.demoMode ? undefined : `privacy-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
           placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Type your message here…'}
@@ -211,6 +207,12 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
           </div>
         </div>
         </div>
+        {!settings.demoMode && (
+          <p id={`privacy-${chatKey}`} className="mt-2 text-center text-xs leading-4 text-text-2">
+            AI uses recent chat and task details.{' '}
+            <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
+          </p>
+        )}
       </form>
 
       <ConfirmDialog

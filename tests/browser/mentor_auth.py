@@ -1,4 +1,4 @@
-"""Verify consent and authenticated transport with a synthetic session; no real user data."""
+"""Verify privacy notice and authenticated transport with a synthetic session; no real user data."""
 import base64, json, os, time
 from playwright.sync_api import sync_playwright, expect
 BASE = os.getenv("DOLOOP_TEST_URL", "http://127.0.0.1:4173")
@@ -19,8 +19,12 @@ with sync_playwright() as p:
         page.route("**/api/mentor",mentor)
         page.goto(BASE+"/mentor")
         page.get_by_role("textbox",name="Message to the mentor").fill("How do I fix this grid?")
-        expect(page.get_by_role("button",name="Send",exact=True)).to_be_disabled()
-        page.get_by_role("checkbox",name="Allow the AI service",exact=False).check()
+        expect(page.get_by_role("button",name="Send",exact=True)).to_be_enabled()
+        expect(page.locator(".mentor-form input[type=checkbox]")).to_have_count(0)
+        notice = page.locator(".mentor-form a[href='/privacy']")
+        expect(notice).to_be_visible()
+        assert notice.bounding_box()["y"] > page.locator(".mentor-composer").bounding_box()["y"]
+        assert posts == []
         page.get_by_role("button",name="Send",exact=True).click()
         expect(page.get_by_role("alert")).to_contain_text("Sign in with Google")
         expect(page.get_by_role("link",name="Sign in",exact=True).last).to_be_visible()
@@ -30,11 +34,10 @@ with sync_playwright() as p:
         session={"access_token":token,"refresh_token":"mock","token_type":"bearer","expires_at":expiry,"user":{"id":USER,"email":"learner@example.test"}}
         page.evaluate("(s) => localStorage.setItem('sb-doloop-landing-test-auth-token',JSON.stringify(s))",session)
         page.reload()
-        page.get_by_role("checkbox",name="Allow the AI service",exact=False).check()
         page.get_by_role("textbox",name="Message to the mentor").fill("How do I make a flexible grid?")
         page.get_by_role("button",name="Send",exact=True).click()
         expect(page.get_by_text("Use a flexible grid.",exact=True)).to_be_visible()
         assert posts[-1]=="Bearer "+token
         ctx.close()
     b.close()
-    print("Mentor consent, sign-in recovery and token transport verified at 390 and 1440 (mock session).")
+    print("Mentor privacy notice, sign-in recovery and token transport verified at 390 and 1440 (mock session).")

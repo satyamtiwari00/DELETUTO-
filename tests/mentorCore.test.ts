@@ -40,8 +40,8 @@ describe('buildSystemPrompt', () => {
   const base = validateRequest({ ...okBody, language: 'hinglish', mode: 'hint', hintLevel: 2 }) as { ok: true; value: MentorRequest }
   it('includes language, hint level and honesty rules', () => {
     const p = buildSystemPrompt(base.value)
-    expect(base.value.language).toBe('en')
-    expect(p).toMatch(/Reply in simple English only/)
+    expect(base.value.language).toBe('hinglish')
+    expect(p).toMatch(/Hinglish using Roman script/)
     expect(p).toMatch(/hint level for this challenge: 2 of 3/i)
     expect(p).toMatch(/cannot browse the internet/i)
   })
@@ -81,6 +81,22 @@ describe('handleMentor', () => {
     expect(sent.model).toBe('nvidia/nemotron-3-ultra-550b-a55b')
     expect(JSON.stringify(sent)).not.toContain('test-key')
     expect(sent.messages[0].role).toBe('system')
+  })
+  it.each([
+    [undefined, 'लूप क्या है?', 'Devanagari for Hindi', 'लूप किसी काम को दोहराता है।'],
+    ['auto', 'Loop kaise kaam karta hai?', 'Hinglish or Romanized Hindi', 'Loop ek kaam repeat karta hai.'],
+    ['hi', 'Explain loops', 'Hindi using Devanagari', 'लूप से एक काम बार-बार कर सकते हैं।'],
+    ['hinglish', 'Explain loops', 'Hinglish using Roman script', 'Loop se code repeat hota hai.'],
+    ['en', 'लूप क्या है?', 'Reply in simple English', 'A loop repeats an action.'],
+  ])('passes %s language guidance and preserves replies for %s', async (language, question, instruction, answer) => {
+    const fetchImpl = reply(answer)
+    const body = { ...okBody, language, messages: [...okBody.messages,
+      { role: 'assistant', content: 'A variable stores a value.' }, { role: 'user', content: question }] }
+    const result = await handleMentor({ method: 'POST', body, ip: 'language', env, fetchImpl, limiter: createRateLimiter() })
+    expect(result.body.reply).toBe(answer)
+    const generation = JSON.parse(String(fetchImpl.mock.calls[1][1]?.body))
+    expect(generation.messages[0].content).toContain(instruction)
+    expect(generation.messages[1].content).toContain(question)
   })
   it('strips think blocks from replies', async () => {
     const r = await handleMentor({ method: 'POST', body: okBody, ip: '5', env, fetchImpl: reply('<think>hidden</think>Answer'), limiter: createRateLimiter() })
@@ -123,5 +139,31 @@ describe('handleMentor', () => {
     const p = createNimProvider({ ...env, NVIDIA_NIM_BASE_URL: 'https://other.example/v1' }, fetchImpl)
     await expect(p.complete({ messages: [], maxTokens: 10, temperature: 0, signal: new AbortController().signal })).rejects.toThrow()
     expect(fetchImpl).not.toHaveBeenCalled()
+  })
+})
+
+describe('Coding capability questions', () => {
+  const ask = (content: string, language = 'auto', reserve = vi.fn(), fetchImpl = reply('Generated example')) =>
+    handleMentor({ method: 'POST', ip: 'faq', env, limiter: createRateLimiter(), reserve, fetchImpl,
+      body: { ...okBody, language, messages: [{ role: 'assistant', content: 'What are you interested in working on?' }, { role: 'user', content }] } })
+  it.each([
+    ['Kya tum code likh sakte ho', 'auto', 'Haan'],
+    ['क्या आप कोड लिख सकते हैं?', 'auto', 'हाँ'],
+    ['Can you write code?', 'auto', 'Yes'],
+    ['Kya tum code likh sakte ho?', 'hi', 'हाँ'],
+  ])('answers %s in %s after access checks', async (question, language, start) => {
+    const reserve = vi.fn()
+    const model = reply('unused')
+    const result = await ask(question, language, reserve, model)
+    expect(reserve).toHaveBeenCalledOnce()
+    expect(result.status).toBe(200)
+    expect(result.body.reply).toMatch(new RegExp('^' + start))
+    expect(model).not.toHaveBeenCalled()
+  })
+  it('preserves login checks and reviews ordinary requests', async () => {
+    expect((await ask('Can you code?', 'auto', vi.fn(async () => ({status: 401, body: {error: 'login_required'}})))).status).toBe(401)
+    const model = reply('Generated example')
+    await ask('Can you write code for a calculator?', 'auto', vi.fn(), model)
+    expect(model).toHaveBeenCalledTimes(3)
   })
 })

@@ -1,4 +1,4 @@
-"""Verify the English-only UI and legacy language migration in a real browser."""
+"""Verify the English UI and live Mentor language preferences in a real browser."""
 import os
 from playwright.sync_api import expect, sync_playwright
 
@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.add_init_script("""if (!sessionStorage.getItem('english:seeded')) {
       localStorage.setItem('doloop:v1', JSON.stringify({
-        v: 1, settings: {language:'hinglish', displayName:'Old profile', demoMode:false},
+        v: 1, settings: {language:'en', displayName:'Old profile', demoMode:false},
         progress: {}, chats:{general:[{id:'old', role:'user', content:'मेरे पुराने नोट', at:'2026-01-01T00:00:00Z'}]}
       }));
       sessionStorage.setItem('english:seeded','true');
@@ -28,15 +28,26 @@ with sync_playwright() as p:
         captured.append(request.post_data_json)
         return route.fulfill(status=200, json={"reply":"Start with one small step.","model":"test"})
     page.route("**/api/mentor", mentor)
-    page.goto(base + "/mentor")
-    expect(page.get_by_role("combobox", name="Language")).to_have_count(0)
-    page.get_by_placeholder("Type your question.", exact=False).fill("Explain variables.")
-    page.get_by_role("button", name="Send", exact=True).click()
-    expect(page.get_by_text("Start with one small step.", exact=True)).to_be_visible()
-    assert captured[-1]["language"] == "en"
-    page.wait_for_function("JSON.parse(localStorage.getItem('doloop:v1')).settings.language === 'en'")
+    for count, (language, question) in enumerate([
+        ("auto", "वेरिएबल क्या है?"),
+        ("hi", "Explain variables."),
+        ("hinglish", "Loop kaise kaam karta hai?"),
+        ("en", "Explain loops."),
+    ], start=1):
+        page.goto(base + "/settings#mentor-preferences")
+        preference = page.get_by_label("Mentor language")
+        if language == "auto":
+            expect(preference).to_have_value("auto")
+        else:
+            preference.select_option(language)
+            page.wait_for_function("lang => JSON.parse(localStorage.getItem('doloop:v1')).settings.mentorLanguage === lang", arg=language)
+        page.goto(base + "/mentor")
+        page.get_by_role("textbox", name="Message to the mentor").fill(question)
+        page.get_by_role("button", name="Send", exact=True).click()
+        expect(page.get_by_text("Start with one small step.", exact=True)).to_have_count(count)
+        assert captured[-1]["language"] == language
+        assert captured[-1]["messages"][-1]["content"] == question
     app_data = page.evaluate("JSON.parse(localStorage.getItem('doloop:v1'))")
-    assert app_data["settings"]["language"] == "en"
     assert app_data["chats"]["general"][0]["content"] == "मेरे पुराने नोट"
     browser.close()
-    print("English-only UI, mentor payload, and legacy data retention passed.")
+    print("English UI, Mentor language preferences and legacy data retention passed.")

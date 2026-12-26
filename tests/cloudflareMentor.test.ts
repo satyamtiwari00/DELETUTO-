@@ -46,7 +46,7 @@ describe('Workers AI provider', () => {
     expect(await res.json()).toMatchObject({ reply: 'Start with the main heading.' })
     expect(run).toHaveBeenCalledWith(expect.stringContaining('@cf/'), {
       messages: [
-        { role: 'system', content: expect.stringContaining('Reply in simple English only') },
+        { role: 'system', content: expect.stringContaining('match the latest learner question') },
         { role: 'user', content: expect.stringContaining('How do I start this layout?') },
       ],
       max_tokens: 300, temperature: 0.4, stream: false,

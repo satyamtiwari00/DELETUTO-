@@ -46,7 +46,7 @@ export interface Challenge {
 
 export type Status = 'in_progress' | 'submitted' | 'revision' | 'completed'
 export type Visibility = 'private' | 'portfolio'
-export type Language = 'en'
+export type Language = import('../api/_lib/mentorCore').Lang
 export type MentorMode = 'ask' | 'simple' | 'debug' | 'guide' | 'hint'
 
 export interface AiUseDisclosure {
@@ -134,6 +134,6 @@ export interface ChatMessage {
 
 export interface Settings {
   displayName: string
-  language: Language
+  mentorLanguage: Language
   demoMode: boolean
 }
