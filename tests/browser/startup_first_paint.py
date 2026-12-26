@@ -50,6 +50,37 @@ with sync_playwright() as p:
             print("First paint matches interactive landing", width, theme, flush=True)
             ctx.close()
 
+    # Keep the practice catalog and saved work off the initial landing path.
+    ctx = browser.new_context(ignore_https_errors=BASE.startswith("https://"))
+    page = ctx.new_page()
+    page.add_init_script("""
+        const read = Storage.prototype.getItem;
+        window.workspaceReads = 0;
+        Storage.prototype.getItem = function (key) {
+            if (key === 'doloop:v1') window.workspaceReads++;
+            return read.call(this, key);
+        };
+    """)
+    page.goto(BASE + "/")
+    expect(page.locator(".startup-home")).to_have_count(0)
+    assert page.evaluate("window.workspaceReads") == 0
+    initial_js = page.evaluate("""performance.getEntriesByType('resource')
+        .filter(entry => new URL(entry.name).pathname.endsWith('.js'))
+        .reduce((bytes, entry) => bytes + entry.decodedBodySize, 0)""")
+    assert 0 < initial_js < 300_000, initial_js
+    start = page.get_by_role("link", name="Start practicing", exact=True)
+    start.click()
+    navigation = page.get_by_role("navigation", name="Main", exact=True)
+    expect(navigation).to_be_visible()
+    reads = page.evaluate("window.workspaceReads")
+    assert reads > 0
+    page.go_back()
+    expect(start).to_be_visible()
+    page.go_forward()
+    expect(navigation).to_be_visible()
+    assert page.evaluate("window.workspaceReads") == reads
+    ctx.close()
+
     # HTML-only access still has real, visible public descriptions and links.
     ctx = browser.new_context(java_script_enabled=False, viewport={"width":390,"height":900},ignore_https_errors=BASE.startswith("https://"))
     page = ctx.new_page()

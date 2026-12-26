@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue, type SpringOptions } from 'framer-motion'
+import { useMotionValueEvent, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue, type SpringOptions } from 'framer-motion'
 import { createContext, useContext, useRef, type ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import './dock.css'
@@ -18,7 +18,6 @@ type DockContextValue = {
   spring: SpringOptions
 }
 const DockContext = createContext<DockContextValue | null>(null)
-const ItemContext = createContext<MotionValue<number> | null>(null)
 
 // @ibelick Dock: the tiles themselves expand from 44px to 80px, adjacent
 // tiles follow the spring, and the row remains anchored at the bottom.
@@ -52,16 +51,14 @@ export function DockItem({ children, className }: { children: ReactNode; classNa
   })
   const widthTarget = useTransform(distance, [0, dock.distance], [dock.magnification, 44])
   const width = useSpring(widthTarget, dock.spring)
-  return <motion.div ref={node} style={{ width, height: width }} className={cn('deletuto-dock-item', className)}>
-    <ItemContext.Provider value={width}>{children}</ItemContext.Provider>
-  </motion.div>
+  useMotionValueEvent(width, 'change', size => {
+    node.current?.style.setProperty('--tile-size', size + 'px')
+  })
+  return <div ref={node} className={cn('deletuto-dock-item', className)}>{children}</div>
 }
 
 export function DockIcon({ children, className }: { children: ReactNode; className?: string }) {
-  const width = useContext(ItemContext)
-  if (!width) throw new Error('DockIcon must be used inside DockItem')
-  const iconWidth = useTransform(width, value => value * .52)
-  return <motion.span style={{ width: iconWidth, height: iconWidth }} className={cn('deletuto-dock-icon', className)} aria-hidden="true">{children}</motion.span>
+  return <span className={cn('deletuto-dock-icon', className)} aria-hidden="true">{children}</span>
 }
 
 export function DockLabel({ children, className }: { children: ReactNode; className?: string }) {

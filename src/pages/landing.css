@@ -508,7 +508,7 @@
   padding-inline:clamp(4px,1.2vw,14px);
 }
 .land-preview-device{
-  --hardware-photo:url('/media/laptop-hardware-reference.png');
+  --hardware-photo:url('../assets/laptop-hardware.webp');
   perspective:1600px;
   perspective-origin:50% 50%;
 }

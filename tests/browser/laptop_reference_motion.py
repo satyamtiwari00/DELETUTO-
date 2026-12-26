@@ -35,7 +35,7 @@ with sync_playwright() as p:
    expect(page.locator('.land-preview-after')).to_contain_text('Example fix: return focus')
    # Both photo apertures must render from a locally delivered image. Verify
    # that the HTML screen and check remain inside the lid, with no gap at hinge.
-   assert page.evaluate("""async()=>{const im=new Image;im.src='/media/laptop-hardware-reference.png';await im.decode();return im.naturalWidth===1280}""")
+   assert page.evaluate("""async()=>{const im=new Image;im.src=getComputedStyle(document.querySelector('.land-preview-lid'),'::before').backgroundImage.split('"')[1];await im.decode();return im.naturalWidth===1280}""")
    geom=figure.evaluate("""el=>{const rect=s=>el.querySelector(s).getBoundingClientRect();const l=rect('.land-preview-lid'),s=rect('.land-preview-screen'),d=rect('.land-preview-deck'),check=rect('.land-preview-after .land-preview-check');return {inside:s.left>=l.left&&s.right<=l.right&&s.top>=l.top&&s.bottom<=l.bottom,joined:Math.abs(l.bottom-d.top)<6,base:d.width>l.width,check:check.bottom<=s.bottom+1}}""")
    assert all(geom.values()),(w,theme,geom)
    page.screenshot(path=str(OUT/f'{w}-{theme}-revised.png'))
