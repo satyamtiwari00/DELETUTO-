@@ -34,13 +34,11 @@ with sync_playwright() as p:
         expect(page.get_by_role("heading", name="AI Mentor", exact=True)).to_be_visible()
         expect(page.get_by_role("navigation", name="Main", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-        page.get_by_role("textbox", name="Message to the mentor").fill("Not yet authorized")
-        expect(page.get_by_role("button", name="Send", exact=True)).to_be_disabled()
-        assert requests == []
-        page.get_by_role("button", name="Allow AI coaching", exact=True).click()
-        expect(page.get_by_role("button", name="Withdraw permission", exact=True)).to_be_visible()
         page.get_by_role("textbox", name="Message to the mentor").fill("Where do I begin?")
-        page.get_by_role("button", name="Send", exact=True).click()
+        page.get_by_role("textbox", name="Message to the mentor").press("Enter")
+        assert requests == []
+        page.get_by_role("button", name="Send and allow AI coaching", exact=True).click()
+        expect(page.get_by_role("button", name="Withdraw permission", exact=True)).to_be_visible()
         error = page.get_by_role("alert")
         expect(error).to_contain_text("The mentor is temporarily unavailable.")
         expect(page.get_by_text("PRIVATE_TEST_KEY", exact=False)).to_have_count(0)
