@@ -155,7 +155,9 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         {error && (
           <div role="alert" className="rounded-card border border-[rgba(239,107,107,0.35)] bg-[rgba(239,107,107,0.06)] p-4 text-sm">
             <p className="font-medium text-text">The mentor could not answer</p>
-            <p className="mt-1 text-text-2">{mentorFeedbackMessage(error.code)}</p>
+            <p className="mt-1 text-text-2">{error.code === 'rate_limited' && error.retryAfter
+              ? `Too many requests. Try again in ${error.retryAfter} seconds or switch to demo mode.`
+              : mentorFeedbackMessage(error.code)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" disabled={!canSend} onClick={retry}><RotateCcw size={14} aria-hidden /> Retry</Button>
               {error.code === 'login_required' && <Link className="inline-flex min-h-9 items-center px-2 font-medium text-accent underline" to={challenge ? '/account?workspace=' + encodeURIComponent(challenge.id) : '/account'}>Sign in</Link>}

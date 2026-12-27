@@ -36,22 +36,50 @@ export function clientKey(ip: string) {
 // window_id is stored in five-minute units so one cleanup rule covers hourly and daily rows.
 const UNIT_MS = 5 * 60_000
 
+async function digestKey(label: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(label))
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+}
+
+// Store the instant the bucket will be full again in hits, using a distinct
+// namespace from counters. Each token spent adds one refill interval. Idle
+// time pays down the debt continuously, including across hour/day boundaries.
+export async function takeToken(db: LimitDatabase, scope: 'account' | 'network', identity: string, now = Date.now()) {
+  const capacity = scope === 'account' ? 3 : 30
+  const interval = scope === 'account' ? 20_000 : 1000
+  const key = await digestKey('token:v1:' + scope + ':' + identity)
+  const allowance = (capacity - 1) * interval
+  const expiry = Math.ceil((now + capacity * interval) / UNIT_MS)
+  // The predicate and debit are a single write across all Pages instances.
+  const granted = await db.prepare(`INSERT INTO mentor_limits(bucket,window_id,hits) VALUES(?,?,?)
+    ON CONFLICT(bucket) DO UPDATE SET hits=max(hits,?)+?,window_id=excluded.window_id
+    WHERE hits <= ? RETURNING hits`)
+    .bind(key, expiry, now + interval, now, interval, now + allowance).first()
+  if (granted) return 0
+  // Only used for Retry-After. This read cannot authorize a request.
+  const row = await db.prepare('SELECT hits FROM mentor_limits WHERE bucket=?').bind(key).first() as { hits: number } | null
+  return row ? Math.max(1, Math.ceil((row.hits - allowance - now) / 1000)) : 1
+}
+
 async function takeSlot(db: LimitDatabase, label: string, windowId: number, max: number) {
   if (max < 1) return false // 0 switches the live mentor off.
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(label))
-  const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+  const key = await digestKey(label)
   return Boolean(await db.prepare(`INSERT INTO mentor_limits(bucket,window_id,hits) VALUES(?,?,1)
     ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits < ?
     RETURNING hits`).bind(key, windowId, max).first())
 }
 
-// Each POST takes one atomic slot shared across Pages instances.
+// Preserve the hourly ceiling independently for each verified learner.
 // The time component prevents linking the same bucket across windows.
-export async function reserveSlot(db: LimitDatabase, ip: string, now = Date.now()) {
+export async function reserveSlot(db: LimitDatabase, ip: string, now = Date.now(), accountId?: string) {
   const hour = Math.floor(now / LIMITS.rateWindowMs)
-  await db.prepare('DELETE FROM mentor_limits WHERE window_id < ?').bind((hour - 1) * 12).run()
-  const ok = await takeSlot(db, hour + ':' + clientKey(ip), hour * 12, LIMITS.rateMax)
+  if (!accountId) await cleanup(db, now)
+  const ok = await takeSlot(db, hour + ':' + (accountId ? 'account:' + accountId : clientKey(ip)), hour * 12, LIMITS.rateMax)
   return ok ? 0 : Math.ceil(((hour + 1) * LIMITS.rateWindowMs - now) / 1000)
+}
+
+async function cleanup(db: LimitDatabase, now: number) {
+  await db.prepare('DELETE FROM mentor_limits WHERE window_id < ?').bind((Math.floor(now / LIMITS.rateWindowMs) - 1) * 12).run()
 }
 
 export const DAILY = { perClient: 40, perAccount: 30, total: 300 }
@@ -64,7 +92,7 @@ export async function reserveDay(db: LimitDatabase, ip: string, env: { MENTOR_IP
   const end = (day + 1) * 86_400_000
   const windowId = Math.floor(end / UNIT_MS)
   const ok = (!accountId || await takeSlot(db, 'account:' + day + ':' + accountId, windowId, limit(env.MENTOR_ACCOUNT_DAILY_MAX, DAILY.perAccount))) &&
-    await takeSlot(db, 'day:' + day + ':' + clientKey(ip), windowId, limit(env.MENTOR_IP_DAILY_MAX, DAILY.perClient)) &&
+    ((accountId && env.MENTOR_IP_DAILY_MAX === undefined) || await takeSlot(db, 'day:' + day + ':' + clientKey(ip), windowId, limit(env.MENTOR_IP_DAILY_MAX, DAILY.perClient))) &&
     await takeSlot(db, 'day:' + day + ':all', windowId, limit(env.MENTOR_DAILY_MAX, DAILY.total))
   return ok ? null : {
     status: 429,
@@ -212,7 +240,9 @@ async function serve({ request, env }: Context) {
     if (request.method === 'POST' && (env.MENTOR_LIMITS || env.VITE_DOLOOP_SUPABASE_URL || new URL(request.url).hostname.endsWith('.pages.dev'))) {
       try {
         if (!env.MENTOR_LIMITS || !request.headers.get('CF-Connecting-IP')) throw new Error('Missing limiter')
-        const wait = await reserveSlot(env.MENTOR_LIMITS, request.headers.get('CF-Connecting-IP') || 'unknown')
+        const now = Date.now()
+        await cleanup(env.MENTOR_LIMITS, now)
+        const wait = await takeToken(env.MENTOR_LIMITS, 'network', clientKey(request.headers.get('CF-Connecting-IP')!), now)
         if (wait) return Response.json({ error: 'rate_limited', message: 'Too many requests. Please retry later.' },
           { status: 429, headers: { ...headers, 'Retry-After': String(wait) } })
       } catch {
@@ -225,10 +255,21 @@ async function serve({ request, env }: Context) {
     const db = env.MENTOR_LIMITS
     const result = await handleMentor({
       provider,
+      // D1 replaces the development process-local IP counter on Pages.
+      limiter: db ? { check: () => ({ ok: true }) } : undefined,
       reserve: db ? async () => {
         const learner = await verifyLearner(request, env)
         if ('status' in learner) return learner
-        try { return await reserveDay(db, request.headers.get('CF-Connecting-IP') || 'unknown', env, Date.now(), learner.id) }
+        try {
+          const now = Date.now()
+          const ip = request.headers.get('CF-Connecting-IP')!
+          const wait = await takeToken(db, 'account', learner.id, now) || await reserveSlot(db, ip, now, learner.id)
+          if (wait) return {
+            status: 429, headers: { 'Retry-After': String(wait) },
+            body: { error: 'rate_limited', message: 'Please wait before asking again.' },
+          }
+          return await reserveDay(db, ip, env, now, learner.id)
+        }
         catch { return {status: 503, body: {error: 'unavailable', message: 'Please retry in a minute.'}} }
       } : undefined,
       method: request.method,

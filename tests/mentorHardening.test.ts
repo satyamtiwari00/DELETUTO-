@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRateLimiter, handleMentor, redact } from '../api/_lib/mentorCore'
-import { clientKey, onRequest, reserveDay, reserveSlot } from '../functions/api/mentor'
+import { clientKey, onRequest, reserveDay, reserveSlot, takeToken } from '../functions/api/mentor'
 
 function d1() {
   const db = new DatabaseSync(':memory:')
@@ -210,5 +210,60 @@ describe('production account authorization and quotas', () => {
   it('redacts bearer tokens without digits and JWTs', () => {
     expect(redact('Bearer abcdefghijklmnop')).toBe('Bearer [removed]')
     expect(redact('eyJabcdefgh.abcdefgh.abcdefgh')).toBe('[removed]')
+  })
+})
+
+describe('shared token bucket and verified identity', () => {
+  it('admits only three simultaneous debits and refills continuously across midnight', async () => {
+    const db = d1()
+    const at = 86_399_000
+    const spend = (dt: number) => takeToken(db, 'account', account, at + dt)
+    const results = await Promise.all(Array.from({length: 12}, () => spend(0)))
+    expect(results.filter(wait => wait === 0)).toHaveLength(3)
+    expect(await spend(1000)).toBe(19)
+    expect(await spend(19999)).toBe(1)
+    expect(await spend(20000)).toBe(0)
+    expect(await spend(20000)).toBe(20)
+    expect(await takeToken(db, 'account', 'another', at + 20000)).toBe(0)
+    for (let i = 0; i < 3; i++) expect(await spend(180000)).toBe(0)
+    expect(await spend(180000)).toBe(20)
+  })
+
+  it('uses a separate network bucket before contacting auth', async () => {
+    const db = d1()
+    const net = clientKey('2001:db8:1:2::1')
+    for (let i = 0; i < 30; i++) expect(await takeToken(db, 'network', net, 0)).toBe(0)
+    expect(await takeToken(db, 'network', clientKey('2001:db8:1:2::2'), 0)).toBe(1)
+    expect(await takeToken(db, 'network', net, 1000)).toBe(0)
+  })
+
+  it('rejects the fourth request before inference even with a new IP and different supplied ID', async () => {
+    const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'Try padding.' }))
+    const env = { ...authEnv, AI: { run }, MENTOR_LIMITS: d1() }
+    signedIn()
+    const askFrom = (n: number) => {
+      const request = post({mode: 'ask', messages: [user('Explain padding')], userId: 'ignored' + n})
+      request.headers.set('CF-Connecting-IP', '192.0.2.' + n)
+      return onRequest({request, env})
+    }
+    for (let i = 1; i <= 3; i++) expect((await askFrom(i)).status).toBe(200)
+    const before = run.mock.calls.length
+    const denied = await askFrom(4)
+    expect(denied.status).toBe(429)
+    expect(Number(denied.headers.get('Retry-After'))).toBeGreaterThan(0)
+    expect((await denied.json()).error).toBe('rate_limited')
+    expect(run).toHaveBeenCalledTimes(before)
+  })
+
+  it('does not pool classmates hourly or daily quotas by default', async () => {
+    const db = d1()
+    const ip = '192.0.2.7'
+    for (let i = 0; i < 20; i++) expect(await reserveSlot(db, ip, 100, account)).toBe(0)
+    expect(await reserveSlot(db, '192.0.2.9', 100, account)).toBeGreaterThan(0)
+    expect(await reserveSlot(db, ip, 100, 'other')).toBe(0)
+    for (let i = 0; i < 42; i++) expect(await reserveDay(db, ip, {}, 100, 'learner' + i)).toBeNull()
+    const policy = {MENTOR_IP_DAILY_MAX: '1'}
+    expect(await reserveDay(db, ip, policy, 100, 'first')).toBeNull()
+    expect((await reserveDay(db, ip, policy, 100, 'second'))?.status).toBe(429)
   })
 })
