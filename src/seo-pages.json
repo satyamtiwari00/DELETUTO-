@@ -52,6 +52,19 @@
         "Improve event poster hierarchy and form usability.",
         "Build an event booking capstone and revise your design."
       ]
+    },
+    {
+      "path": "/explore",
+      "title": "Practice Paths for Beginners | DELETUTO",
+      "description": "Explore beginner practice paths in web development, communication and UI/UX design, with guided, intermediate and advanced practice levels.",
+      "linkLabel": "All Practice Paths",
+      "heading": "Learning Paths",
+      "sectionHeading": "Practice progression",
+      "points": [
+        "Guided Practice: build a first project with steps, hints and acceptance criteria.",
+        "Independent Practice: try intermediate challenges with a brief and a rubric.",
+        "Transfer Practice: apply familiar skills to less familiar constraints."
+      ]
     }
   ]
 }

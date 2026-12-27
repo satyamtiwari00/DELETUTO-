@@ -20,6 +20,7 @@ const links = pages.map(({path, linkLabel}) =>
 const startup = template.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
 const home = origin + '/'
 const logo = origin + '/brand/deletuto-512.png'
+const share = origin + '/brand/deletuto-share.png'
 const brand = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -47,12 +48,14 @@ for (const { path, title, description, heading, sectionHeading, points } of page
     <meta property="og:url" content="${escape(origin + path)}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DELETUTO">
-    <meta property="og:image" content="${escape(logo)}">
-    <meta property="og:image:alt" content="DELETUTO logo">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="${escape(share)}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DELETUTO: Beyond tutorials. Build it yourself.">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escape(title)}">
     <meta name="twitter:description" content="${escape(description)}">
-    <meta name="twitter:image" content="${escape(logo)}">
+    <meta name="twitter:image" content="${escape(share)}">
     ${path === '/' ? '<script type="application/ld+json">' + jsonLd + '</script>' : ''}
     </head>`)
     .replace('<div id="root"></div>', path === '/' ? `<div id="root"><div class="startup-home">${landing}</div></div>` : `<div id="root"><main class="startup-summary">
