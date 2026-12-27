@@ -10,7 +10,8 @@ parser.add_argument("--live", action="store_true")
 live = parser.parse_args().live
 manifest = json.loads(Path("src/seo-pages.json").read_text())
 origin = manifest["origin"]
-expected = {origin + page["path"] for page in manifest["pages"]}
+# build-seo.mjs also lists the two static documents.
+expected = {origin + page["path"] for page in manifest["pages"]} | {origin + "/about", origin + "/pricing"}
 
 
 def fetch(path):
