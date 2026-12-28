@@ -1,3 +1,4 @@
+import { PublicPageContent } from '../components/PublicPageContent'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, ArrowRight, BookOpen, Layers3, Compass } from 'lucide-react'
@@ -46,5 +47,6 @@ export default function Explore() {
       </Card>)}
     </div></section>}
     {![...freePaths, ...upcoming].some(p=>matches(p.label,p.description)) && <p role="status" className="st-muted">No learning paths match your search.</p>}
+    <PublicPageContent path="/explore" />
   </div>
 }

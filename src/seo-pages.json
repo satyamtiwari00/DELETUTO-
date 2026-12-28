@@ -12,6 +12,36 @@
         "Attempt a real task from a realistic brief.",
         "Check your work against challenge criteria and understand what needs attention.",
         "Revise your own solution and keep before-and-after evidence of improvement."
+      ],
+      "kind": "home",
+      "lastmod": "2026-12-28",
+      "intro": "DELETUTO is an online, practice-first learning platform for beginners in web development, communication and UI/UX design. Work from a brief, attempt your own solution, check the criteria, revise and keep evidence. DELETUTO is independent of Deletutor and Spanish DELE exam preparation.",
+      "sections": [],
+      "faqs": [
+        {
+          "question": "What is DELETUTO?",
+          "answer": "DELETUTO helps beginners practise web development, communication and UI/UX design through tasks, feedback, revisions and saved evidence. It is an independent skills-practice platform, with no affiliation to Deletutor or Spanish DELE exam preparation."
+        },
+        {
+          "question": "Is DELETUTO free?",
+          "answer": "The current pilot costs ₹0 and includes three available practice paths. No payment card or recurring subscription is required. AI feedback is subject to availability and usage limits; future offers may have different pricing."
+        },
+        {
+          "question": "Does the Web Pilot check the finished design?",
+          "answer": "The Web Pilot checks HTML and CSS structure pasted from your editor. It does not render the page, run scripts or inspect a project URL. Test appearance, keyboard access and responsive behaviour yourself in a browser."
+        },
+        {
+          "question": "Will I receive a certificate?",
+          "answer": "Saved practice evidence and self-assessment are not an accredited certificate. Keep your source files and explain what you changed, what you tested and where you still need practice."
+        }
+      ],
+      "related": [
+        "/web-pilot",
+        "/free-path/communication",
+        "/free-path/design",
+        "/guides/escape-tutorial-hell",
+        "/compare/frontend-mentor",
+        "/compare/freecodecamp"
       ]
     },
     {
@@ -25,6 +55,59 @@
         "Build a semantic page and link to a feature list.",
         "Style a readable section and lay out feature cards using Flexbox or Grid.",
         "Adapt a layout for phones and build your first landing page."
+      ],
+      "kind": "course",
+      "lastmod": "2026-12-28",
+      "intro": "Practise HTML and CSS with five short beginner tasks and a campus reading-club landing page. Build in your own editor, paste your code into the Web Pilot, inspect local structural checks and revise. The free path keeps your first and latest checked attempts in this browser, without requiring sign-in.",
+      "sections": [
+        {
+          "heading": "Who this path is for",
+          "paragraphs": [
+            "Choose this path if you recognise basic HTML tags and CSS properties but find a blank editor difficult. You do not need a framework, a paid course or a deployment account. A text editor and a recent browser are enough to start. Work on one requirement at a time, and consult a reference when a particular tag or property is unfamiliar.",
+            "The goal is a page you can explain. Start with the reading-club brief, write your own content, and decide how a visitor will find the activities and take the next step. There is no finished solution to copy before you attempt the task."
+          ]
+        },
+        {
+          "heading": "Five tasks and a landing-page capstone",
+          "paragraphs": [
+            "Build a semantic page with one descriptive H1 and a paragraph inside main. Next, add a feature list with at least two activities and a meaningful link to that section. These tasks connect HTML structure to a real reader's needs rather than asking you to memorise syntax alone.",
+            "Style a readable section using spacing, then arrange the feature cards with Flexbox or Grid. Add a viewport setting and a width-based media query for phones. Finally, combine those skills into the reading-club landing page. Short tasks are estimated at 15–30 minutes each; the capstone is estimated at 60–90 minutes. Take more time when you need it."
+          ]
+        },
+        {
+          "heading": "Attempt, check, revise and save",
+          "paragraphs": [
+            "First make a small working version in your editor. Paste the HTML and CSS into the task form and run the checker. Read each missing requirement before changing the code. Reveal a hint only when you have identified where you are stuck. Then submit a changed attempt and compare the first and latest results.",
+            "Passing requires a score of at least 70 out of 100 and every required check for the task. The checks look for structural signals such as the main landmark, a feature link, spacing declarations, a layout rule and responsive settings. They do not prove visual quality, accessibility conformance or professional readiness."
+          ]
+        },
+        {
+          "heading": "Test the result in a real browser",
+          "paragraphs": [
+            "The checker does not render submitted code, execute JavaScript or open the optional HTTPS project link. Open the page yourself at a narrow phone width and a wider desktop width. Follow the feature link, use the keyboard, check readable text and look for horizontal scrolling. Record any problem and revise the original source.",
+            "Keep a separate copy of your HTML and CSS. Checked attempts are stored in this browser and can be lost if site data is cleared or you switch devices. After passing, download practice proof and keep it with your files. That record shows your work and revisions; it is not a certificate."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Do I need JavaScript or React?",
+          "answer": "No. The Web Pilot focuses on HTML and CSS. JavaScript and React projects in the wider challenge library are separate activities."
+        },
+        {
+          "question": "Can I practise without an account?",
+          "answer": "Yes. Web Pilot attempts are checked and saved locally in this browser without sign-in. Keep independent backups of your code and downloaded proof."
+        },
+        {
+          "question": "Why did my layout pass even though it looks wrong?",
+          "answer": "The checks recognise code structure and declarations, not the rendered design. Resize the actual page and test its behaviour yourself before treating it as finished."
+        }
+      ],
+      "related": [
+        "/explore",
+        "/challenges",
+        "/free-path/design",
+        "/guides/escape-tutorial-hell"
       ]
     },
     {
@@ -38,6 +121,66 @@
         "Write a clear action email and a decision memo.",
         "Rehearse a three-minute update and resolve a team disagreement.",
         "Prepare a project pitch and review your work against the rubric."
+      ],
+      "kind": "course",
+      "lastmod": "2026-12-28",
+      "intro": "Build communication skills through five practical writing and presentation tasks: an action email, a decision memo, a short update, a team disagreement and a project pitch. Make an independent draft, review explicit criteria and revise. The free path uses practice and self-assessment; audio, delivery and accent are not automatically scored.",
+      "sections": [
+        {
+          "heading": "Practise a message that someone can act on",
+          "paragraphs": [
+            "This path is for beginners who want clearer everyday writing and more focused presentations. You can use a text editor or paper. A timer or recorder is optional for private rehearsal. Begin with the reader's decision: what should they know, do or answer after receiving your message? That question helps you choose details and remove distractions.",
+            "A polished sentence is not enough if the request is missing. Each brief gives your writing a situation and a purpose. Draft without opening all the hints, then compare the result with the task's rubric. Revision matters more than reaching a score on the first attempt."
+          ]
+        },
+        {
+          "heading": "From an action email to a decision memo",
+          "paragraphs": [
+            "Start by writing a clear action email. Name the relevant context, make one understandable request and provide a useful next step. Read it as the recipient: can they identify what you need without asking several follow-up questions? Compare the first version with a shorter revision and explain what became clearer.",
+            "The room-booking recommendation asks you to make a decision useful to others. Present the options, relevant trade-offs and a supported recommendation. Separate information you know from assumptions. End with an action or approval request so the memo can move a real discussion forward."
+          ]
+        },
+        {
+          "heading": "Updates, disagreements and a project pitch",
+          "paragraphs": [
+            "Rehearse a three-minute update with one clear ask. Choose the information the listener needs rather than recounting every activity. Time a private rehearsal, notice where the message wanders and revise the script. You can record yourself for your own review, but the path does not automatically judge your voice, accent or delivery.",
+            "In the team-disagreement task, describe the issue without attacking a person. Identify the shared goal, acknowledge different needs and propose a practical next step. The final project pitch combines a clear idea with responses to questions. Prepare what you would say when you do not yet know an answer instead of inventing certainty."
+          ]
+        },
+        {
+          "heading": "Use the rubric as a revision plan",
+          "paragraphs": [
+            "Read the criteria on each challenge before assessing your submission. Use the specific descriptions to identify evidence in your draft. A self-assessment score is a prompt for reflection, not an independent professional judgement. Pick the weakest criterion, make one concrete improvement and compare the versions.",
+            "Keep the original message, the revised message and a short note about the change. For a spoken task, save a script or reflection as appropriate. Remove private information from practice examples and do not submit another person's confidential message. You can practise realistic situations using invented names and harmless details."
+          ]
+        },
+        {
+          "heading": "Build a repeatable practice habit",
+          "paragraphs": [
+            "Choose one task for a session and finish a first attempt before moving to the next. If you have only a few minutes, improve the request, opening or conclusion instead of restarting everything. Return later to see whether your revision still reads clearly without the surrounding conversation.",
+            "Keep your own copies of evidence before clearing browser data or changing devices. Use the available feedback as a starting point, then apply your judgement about the audience and context. The path is designed to support practice and does not promise promotion, employment or a certificate."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is speaking automatically evaluated?",
+          "answer": "No. Rehearse privately and review your script and reflection against the rubric. Audio, delivery and accent are not automatically scored."
+        },
+        {
+          "question": "Do I need paid software?",
+          "answer": "No paid software is required for these tasks. A text editor or paper is enough; a timer or recorder is optional for rehearsal."
+        },
+        {
+          "question": "How do I know whether I improved?",
+          "answer": "Compare your drafts against the task's criteria. Look for a clearer request, relevant supporting details and a useful next step, and record what changed."
+        }
+      ],
+      "related": [
+        "/explore",
+        "/web-pilot",
+        "/about",
+        "/guides/escape-tutorial-hell"
       ]
     },
     {
@@ -51,6 +194,66 @@
         "Plan a mobile booking wireframe and an accessible event notice.",
         "Improve event poster hierarchy and form usability.",
         "Build an event booking capstone and revise your design."
+      ],
+      "kind": "course",
+      "lastmod": "2026-12-28",
+      "intro": "Practise UI/UX design with five concrete tasks covering mobile appointment flows, accessible notices, visual hierarchy, form usability and event booking. Sketch your own solution, inspect the criteria, revise and keep evidence. Paper or a free design editor is enough; assessment is rubric-based practice rather than automatic certification of a finished interface.",
+      "sections": [
+        {
+          "heading": "Start with a user's task",
+          "paragraphs": [
+            "This path is for beginners who want to explain design decisions rather than copy a template. Start by identifying what a person needs to accomplish and what could prevent them from finishing. Write those needs beside your sketch. A useful first attempt can be simple boxes and labels; visual polish comes after the sequence makes sense.",
+            "Use paper or a free design editor. A paid Figma licence is not a requirement. Choose a format you can review and revise, and keep a picture or export of the first version. Your evidence should help someone understand the problem and the reason for each important change."
+          ]
+        },
+        {
+          "heading": "Mobile flow and accessible information",
+          "paragraphs": [
+            "Sketch a mobile appointment flow. Decide what information is needed to select an appointment and how the user can tell that the booking succeeded. Keep the sequence understandable on a small screen. Walk through it as a new user, looking for missing labels, unexplained choices or an unclear next action.",
+            "Redesign a colour-only event notice so its meaning does not depend on colour alone. Use readable text and other visible cues to communicate important information. Review the result at a realistic size, including any supporting text. A colour change by itself is not evidence that the whole notice is accessible."
+          ]
+        },
+        {
+          "heading": "Hierarchy, forms and an event-booking capstone",
+          "paragraphs": [
+            "Design an event poster with a clear hierarchy. Decide what someone should notice first, what supports that message and where the practical details belong. Compare type sizes, spacing and grouping. Explain why your revised layout makes the event's key information easier to find.",
+            "Improve an error-prone signup form by making labels, instructions and error recovery more useful. Consider what happens when information is missing or entered incorrectly. In the event-booking capstone, combine those decisions into a complete experience. Include enough screens or states to show how a person starts, corrects a problem and understands the outcome."
+          ]
+        },
+        {
+          "heading": "Review against specific evidence",
+          "paragraphs": [
+            "Read each challenge's deliverables and rubric before submitting. Identify where your work addresses each criterion and where it needs another pass. The platform's self-assessment supports deliberate practice; it does not automatically measure a screenshot's contrast, verify every interaction or certify WCAG compliance.",
+            "Test the design in ways the artifact supports. Ask whether labels explain controls, the reading order is clear and error messages tell a person how to recover. If you implement the design in HTML, also inspect keyboard navigation and responsive behaviour in the browser. Do not claim a successful usability test unless you actually performed one."
+          ]
+        },
+        {
+          "heading": "Keep a design story, not just a final image",
+          "paragraphs": [
+            "Save the problem statement, your initial sketch, the revised version and a short explanation of the changes. A useful note might describe a confusing field label and how the replacement tells the user what to enter. Clear reasoning makes the work easier to discuss than an unexplained polished screen.",
+            "Practise with fictional information and avoid placing private details in examples. You may use your own practice work to explain your learning, but label it as an exercise and describe its limits honestly. Keep separate backups before changing browsers or clearing site data. Completion is practice evidence rather than an accredited design credential."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Do I need Figma?",
+          "answer": "No. The available tasks can be attempted on paper or with a free design editor. Use a format you can save, compare and revise."
+        },
+        {
+          "question": "Are contrast and usability checked automatically?",
+          "answer": "No complete visual or usability audit is performed automatically. Review the task rubric, inspect your artifact and carry out appropriate checks yourself."
+        },
+        {
+          "question": "Can I use the work in a portfolio?",
+          "answer": "You can use your own practice work to explain what you learned. Label it as a practice project and include your decisions, revisions and testing limits."
+        }
+      ],
+      "related": [
+        "/web-pilot",
+        "/explore",
+        "/pricing",
+        "/guides/escape-tutorial-hell"
       ]
     },
     {
@@ -64,7 +267,268 @@
         "Guided Practice: build a first project with steps, hints and acceptance criteria.",
         "Independent Practice: try intermediate challenges with a brief and a rubric.",
         "Transfer Practice: apply familiar skills to less familiar constraints."
+      ],
+      "kind": "collection",
+      "lastmod": "2026-12-28",
+      "intro": "Explore three available practice paths: Web Development, Communication and UI/UX Design. Each starts with a concrete brief and asks you to make, check and revise your own work. Choose a path based on what you want to produce today; upcoming tracks are labelled Coming Soon and are not available for new starts.",
+      "sections": [
+        {
+          "heading": "Choose your first outcome",
+          "paragraphs": [
+            "Choose Web Development if you want to practise semantic HTML, layout and responsive settings. The Web Pilot has five short tasks and a reading-club landing-page capstone. Build in an editor and paste the result into local structural checks. You still need to inspect the finished page yourself in a browser.",
+            "Choose Communication if you want to improve an email, recommendation, update or presentation. Choose UI/UX Design if you want to sketch a booking flow, make information more accessible or improve a form. Both paths ask you to review practical evidence against a rubric."
+          ]
+        },
+        {
+          "heading": "Move from guided to independent practice",
+          "paragraphs": [
+            "Guided practice gives a first project, steps and hints. Independent practice asks you to plan from a brief and rubric with less direction. Transfer practice introduces less familiar constraints. These are ways to choose a suitable challenge, not qualifications or promises that a particular score proves mastery.",
+            "Open the challenge brief before starting. Check the expected deliverables and the tools you will need. Try your own approach, use hints when a specific step blocks you and record the change you made after feedback. Small completed attempts are easier to learn from than several unfinished projects."
+          ]
+        },
+        {
+          "heading": "Keep track of your own work",
+          "paragraphs": [
+            "The current pilot is free. AI feedback has availability and usage limits, and local checks have specific limits described in each activity. Keep source files and evidence outside the browser as well as in the platform. Before changing devices or clearing site data, save independent copies of work you want to keep."
+          ]
+        }
+      ],
+      "faqs": [],
+      "related": [
+        "/web-pilot",
+        "/free-path/communication",
+        "/free-path/design",
+        "/challenges",
+        "/pricing"
       ]
+    },
+    {
+      "path": "/guides/escape-tutorial-hell",
+      "title": "How to Escape Tutorial Hell by Building Real Projects | DELETUTO",
+      "description": "Turn familiar tutorial knowledge into independent work with a small project, clear criteria and a repeatable attempt, check, feedback, revise and save loop.",
+      "heading": "How to Escape Tutorial Hell by Building Real Projects",
+      "linkLabel": "How to Escape Tutorial Hell by Building Real Projects",
+      "kind": "article",
+      "lastmod": "2026-12-28",
+      "intro": "Turn familiar tutorial knowledge into independent work with a small project, clear criteria and a repeatable attempt, check, feedback, revise and save loop.",
+      "sections": [
+        {
+          "heading": "Recognising the gap between following and building",
+          "paragraphs": [
+            "You can understand a lesson and still struggle to start a project without it. Following a demonstration supplies decisions that you must make yourself when working independently: what to build first, which information matters and how to recognise a useful result. That gap is a reason to change the exercise, not evidence that you cannot learn.",
+            "Look at your recent sessions. Did you decide the structure of a page, identify an error or explain why a change helped? Or did most of the time go into reproducing a finished example? Tutorials remain useful references. The next step is to introduce small decisions that belong to you and to collect evidence of how those decisions worked."
+          ]
+        },
+        {
+          "heading": "Choose a project with a finish line",
+          "paragraphs": [
+            "Start with one audience and one outcome. A reading-club landing page is a better first brief than an entire social network. It needs a clear introduction, a short list of activities and a way for a visitor to find the next action. Write those requirements before choosing colours or browsing frameworks.",
+            "Set limits that make completion possible. Decide what you will leave out, which tools you already know and what a first version must show. Keep optional ideas in a separate list. If the task still feels too large, reduce it to a semantic page with one heading and paragraph. Finishing that slice gives you something to inspect and improve."
+          ]
+        },
+        {
+          "heading": "Step 1: Attempt before looking for a solution",
+          "paragraphs": [
+            "Spend a short session making the smallest version you can. Write the HTML structure, rough message or wireframe from the brief. It is fine to look up the syntax of a specific feature; try to keep the design of the solution yours. When a question appears, write it precisely rather than searching for a complete replacement project.",
+            "A first attempt does not need to be impressive. It needs to expose what you understand and what is unclear. Save it before major revisions. That version makes later learning visible and prevents you from judging the whole session by whether the final result looks polished."
+          ]
+        },
+        {
+          "heading": "Step 2: Check observable requirements",
+          "paragraphs": [
+            "Turn the brief into checks you can actually perform. For a page, ask whether there is one clear main heading, whether a feature link reaches the intended section and whether text remains readable at a narrow width. For an email, ask whether the recipient can name the action and deadline. For a flow, walk through the beginning, errors and completion.",
+            "Separate automated checks from human judgement. A checker can recognise an HTML element or a CSS declaration without proving that the rendered page is usable. Open the result and inspect it. When you cannot verify a requirement, record that limit instead of treating an untested assumption as a pass."
+          ]
+        },
+        {
+          "heading": "Step 3: Turn feedback into a specific change",
+          "paragraphs": [
+            "Useful feedback connects an observation to the outcome. 'Make it better' is difficult to act on. 'The feature link has no matching target' points to a concrete next step. Read each issue and identify what evidence supports it. If a suggestion comes from an automated or AI tool, test it before accepting the result.",
+            "Choose one important issue rather than changing everything at once. Explain the proposed fix in plain language: what will change, which requirement it addresses and how you will check it. This short explanation makes it easier to notice whether you are solving the problem or merely making the code or design look different."
+          ]
+        },
+        {
+          "heading": "Step 4: Revise and check again",
+          "paragraphs": [
+            "Make the change in your original work, then repeat the relevant check. Also revisit nearby behaviour that the change could affect. A new spacing rule may help one card while making another overflow; a shorter message may become concise but lose an essential detail. A revision is complete when you have inspected the result.",
+            "If the problem remains, keep the observation and try another explanation. You do not need to hide failed attempts. The ability to identify a mistaken assumption and adjust your approach is part of independent practice. Ask for help with the specific attempt and result rather than only saying that the project does not work."
+          ]
+        },
+        {
+          "heading": "Step 5: Save proof you can explain",
+          "paragraphs": [
+            "Keep the brief, first attempt, revised attempt and a small note about what changed. Include the checks you ran and any limitations. For code, save the source as well as a screenshot. For a design exercise, keep the sequence and labels, not just the most attractive screen. For communication, keep enough context to explain the intended audience.",
+            "Use this evidence to plan the next session. If the same difficulty keeps appearing, choose a small follow-up task that isolates it. Save independent copies outside browser storage before switching devices or clearing site data. A platform progress indicator is useful, but it should not be your only copy of the work."
+          ]
+        },
+        {
+          "heading": "A seven-day practice plan",
+          "paragraphs": [
+            "Day 1: choose a small brief and write three to five acceptance criteria. Identify what is outside the scope. Day 2: make a first attempt without a finished solution beside you. Keep a short list of questions you had to resolve. Day 3: inspect the result against the criteria and record specific failures.",
+            "Day 4: fix the most important problem and repeat the check. Day 5: test another condition, such as a narrow screen, keyboard use or an error state. Day 6: ask someone to review a specific question, or review the work after a break if no reviewer is available. Day 7: save the versions, explain the changes and choose a slightly different follow-up brief.",
+            "Adapt the schedule to your time. These are seven manageable sessions, not a promise of mastery in a week. If a task needs another day, finish the learning loop before adding a new project. If it is too easy, add one meaningful constraint rather than switching immediately to a much larger system."
+          ]
+        },
+        {
+          "heading": "Use DELETUTO as a practice structure",
+          "paragraphs": [
+            "The Web Pilot provides five HTML/CSS tasks and a landing-page capstone. You build in your own editor and paste code into local structural checks. It does not render the page or execute scripts, so browser testing remains your responsibility. The Communication and UI/UX Design paths provide different kinds of briefs with rubric-based review.",
+            "Choose the path that matches the work you want to make. Read the requirements, attempt a solution and use feedback to revise it. Saved evidence is a record of practice, not an accredited credential. The practical question at the end of a session is simple: what can you now make or explain without following the same demonstration?"
+          ]
+        }
+      ],
+      "faqs": [],
+      "related": [
+        "/web-pilot",
+        "/free-path/design",
+        "/free-path/communication",
+        "/explore"
+      ]
+    },
+    {
+      "path": "/compare/frontend-mentor",
+      "title": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow | DELETUTO",
+      "description": "Compare two ways to practise frontend work: DELETUTO's compact tasks and revision records, and Frontend Mentor's design-led frontend challenges. Choose based on your next learning goal.",
+      "heading": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow",
+      "linkLabel": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow",
+      "kind": "article",
+      "lastmod": "2026-12-28",
+      "intro": "Compare two ways to practise frontend work: DELETUTO's compact tasks and revision records, and Frontend Mentor's design-led frontend challenges. Choose based on your next learning goal.",
+      "sections": [
+        {
+          "heading": "Start with the outcome you want",
+          "paragraphs": [
+            "Choose a practice tool by the decisions you want to exercise. If your immediate difficulty is writing a small semantic page or using a responsive CSS rule, a tightly scoped task may be useful. If you want to implement a supplied design and compare your result with that target, a design-led challenge may be a better fit.",
+            "This guide explains different workflows rather than ranking every feature. Offerings, access conditions and available challenges can change. Review the official Frontend Mentor site before choosing a particular challenge or paid option. No claim here is based on a new hands-on test of its current service."
+          ]
+        },
+        {
+          "heading": "What DELETUTO's Web Pilot provides",
+          "paragraphs": [
+            "The Web Pilot contains five HTML/CSS tasks and a reading-club landing-page capstone. You build in your own editor, then paste HTML and CSS into DELETUTO. Local checks look for signals such as a main landmark, a descriptive H1, a working feature target, spacing declarations and responsive settings.",
+            "The checker does not render the design, execute JavaScript or open the optional project URL. You need to inspect the page yourself at different widths and test keyboard interaction. First and latest checked attempts are saved in this browser, and passed work can be downloaded as practice proof. This is not a certificate."
+          ]
+        },
+        {
+          "heading": "What a design-led challenge helps you practise",
+          "paragraphs": [
+            "Frontend Mentor is known for frontend challenges built around supplied designs. Implementing a design asks you to interpret visual relationships, choose a layout approach and compare the result with an external target. That makes it useful when you want more practice translating a design into a working interface.",
+            "The details depend on the challenge and the access offered. Check which assets, design files and feedback features are included in the option you select. Do not assume a particular file format or service is available for every challenge. You can still use the same attempt, check and revise process with work created outside DELETUTO."
+          ]
+        },
+        {
+          "heading": "Use both without duplicating the lesson",
+          "paragraphs": [
+            "A beginner can first isolate a difficult skill in a small DELETUTO task, then apply it to a larger design implementation. For example, practise a feature list and responsive layout before tackling a complete page with several sections. Conversely, if a larger challenge exposes a specific gap, return to a focused exercise and test that skill again.",
+            "Keep the learning evidence in your own files: the brief, source, first attempt, revised version and checks performed. A screenshot alone cannot show whether the page works with a keyboard or contains useful semantic structure. Explain what you tested and what remains uncertain when sharing your work."
+          ]
+        },
+        {
+          "heading": "A practical choice for your next session",
+          "paragraphs": [
+            "Use DELETUTO when a clear, compact task and explicit structural criteria would help you finish an attempt. Consider a Frontend Mentor challenge when you want a supplied design to interpret and implement. Neither choice removes the need to debug, inspect the browser output and make your own decisions.",
+            "The current DELETUTO pilot is free and includes communication and design practice as well as web work. AI feedback has availability and usage limits. For Frontend Mentor's current pricing and features, use its official information. Choose one manageable brief today and finish a revision before adding another learning tool."
+          ]
+        }
+      ],
+      "faqs": [],
+      "related": [
+        "/web-pilot",
+        "/guides/escape-tutorial-hell",
+        "/compare/freecodecamp"
+      ]
+    },
+    {
+      "path": "/compare/freecodecamp",
+      "title": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice | DELETUTO",
+      "description": "Compare DELETUTO's small practice tasks with freeCodeCamp's broader learning curriculum, and see how structured lessons and independent projects can support each other.",
+      "heading": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice",
+      "linkLabel": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice",
+      "kind": "article",
+      "lastmod": "2026-12-28",
+      "intro": "Compare DELETUTO's small practice tasks with freeCodeCamp's broader learning curriculum, and see how structured lessons and independent projects can support each other.",
+      "sections": [
+        {
+          "heading": "Choose between a learning sequence and a practice session",
+          "paragraphs": [
+            "If you need an organised sequence of concepts, a broad curriculum can help you decide what to study next. If you already recognise the basics but struggle to use them without a demonstration, a small independent task can reveal the specific gap. These are complementary needs, and the same learner may move between them.",
+            "This comparison focuses on those learning approaches. It is not an exhaustive review or a recent test of every freeCodeCamp feature. Curricula and project requirements evolve; consult the official freeCodeCamp website for its current curriculum, certifications and completion requirements."
+          ]
+        },
+        {
+          "heading": "How DELETUTO structures practice",
+          "paragraphs": [
+            "DELETUTO asks you to start from a brief, make an attempt, check criteria, use feedback, revise and save evidence. The Web Pilot focuses on five HTML/CSS tasks and a reading-club landing-page capstone. The other available paths cover practical communication and UI/UX design activities.",
+            "For the Web Pilot, you create code in your own editor and paste it into a local structural checker. The checker does not render the result, execute scripts or visit a URL. It cannot independently establish that a layout is accessible or visually correct. You still need to test the actual page and explain your choices."
+          ]
+        },
+        {
+          "heading": "How a broader curriculum can help",
+          "paragraphs": [
+            "freeCodeCamp offers a broad set of learning resources and coding curricula. A structured sequence can be helpful when you do not yet know which concepts a project depends on. Work through the relevant material, then test whether you can apply it to a different brief without reproducing the same example.",
+            "Check the current curriculum directly instead of treating an old comparison as a list of available courses. Where certification is your goal, follow freeCodeCamp's own requirements. Completing a DELETUTO task does not award a freeCodeCamp certification or substitute for another organisation's assessment."
+          ]
+        },
+        {
+          "heading": "Combine a lesson with a different problem",
+          "paragraphs": [
+            "After learning about semantic HTML, create a short page for a different audience. After learning layout, arrange a new set of content with different constraints. Changing the subject and requirements forces you to make decisions rather than remember where a tutorial placed each element.",
+            "Use a small feedback loop. Write down what the result should do, inspect it, fix one problem and save both versions. If a requirement reveals a concept you do not understand, return to the relevant lesson or documentation. Then close the example and try the requirement again in your own project."
+          ]
+        },
+        {
+          "heading": "Choose according to the obstacle",
+          "paragraphs": [
+            "Use a curriculum when your main obstacle is missing knowledge or an unclear sequence of topics. Use a focused practice brief when you need to test whether you can apply knowledge independently. If a project is overwhelming, reduce its scope before concluding that you need to restart an entire course.",
+            "The current DELETUTO pilot costs ₹0. Local practice records and self-assessment are learning evidence, not an accredited credential. AI feedback is subject to availability and usage limits. Keep source files and backups of your work whichever platform you use, and describe your testing honestly when you share the result.",
+            "A useful next session ends with an observable change: a feature you built, a bug you explained or a requirement you can now satisfy. Pick one outcome, use the learning resource that addresses the obstacle and complete a revision before moving on."
+          ]
+        }
+      ],
+      "faqs": [],
+      "related": [
+        "/web-pilot",
+        "/explore",
+        "/guides/escape-tutorial-hell"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "path": "/about",
+      "title": "About DELETUTO | Practice-First Learning",
+      "description": "Learn what DELETUTO offers beginners in web development, communication and UI/UX design, and how its practice and feedback work.",
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "/pricing",
+      "title": "Pricing | DELETUTO",
+      "description": "The current DELETUTO pilot costs ₹0. Explore three free practice paths, feedback limits and what is included.",
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "/contact",
+      "title": "Contact DELETUTO",
+      "description": "Contact DELETUTO for support, feedback, bug reports and partnership enquiries.",
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "/refunds",
+      "title": "Refunds and cancellations | DELETUTO",
+      "description": "The current DELETUTO pilot has no paid subscription or recurring charge. Find support for unexpected charges and account questions.",
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy Policy | DELETUTO",
+      "description": "Read how DELETUTO handles account information, browser-local work and optional services.",
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "/terms",
+      "title": "Terms of Use | DELETUTO",
+      "description": "Read the terms for using DELETUTO's practice tasks, feedback and learning tools.",
+      "lastmod": "2026-12-28"
     }
   ]
 }

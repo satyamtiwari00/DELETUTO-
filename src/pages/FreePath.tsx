@@ -1,3 +1,4 @@
+import { PublicPageContent } from '../components/PublicPageContent'
 import { useCopy } from '../components/Bulletin'
 import { useParams } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -36,5 +37,6 @@ export default function FreePath() {
         </Card></li>
       })}
     </ol>
+    <PublicPageContent path={'/free-path/' + path.id} />
   </>
 }

@@ -1,8 +1,17 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
-
-// Use the actual initial landing component, never a second approximation.
+import { PublicPageContent, PublicChallengeBrief, PublicChallengeCatalog } from './components/PublicPageContent'
+export { publicPages, documents, structuredData } from './lib/publicSeo'
+export { freePaths } from './lib/freePaths'
+export { webTasks } from './lib/webPilot'
 export function renderLanding() {
   return renderToStaticMarkup(<StaticRouter location="/"><LandingPage /></StaticRouter>)
+}
+export function renderPublicContent(path: string) {
+  return renderToStaticMarkup(<>
+    <PublicPageContent path={path} />
+    {path === '/challenges' && <PublicChallengeCatalog />}
+    {path.startsWith('/challenges/') && <PublicChallengeBrief id={path.split('/')[2]} />}
+  </>)
 }

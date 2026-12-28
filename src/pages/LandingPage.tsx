@@ -1,3 +1,4 @@
+import { PublicPageContent } from '../components/PublicPageContent'
 import { useRef, useState } from 'react'
 import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, House, Workflow, Layers3, Code2, ArrowDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -160,6 +161,7 @@ export default function LandingPage() {
           <InteractiveHoverLink to="/level-1" text="Start your first challenge" />
         </div>
       </section>
+      <section className="land-band"><div className="land-container"><PublicPageContent path="/" /></div></section>
     </main>
     <footer className="land-footer" aria-label="DELETUTO footer">
       <div className="land-container">

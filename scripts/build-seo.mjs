@@ -1,96 +1,107 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { build } from 'vite'
-const { origin, pages } = JSON.parse(await readFile('src/seo-pages.json', 'utf8'))
-// Inline the small theme stylesheet to avoid a render-blocking request.
+
+const { origin } = JSON.parse(await readFile('src/seo-pages.json', 'utf8'))
+const preview = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH !== (process.env.SEO_PRODUCTION_BRANCH || 'main')
+const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const theme = await readFile('dist/theme.css', 'utf8')
 if (/<\/style/i.test(theme)) throw new Error('Unexpected theme stylesheet content')
 const inlineTheme = html => html.replace(/<link rel="stylesheet" href="\/theme\.css"\s*\/?>/, () => '<style>' + theme + '</style>')
-const template = inlineTheme(await readFile('dist/index.html', 'utf8'))
-// Build the same landing component for Node; CSS is supplied by the client entry.
-// Keep the temporary SSR entry outside dist so only browser assets are deployed.
+let template = inlineTheme(await readFile('dist/index.html', 'utf8'))
+
 await build({ build: { ssr: 'src/prerenderLanding.tsx', outDir: '.prerender', emptyOutDir: true, copyPublicDir: false } })
-const { renderLanding } = await import('../.prerender/prerenderLanding.js')
-const landing = renderLanding()
-const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-// Deliver readable public content before React takes over.
-const links = pages.map(({path, linkLabel}) =>
-  `<a href="${escape(path)}">${escape(linkLabel)}</a>`
-).join(' · ')
-const startup = template.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1]
-const home = origin + '/'
-const logo = origin + '/brand/deletuto-512.png'
+const { renderLanding, renderPublicContent, publicPages, documents, structuredData, webTasks } =
+  await import('../.prerender/prerenderLanding.js')
+const challenges = JSON.parse(await readFile('src/data/challenges.json', 'utf8'))
+const domains = JSON.parse(await readFile('src/data/domains.json', 'utf8'))
+const entries = [...publicPages, ...documents]
+const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
 const share = origin + '/brand/deletuto-share.png'
-const brand = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization', '@id': home + '#organization',
-      name: 'DELETUTO', url: home, logo,
-      sameAs: ['https://www.instagram.com/deletuto.in/']
-    },
-    {
-      '@type': 'WebSite', '@id': home + '#website',
-      name: 'DELETUTO', url: home, inLanguage: 'en',
-      publisher: { '@id': home + '#organization' }
-    }
-  ]
+function metadata(html, page) {
+  html = html.replace(/<title>[^<]*<\/title>/, '<title>' + escape(page.title) + '</title>')
+    .replace(/<meta name="(?:description|robots)"[^>]*>/g, '')
+    .replace(/<link rel="canonical"[^>]*>/g, '')
+  return html.replace('</head>', '<meta name="description" content="' + escape(page.description) + '">\n' +
+    '<meta name="robots" content="' + (preview ? 'noindex, follow' : 'index, follow') + '">\n' +
+    '<meta name="deployment-indexing" content="' + (preview ? 'noindex' : 'index') + '">\n' +
+    '<link rel="canonical" href="' + escape(origin + page.path) + '">\n' +
+    Object.entries({ title: page.title, description: page.description, url: origin + page.path,
+      type: page.kind === 'article' ? 'article' : 'website', site_name: 'DELETUTO',
+      image: share, 'image:width': '1200', 'image:height': '630', 'image:alt': 'DELETUTO: Beyond tutorials. Build it yourself.'
+    }).map(([key,value]) => '<meta property="og:' + key + '" content="' + escape(value) + '">').join('\n') + '\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + escape(page.title) +
+    '">\n<meta name="twitter:description" content="' + escape(page.description) + '">\n<meta name="twitter:image" content="' + escape(share) + '">\n' +
+    '<script type="application/ld+json" data-seo-schema="true">' + json(structuredData(page)) + '</script>\n</head>')
 }
-const jsonLd = JSON.stringify(brand).replaceAll('<', '\\u003c')
-for (const { path, title, description, heading, sectionHeading, points } of pages) {
-  const output = path === '/' ? 'dist/index.html' : join('dist', path.slice(1) + '.html')
-  const html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/?\s*>/, `<meta name="description" content="${escape(description)}" />`)
-    .replace(/<link rel="canonical" href="[^"]*"\s*\/?\s*>/, `<link rel="canonical" href="${escape(origin + path)}" />`)
-    .replace('</head>', `${startup ? '<link rel="modulepreload" href="' + escape(startup) + '">' : ''}
-    <meta property="og:title" content="${escape(title)}">
-    <meta property="og:description" content="${escape(description)}">
-    <meta property="og:url" content="${escape(origin + path)}">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="DELETUTO">
-    <meta property="og:image" content="${escape(share)}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="DELETUTO: Beyond tutorials. Build it yourself.">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escape(title)}">
-    <meta name="twitter:description" content="${escape(description)}">
-    <meta name="twitter:image" content="${escape(share)}">
-    ${path === '/' ? '<script type="application/ld+json">' + jsonLd + '</script>' : ''}
-    </head>`)
-    .replace('<div id="root"></div>', path === '/' ? `<div id="root"><div class="startup-home">${landing}</div></div>` : `<div id="root"><main class="startup-summary">
-      <a href="/" aria-label="DELETUTO home"><span class="deletuto-logo"><img class="logo-light" src="/brand/deletuto-primary.svg" width="152" height="39" alt="DELETUTO"><img class="logo-dark" src="/brand/deletuto-dark.svg" width="152" height="39" alt="DELETUTO"></span></a>
-      <h1>${escape(heading)}</h1>
-      <p>${escape(description)}</p>
-      <h2>${escape(sectionHeading)}</h2>
-      <ul>${points.map(point => `<li>${escape(point)}</li>`).join('')}</ul>
-      <nav aria-label="Practice paths">${links}</nav>
-    </main></div>`)
-  if (!/<h1(?:\s|>)/.test(html)) throw new Error('Missing static page content for ' + path)
-  await mkdir(dirname(output), { recursive: true })
-  await writeFile(output, html)
-}
-// Static documents live outside React Router. Keep private routes out of this list.
-const documents = [
-  { path: '/about', description: 'Learn how DELETUTO helps beginners practise web development, communication and UI/UX design with tasks, feedback and revisions.' },
-  { path: '/pricing', description: 'See what the current DELETUTO pilot includes, which practice paths are available and how AI feedback limits apply.' }
-]
-for (const { path, description } of documents) {
-  const file = 'dist' + path + '.html'
-  const source = await readFile(file, 'utf8')
-  const html = inlineTheme(source).replace('</head>', `<link rel="canonical" href="${escape(origin + path)}">
-<meta name="description" content="${escape(description)}">
-</head>`)
+const footer = '<nav aria-label="More information"><a href="/">Home</a><a href="/explore">Learning paths</a><a href="/challenges">Challenges</a><a href="/about">About</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>'
+const logo = '<a href="/" aria-label="DELETUTO home"><span class="deletuto-logo"><img class="logo-light" src="/brand/deletuto-primary.svg" width="152" height="39" alt="DELETUTO"><img class="logo-dark" src="/brand/deletuto-dark.svg" width="152" height="39" alt="DELETUTO"></span></a>'
+for (const page of publicPages) {
+  const file = page.path === '/' ? 'dist/index.html' : join('dist', page.path.slice(1) + '.html')
+  let body = page.path === '/' ? '<div class="startup-home">' + renderLanding() + '</div>'
+    : '<div class="public-document">' + logo + '<main><h1>' + escape(page.heading) + '</h1>' +
+      renderPublicContent(page.path) + '</main>' + footer + '</div>'
+  let html = metadata(template, page).replace('<div id="root"></div>', '<div id="root">' + body + '</div>')
+  if (page.kind === 'article') html = html.replace(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g, '')
+  await mkdir(dirname(file), { recursive: true })
   await writeFile(file, html)
 }
-const entries = [...pages, ...documents]
-const seen = new Set()
-for (const { path } of entries) {
-  if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/.test(path) || seen.has(path)) throw new Error('Invalid or duplicate sitemap path ' + path)
-  seen.add(path)
-  const html = await readFile(path === '/' ? 'dist/index.html' : 'dist' + path + '.html', 'utf8')
-  const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)]
-  if (canonical.length !== 1 || canonical[0][1] !== origin + path || /<meta[^>]+noindex/i.test(html)) throw new Error('Check indexing metadata for ' + path)
+for (const page of documents) {
+  const file = 'dist' + page.path + '.html'
+  let html = inlineTheme(await readFile(file, 'utf8'))
+  html = metadata(html, page)
+  await writeFile(file, html)
 }
-await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries.map(({path}) => `  <url><loc>${escape(origin + path)}</loc></url>`).join('\n') + '\n</urlset>\n')
-await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`)
+
+// An explicit SPA shell is used only for recognised application routes.
+// A top-level 404 disables Cloudflare's global SPA fallback.
+let shell = template.replace(/<link rel="canonical"[^>]*>/g, '')
+  .replace(/<title>[^<]*<\/title>/, '<title>Practice Workspace | DELETUTO</title>')
+  .replace('</head>', '<meta name="robots" content="noindex, follow">\n</head>')
+  .replace('<div id="root"></div>', '<div id="root"><main class="public-document"><h1>Practice workspace</h1><p>Enable JavaScript to use this workspace.</p><a href="/explore">Browse public learning paths</a></main></div>')
+await writeFile('dist/app-shell.html', shell)
+const appRoutes = new Set(['/account','/admin','/feedback','/app','/journey','/level-1','/data-path','/mentor','/portfolio','/progress','/settings'])
+for (const d of domains) appRoutes.add('/explore/' + d.id)
+for (const t of webTasks) appRoutes.add('/web-pilot/' + t.id)
+const publicPaths = new Set(publicPages.map(p => p.path))
+for (const c of challenges) {
+  for (const prefix of ['/challenges/','/workspace/','/submit/','/evaluation/']) {
+    const path = prefix + c.id
+    if (!publicPaths.has(path)) appRoutes.add(path)
+  }
+}
+const redirects = await readFile('public/_redirects', 'utf8')
+await writeFile('dist/_redirects', redirects + '\n# Known app entry points; unknown public URLs remain 404.\n' +
+  [...appRoutes].sort().flatMap(path => [path + ' /app-shell.html 200', path + '/ /app-shell.html 200']).join('\n') +
+  '\n# Portfolio records use browser-generated IDs.\n/portfolio/* /app-shell.html 200\n')
+let headers = await readFile('dist/_headers', 'utf8')
+// Known unpublished briefs are recoverable but must not enter the search index.
+for (const path of [...appRoutes].filter(p => p.startsWith('/challenges/'))) headers += '\n' + path + '\n  X-Robots-Tag: noindex, follow\n'
+if (preview) headers += '\n/*\n  X-Robots-Tag: noindex, follow\n'
+await writeFile('dist/_headers', headers)
+
+const seen = new Set()
+for (const page of entries) {
+  if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/.test(page.path) || seen.has(page.path)) throw new Error('Invalid sitemap path ' + page.path)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(page.lastmod)) throw new Error('Missing content modification date ' + page.path)
+  seen.add(page.path)
+}
+await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  entries.map(p => '  <url><loc>' + escape(origin + p.path) + '</loc><lastmod>' + p.lastmod + '</lastmod></url>').join('\n') + '\n</urlset>\n')
+const privatePaths = ['/account','/admin','/app','/journey','/level-1','/data-path','/workspace','/mentor','/submit','/evaluation','/portfolio','/progress','/settings','/feedback','/api/']
+const agents = ['*','OAI-SearchBot','GPTBot','ClaudeBot','Claude-SearchBot','Claude-User','PerplexityBot']
+await writeFile('dist/robots.txt', agents.map(agent => 'User-agent: ' + agent + '\n' + (preview ? 'Disallow: /\n' :
+  'Allow: /\n' + privatePaths.map(p => 'Disallow: ' + p).join('\n') + '\n')).join('\n') + '\nSitemap: ' + origin + '/sitemap.xml\n')
+await writeFile('dist/llms.txt', '# DELETUTO\n\n> Independent, practice-first learning for beginners in web development, communication and UI/UX design.\n\n' +
+  'DELETUTO is not affiliated with Deletutor or Spanish DELE examination preparation.\n\n' +
+  '## How practice works\n\nAttempt a brief, check criteria, review feedback, revise and keep evidence. The current pilot costs ₹0. AI feedback is subject to availability and usage limits. Practice evidence is not an accredited certificate.\n\n' +
+  'Web Pilot checks pasted HTML/CSS structure locally. It does not render pages, execute scripts or inspect project URLs. Communication and design use rubric-based self-assessment, not automatic visual or speech scoring. Keep independent backups of browser-local work.\n\n' +
+  '## Public pages\n\n' + entries.map(p => '- [' + (p.linkLabel || p.title) + '](' + origin + p.path + '): ' + p.description).join('\n') +
+  '\n\n## Availability\n\nOnly the three listed paths and their published challenge briefs are available. Other tracks are Coming Soon. Account, workspace and personal evidence routes are not public reference material.\n')
+const key = process.env.INDEXNOW_KEY
+if (key) {
+  if (!/^[a-zA-Z0-9-]{8,128}$/.test(key)) throw new Error('Invalid INDEXNOW_KEY format')
+  if (!preview) await writeFile('dist/' + key + '.txt', key)
+}
+await writeFile('dist/seo-manifest.json', JSON.stringify({ origin, preview, pages: entries.map(p => ({path:p.path,kind:p.kind || 'document',lastmod:p.lastmod})), appRoutes:[...appRoutes] }, null, 2) + '\n')
+console.log('Generated ' + entries.length + ' public pages, explicit app routes, sitemap, robots and llms.txt.')

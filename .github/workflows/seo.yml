@@ -1,0 +1,41 @@
+name: Build and SEO regression checks
+on:
+  push:
+    branches: [main, 'codex/seo-blueprint-*']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: seo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: python3 tests/sitemap.py
+      - name: Verify Cloudflare Pages routing and headers
+        run: |
+          npx --yes wrangler@4.59.1 pages dev dist --ip 127.0.0.1 --port 8788 > .pages-test.log 2>&1 &
+          PAGES_PID=$!
+          trap 'kill "$PAGES_PID" || true' EXIT
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:8788/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/verify-seo.mjs http://127.0.0.1:8788 || { cat .pages-test.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-build
+          path: |
+            dist
+            .pages-test.log

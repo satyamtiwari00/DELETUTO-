@@ -1,3 +1,4 @@
+import { PublicPageContent } from '../components/PublicPageContent'
 import { useCopy } from '../components/Bulletin'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -94,6 +95,7 @@ function PilotView({ taskId }: { taskId?: string }) {
     }
   }
 
+  if (taskId && !task) return <><PageHeader title="Challenge not found" subtitle="This Web Pilot task does not exist." /><ButtonLink to="/web-pilot">View available tasks</ButtonLink></>
   if (!task) return <>
     <PageHeader title={taskId ? 'Challenge not found' : 'Free Web Development Path'} subtitle={copy['path-web'] || 'Five beginner challenges and one landing-page capstone. Build, check, revise, and keep proof of your progress.'} />
     {saved.blocked && <p role="alert" className="mb-4 text-sm text-bad">Saved pilot work could not be opened. Do not clear browser data if you need to keep it.</p>}
@@ -113,6 +115,7 @@ function PilotView({ taskId }: { taskId?: string }) {
         </Card>
       </li>)}
     </ol>
+    <PublicPageContent path="/web-pilot" />
   </>
 
   return <>

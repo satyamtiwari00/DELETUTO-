@@ -8,10 +8,9 @@ from xml.etree import ElementTree
 parser = argparse.ArgumentParser()
 parser.add_argument("--live", action="store_true")
 live = parser.parse_args().live
-manifest = json.loads(Path("src/seo-pages.json").read_text())
+manifest = json.loads(Path("dist/seo-manifest.json").read_text())
 origin = manifest["origin"]
-# build-seo.mjs also lists the two static documents.
-expected = {origin + page["path"] for page in manifest["pages"]} | {origin + "/about", origin + "/pricing"}
+expected = {origin + page["path"] for page in manifest["pages"]}
 
 
 def fetch(path):
