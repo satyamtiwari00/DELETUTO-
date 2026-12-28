@@ -1,3 +1,4 @@
+import { PublicPageContent } from '../components/PublicPageContent'
 import { useRef, useState } from 'react'
 import { ArrowRight, BadgeCheck, CircleCheck, ClipboardCheck, MessageSquare, PencilLine, RotateCw, Instagram, House, Workflow, Layers3, Code2, ArrowDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -9,7 +10,6 @@ import { LandingLaptop } from '../components/LandingLaptop'
 import { InteractiveHoverLink } from '../components/ui/interactive-hover-button'
 import { Dock, DockItem, DockLabel, DockIcon } from '../components/ui/dock'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
-import './landing.css'
 
 const steps = [
   { title: 'Attempt a real task', text: 'Start from a realistic brief and build your own solution without copying a video.', icon: PencilLine },
@@ -41,6 +41,7 @@ export default function LandingPage() {
   const landing = useRef<HTMLDivElement>(null)
   const activeSection = useLandingMotion(landing)
   return <div className="land-root" ref={landing}>
+    <link rel="stylesheet" href="/landing.css" />
     <span className="land-viewport-measure" aria-hidden="true" />
     <a className="land-skip" href="#main-content">Skip to content</a>
     <header className="land-header">
@@ -160,6 +161,7 @@ export default function LandingPage() {
           <InteractiveHoverLink to="/level-1" text="Start your first challenge" />
         </div>
       </section>
+      <section className="land-band"><div className="land-container"><PublicPageContent path="/" /></div></section>
     </main>
     <footer className="land-footer" aria-label="DELETUTO footer">
       <div className="land-container">
