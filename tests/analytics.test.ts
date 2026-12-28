@@ -44,6 +44,7 @@ describe('optional analytics', () => {
     app.setCanonical(null)
     app.events['deletuto:pageview']()
     expect(app.window.dataLayer).toHaveLength(3)
+    expect(app.window['ga-disable-G-TEST123']).toBe(true)
     app.click('Analytics preferences')
     app.click('No thanks')
     app.location.pathname = '/web-pilot'

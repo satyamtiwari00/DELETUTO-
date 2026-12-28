@@ -22,6 +22,7 @@ const entries = [...publicPages, ...documents]
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
 function metadata(html, page) {
   const share = shareImage(page.path)
+  if (!html.includes('href="/seo-content.css"')) html = html.replace('</head>', '<link rel="stylesheet" href="/seo-content.css">\n</head>')
   html = html.replace(/<title>[^<]*<\/title>/, '<title>' + escape(page.title) + '</title>')
     .replace(/<meta name="(?:description|robots)"[^>]*>/g, '')
     .replace(/<link rel="canonical"[^>]*>/g, '')

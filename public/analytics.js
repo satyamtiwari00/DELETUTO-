@@ -14,7 +14,9 @@
   const sendPage = () => {
     if (!ready || consent !== 'granted') return;
     const link = document.querySelector('link[rel="canonical"]');
-    if (!link || link.href !== location.origin + location.pathname || lastPath === location.pathname) return;
+    const publicPage = !!link && link.href === location.origin + location.pathname;
+    window[disableKey] = !publicPage;
+    if (!publicPage || lastPath === location.pathname) return;
     lastPath = location.pathname;
     window.gtag('event', 'page_view', {
       page_location: location.origin + location.pathname,
