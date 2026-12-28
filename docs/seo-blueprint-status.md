@@ -8,7 +8,7 @@ Source: owner's Google Doc, "DELETUTO Complete SEO Fix Blueprint", supplied 2026
 | --- | --- |
 | 1 seo, 2 seo-audit, 3 seo-technical | Real 404 document; explicit HTML for known SPA routes; public/private indexing separation; corrected referrer policy; existing security headers retained. |
 | 4 seo-page, 5 seo-content, 6 seo-schema | Shared visible content for three paths and Explore; expanded About/Pricing; Course, BreadcrumbList, Article, WebApplication and visible FAQ schema; route metadata updates after client navigation. |
-| 7 seo-images, 29 seo-image-gen | Primary logo alt text; actual Web Pilot screenshot in WebP (1200x800, about 24 KB, lazy loaded); three distinct 1200x630 PNG cards. |
+| 7 seo-images, 29 seo-image-gen | Primary logo alt text; actual Web Pilot screenshot in WebP (1440x1000, under 100 KB, lazy loaded); three distinct 1200x630 PNG cards. |
 | 8 seo-sitemap | 29 public canonical URLs including legal/contact pages, guide, comparisons and available challenge briefs; explicit content-modification dates. |
 | 9 seo-geo, 10 seo-agentic | Accurate entity definition and brand disambiguation; plain-text llms.txt; explicit crawler groups with private-route exclusions. No invented LinkedIn/Reddit profiles. |
 | 12 seo-sxo | Real task descriptions, criteria, limitations and direct links into practice. |

@@ -81,5 +81,8 @@ for (const name of ['web-development','communication','design']) {
   assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a')
   assert.equal(png.readUInt32BE(16),1200)
   assert.equal(png.readUInt32BE(20),630)
+  assert.equal(png.subarray(-12).toString('hex'), '0000000049454e44ae426082', name + ' complete PNG')
 }
-assert.ok((await stat('dist/media/web-pilot-workspace.webp')).size < 100000)
+const workspaceImage = await readFile('dist/media/web-pilot-workspace.webp')
+assert.equal(workspaceImage.readUInt32LE(4) + 8, workspaceImage.length, 'complete WebP')
+assert.ok(workspaceImage.length < 100000)
