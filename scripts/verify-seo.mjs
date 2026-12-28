@@ -71,6 +71,15 @@ if(remote) {
 const index = await readFile('dist/index.html','utf8')
 for(const href of [...index.matchAll(/<link[^>]*href="([^"]+\.css)"[^>]*>/g)].map(m=>m[1])) {
   const css=await readFile('dist'+href)
+  if (href.startsWith('/assets/index-')) assert.ok(css.length < 60000, 'Shared CSS exceeds 60 KB')
   console.log(href+': '+(await stat('dist'+href)).size+' bytes raw, '+gzipSync(css).length+' gzip')
 }
 console.log('Verified '+manifest.pages.length+' public routes, schemas, sitemap, robots, llms and '+(remote?'HTTP routing.':'build assets.'));
+
+for (const name of ['web-development','communication','design']) {
+  const png = await readFile('dist/brand/og-' + name + '.png')
+  assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a')
+  assert.equal(png.readUInt32BE(16),1200)
+  assert.equal(png.readUInt32BE(20),630)
+}
+assert.ok((await stat('dist/media/web-pilot-workspace.webp')).size < 100000)

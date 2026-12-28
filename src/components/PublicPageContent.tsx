@@ -9,6 +9,7 @@ export function PublicPageContent({ path, breadcrumb = true }: { path: string; b
     {breadcrumb && path !== '/' && <nav aria-label="Breadcrumb"><ol>{breadcrumbs(page).map((c, i, all) =>
       <li key={c.path}>{i === all.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>)}</ol></nav>}
     <p>{page.intro}</p>
+    {(path === '/' || path === '/web-pilot') && <figure><img src="/media/web-pilot-workspace.webp" width="1200" height="800" loading="lazy" decoding="async" alt="Web Pilot semantic page task showing HTML and CSS inputs beside the requirement checklist" /><figcaption>The Web Pilot checks pasted code structure. Inspect the finished page separately in your browser.</figcaption></figure>}
     {page.sections.map(section => <section key={section.heading}><h2>{section.heading}</h2>
       {section.paragraphs.map(p => <p key={p}>{p}</p>)}</section>)}
     {!!page.faqs.length && <section aria-label="Frequently asked questions"><h2>Frequently asked questions</h2>

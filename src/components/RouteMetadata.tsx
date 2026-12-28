@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { origin, publicEntries, structuredData } from '../lib/publicSeo'
+import { origin, publicEntries, structuredData, shareImage } from '../lib/publicSeo'
 
 export function RouteMetadata() {
   const { pathname } = useLocation()
@@ -25,11 +25,11 @@ export function RouteMetadata() {
       canonical.href = origin + path
     } else canonical?.remove()
     for (const [key, value] of Object.entries({ title, description, url: page ? origin + path : '',
-      type: 'website', site_name: 'DELETUTO', image: origin + '/brand/deletuto-share.png' })) setMeta('og:' + key, value, true)
+      type: 'website', site_name: 'DELETUTO', image: shareImage(path) })) setMeta('og:' + key, value, true)
     setMeta('twitter:card', 'summary_large_image')
     setMeta('twitter:title', title)
     setMeta('twitter:description', description)
-    setMeta('twitter:image', origin + '/brand/deletuto-share.png')
+    setMeta('twitter:image', shareImage(path))
     document.querySelectorAll('script[data-seo-schema]').forEach(el => el.remove())
     if (page) {
       const script = document.createElement('script')
@@ -38,6 +38,7 @@ export function RouteMetadata() {
       script.textContent = JSON.stringify(structuredData(page))
       document.head.append(script)
     }
+    window.dispatchEvent(new Event('deletuto:pageview'))
   }, [pathname])
   return null
 }

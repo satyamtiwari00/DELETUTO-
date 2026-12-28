@@ -22,3 +22,7 @@ coverage
 .netlify
 
 .prerender/
+
+.ci-tools/
+.browser-results/
+.wrangler/

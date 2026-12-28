@@ -74,3 +74,10 @@ export function structuredData(page: Pick<SeoPage, 'path' | 'title' | 'descripti
   })
   return { '@context': 'https://schema.org', '@graph': graph }
 }
+
+export function shareImage(path: string) {
+  const names: Record<string, string> = {
+    '/web-pilot': 'web-development', '/free-path/communication': 'communication', '/free-path/design': 'design'
+  }
+  return origin + (names[path] ? '/brand/og-' + names[path] + '.png' : '/brand/deletuto-share.png')
+}

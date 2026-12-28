@@ -10,7 +10,6 @@ import { LandingLaptop } from '../components/LandingLaptop'
 import { InteractiveHoverLink } from '../components/ui/interactive-hover-button'
 import { Dock, DockItem, DockLabel, DockIcon } from '../components/ui/dock'
 import { SUPPORT_EMAIL, supportMail, INSTAGRAM_URL } from '../lib/contact'
-import './landing.css'
 
 const steps = [
   { title: 'Attempt a real task', text: 'Start from a realistic brief and build your own solution without copying a video.', icon: PencilLine },
@@ -42,6 +41,7 @@ export default function LandingPage() {
   const landing = useRef<HTMLDivElement>(null)
   const activeSection = useLandingMotion(landing)
   return <div className="land-root" ref={landing}>
+    <link rel="stylesheet" href="/landing.css" />
     <span className="land-viewport-measure" aria-hidden="true" />
     <a className="land-skip" href="#main-content">Skip to content</a>
     <header className="land-header">

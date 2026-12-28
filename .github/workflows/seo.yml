@@ -22,9 +22,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: python3 tests/sitemap.py
+      - name: Install browser test tools
+        run: |
+          npm install --prefix .ci-tools --no-save --package-lock=false playwright@1.58.2
+          .ci-tools/node_modules/.bin/playwright install --with-deps chromium
       - name: Verify Cloudflare Pages routing and headers
         run: |
-          npx --yes wrangler@4.59.1 pages dev dist --ip 127.0.0.1 --port 8788 > .pages-test.log 2>&1 &
+          npx --yes wrangler@4.177.0 pages dev dist --ip 127.0.0.1 --port 8788 > .pages-test.log 2>&1 &
           PAGES_PID=$!
           trap 'kill "$PAGES_PID" || true' EXIT
           for i in $(seq 1 60); do
@@ -32,6 +36,7 @@ jobs:
             sleep 1
           done
           node scripts/verify-seo.mjs http://127.0.0.1:8788 || { cat .pages-test.log; exit 1; }
+          node tests/browser/seo.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -39,3 +44,5 @@ jobs:
           path: |
             dist
             .pages-test.log
+            .browser-results
+          include-hidden-files: true

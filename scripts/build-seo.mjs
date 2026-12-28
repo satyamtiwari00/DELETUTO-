@@ -4,6 +4,9 @@ import { build } from 'vite'
 
 const { origin } = JSON.parse(await readFile('src/seo-pages.json', 'utf8'))
 const preview = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH !== (process.env.SEO_PRODUCTION_BRANCH || 'main')
+const gaId = process.env.VITE_GA_MEASUREMENT_ID || ''
+if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) throw new Error('Invalid GA4 Measurement ID')
+const analytics = !preview && gaId ? '<script defer src="/analytics.js" data-measurement-id="' + gaId + '"></script>' : ''
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const theme = await readFile('dist/theme.css', 'utf8')
 if (/<\/style/i.test(theme)) throw new Error('Unexpected theme stylesheet content')
@@ -11,18 +14,18 @@ const inlineTheme = html => html.replace(/<link rel="stylesheet" href="\/theme\.
 let template = inlineTheme(await readFile('dist/index.html', 'utf8'))
 
 await build({ build: { ssr: 'src/prerenderLanding.tsx', outDir: '.prerender', emptyOutDir: true, copyPublicDir: false } })
-const { renderLanding, renderPublicContent, publicPages, documents, structuredData, webTasks } =
+const { renderLanding, renderPublicContent, publicPages, documents, structuredData, webTasks, shareImage } =
   await import('../.prerender/prerenderLanding.js')
 const challenges = JSON.parse(await readFile('src/data/challenges.json', 'utf8'))
 const domains = JSON.parse(await readFile('src/data/domains.json', 'utf8'))
 const entries = [...publicPages, ...documents]
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
-const share = origin + '/brand/deletuto-share.png'
 function metadata(html, page) {
+  const share = shareImage(page.path)
   html = html.replace(/<title>[^<]*<\/title>/, '<title>' + escape(page.title) + '</title>')
     .replace(/<meta name="(?:description|robots)"[^>]*>/g, '')
     .replace(/<link rel="canonical"[^>]*>/g, '')
-  return html.replace('</head>', '<meta name="description" content="' + escape(page.description) + '">\n' +
+  return html.replace('</head>', analytics + '<meta name="description" content="' + escape(page.description) + '">\n' +
     '<meta name="robots" content="' + (preview ? 'noindex, follow' : 'index, follow') + '">\n' +
     '<meta name="deployment-indexing" content="' + (preview ? 'noindex' : 'index') + '">\n' +
     '<link rel="canonical" href="' + escape(origin + page.path) + '">\n' +
@@ -71,12 +74,16 @@ for (const c of challenges) {
   }
 }
 const redirects = await readFile('public/_redirects', 'utf8')
-await writeFile('dist/_redirects', redirects + '\n# Known app entry points; unknown public URLs remain 404.\n' +
-  [...appRoutes].sort().flatMap(path => [path + ' /app-shell.html 200', path + '/ /app-shell.html 200']).join('\n') +
-  '\n# Portfolio records use browser-generated IDs.\n/portfolio/* /app-shell.html 200\n')
+for (const path of appRoutes) {
+  const file = 'dist' + path + '.html'
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, shell)
+}
+await writeFile('dist/_redirects', redirects + '\n# Portfolio records use browser-generated IDs; other app routes have explicit HTML.\n/portfolio/* /app-shell 200\n')
 let headers = await readFile('dist/_headers', 'utf8')
 // Known unpublished briefs are recoverable but must not enter the search index.
 for (const path of [...appRoutes].filter(p => p.startsWith('/challenges/'))) headers += '\n' + path + '\n  X-Robots-Tag: noindex, follow\n'
+if (gaId && !preview) headers = headers.replace("script-src 'self';", "script-src 'self' https://www.googletagmanager.com;").replace("connect-src 'self'", "connect-src 'self' https://*.google-analytics.com https://www.googletagmanager.com").replace("img-src 'self' data: blob:;", "img-src 'self' data: blob: https://*.google-analytics.com;")
 if (preview) headers += '\n/*\n  X-Robots-Tag: noindex, follow\n'
 await writeFile('dist/_headers', headers)
 
