@@ -96,3 +96,40 @@ it('accepts structured review objects and keeps malformed decisions closed', asy
     expect(res.status).toBe(allow === true ? 200 : 502)
   }
 })
+
+const voiceRequest = () => new Request(url, {method:'POST',headers:{Origin:new URL(url).origin,'Content-Type':'application/json','CF-Connecting-IP':'voice-worker-test'},body:JSON.stringify({voice:true,mode:'guide',messages:[{role:'user',content:'How do I change the page background color?'}],workspace:{title:'CSS practice',html:'<main>Hello</main>',css:'body {}',checks:[]}})})
+describe('voice reply model compatibility',()=>{
+  it('disables Gemma reasoning and uses the current completion limit',async()=>{
+    const run=vi.fn().mockResolvedValueOnce({response:{allow:true}}).mockResolvedValueOnce({choices:[{message:{content:'Try setting a background-color on body.'}}]}).mockResolvedValueOnce({response:{allow:true}})
+    const result=await onRequest({request:voiceRequest(),env:{AI:{run}}})
+    expect(result.status).toBe(200)
+    expect(await result.json()).toMatchObject({reply:'Try setting a background-color on body.'})
+    expect(run.mock.calls[1][0]).toBe('@cf/google/gemma-4-26b-a4b-it')
+    expect(run.mock.calls[1][1]).toMatchObject({max_completion_tokens:150,chat_template_kwargs:{enable_thinking:false}})
+    expect(run.mock.calls[1][1]).not.toHaveProperty('max_tokens')
+    expect(run).toHaveBeenCalledTimes(3)
+  })
+  it('uses one bounded fallback when Gemma returns reasoning without a reply; reviews the fallback',async()=>{
+    const run=vi.fn().mockResolvedValueOnce({response:{allow:true}}).mockResolvedValueOnce({choices:[{message:{content:null,reasoning_content:'private reasoning'}}]}).mockResolvedValueOnce({response:'Look at the CSS background-color property.'}).mockResolvedValueOnce({response:{allow:true}})
+    const result=await onRequest({request:voiceRequest(),env:{AI:{run}}})
+    expect(result.status).toBe(200)
+    expect(await result.json()).toMatchObject({reply:'Look at the CSS background-color property.'})
+    expect(run.mock.calls[2][0]).toBe('@cf/meta/llama-3.3-70b-instruct-fp8-fast')
+    expect(run.mock.calls[2][1].max_tokens).toBe(150)
+    expect(run.mock.calls[3][1].response_format).toBeDefined()
+    expect(run).toHaveBeenCalledTimes(4)
+  })
+  it('never falls back after quota, rate, or authentication errors',async()=>{
+    for(const failure of [{code:3036},{status:429},{status:403}]){
+      const run=vi.fn().mockResolvedValueOnce({response:{allow:true}}).mockRejectedValueOnce(failure)
+      const result=await onRequest({request:voiceRequest(),env:{AI:{run}}})
+      expect(result.status).toBe(failure.status===403?502:429)
+      expect(run).toHaveBeenCalledTimes(2)
+    }
+  })
+  it('fails closed before reply inference if the input safety review is unreadable',async()=>{
+    const run=vi.fn().mockResolvedValueOnce({response:'not JSON'})
+    expect((await onRequest({request:voiceRequest(),env:{AI:{run}}})).status).toBe(502)
+    expect(run).toHaveBeenCalledOnce()
+  })
+})
