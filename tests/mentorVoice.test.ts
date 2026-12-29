@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
 import { onRequest, validVoiceWav } from '../functions/api/mentor-voice'
 import { handleMentor, validateRequest, createRateLimiter } from '../api/_lib/mentorCore'
 import { encodeVoiceWav } from '../src/services/mentor/voiceWav'
@@ -27,6 +28,11 @@ function fixture(){
 afterEach(()=>vi.unstubAllGlobals())
 
 describe('voice recording security',()=>{
+  it('includes the voice endpoint in the Cloudflare Pages function routes',()=>{
+    const routing = JSON.parse(readFileSync('public/_routes.json', 'utf8'))
+    expect(routing.include).toContain('/api/mentor-voice')
+    expect(routing.exclude).not.toContain('/api/mentor-voice')
+  })
   it('permits only bounded 16kHz mono PCM and rejects forged length',()=>{
     expect(validVoiceWav(new Uint8Array(audio))).toBe(true)
     const tampered=audio.slice(0);new DataView(tampered).setUint32(40,99999,true)
