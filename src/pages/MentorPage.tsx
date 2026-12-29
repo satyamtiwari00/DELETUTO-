@@ -4,6 +4,8 @@ import { challenges, getChallenge } from '../data'
 import { useApp } from '../store/AppStore'
 import { Card } from '../components/ui'
 import { MentorChat } from '../components/MentorChat'
+import { workspaceContext } from '../services/mentor/voice'
+import { readStitchSource } from '../lib/StitchPractice'
 import './StitchOverview.css'
 
 export default function MentorPage() {
@@ -25,7 +27,7 @@ export default function MentorPage() {
         {challenge && <p className="mt-1 text-sm text-text-2">{`Context: ${challenge.title}${progress ? ` · Attempt #${progress.submissions.length + (progress.status === 'submitted' || progress.status === 'completed' ? 0 : 1)}` : ''}`}</p>}
       </div>
     </header>
-    <Card as="section" className="st-mentor-chat" aria-label="Mentor chat"><MentorChat key={key} chatKey={key} challenge={challenge} tall>
+    <Card as="section" className="st-mentor-chat" aria-label="Mentor chat"><MentorChat key={key} chatKey={key} challenge={challenge} workspace={challenge ? workspaceContext(challenge.title, readStitchSource(progress?.draft?.practiceSource)) : undefined} tall>
       <div className="mentor-mode-control">
         <label htmlFor="ctx" className="sr-only">Talking about</label>
         <select id="ctx" value={challenge?.id ?? ''} onChange={(e) => setParams(e.target.value ? { challenge: e.target.value } : {}, { replace: true })}>

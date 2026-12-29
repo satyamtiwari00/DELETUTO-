@@ -12,7 +12,7 @@ type AiBinding = {
   }): Promise<unknown>
 }
 
-type LimitDatabase = {
+export type LimitDatabase = {
   prepare(sql: string): {
     bind(...values: (number | string)[]): {
       first(): Promise<unknown>
@@ -147,7 +147,7 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
       })
       try {
         const review = maxTokens === 32
-        const model = image ? '@cf/meta/llama-4-scout-17b-16e-instruct' : MODEL
+        const model = image ? '@cf/meta/llama-4-scout-17b-16e-instruct' : maxTokens === 150 ? '@cf/google/gemma-4-26b-a4b-it' : MODEL
         const result = await Promise.race([ai.run(model, {
           messages: withMentorImage(messages, image),
           ...(review ? { response_format: {
