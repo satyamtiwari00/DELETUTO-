@@ -104,7 +104,7 @@ with sync_playwright() as p:
     assert len(calls) == 3
     laptop.get_by_role('button', name='Use cloud copy', exact=True).click()
     expect(laptop.get_by_role('textbox', name='Working notes')).to_have_value('Built on phone')
-    expect(laptop.get_by_role('textbox', name='HTML code')).to_have_value('<h1>Made on phone</h1>')
+    expect(laptop.get_by_role('textbox', name='HTML code')).to_have_text('<h1>Made on phone</h1>')
     laptop.reload()
     expect(laptop.get_by_role('textbox', name='Working notes')).to_have_value('Built on phone')
     laptop.get_by_role('textbox', name='Working notes').fill('New edit from laptop')
@@ -120,7 +120,7 @@ with sync_playwright() as p:
     laptop.get_by_role('button', name='Check cloud draft').click()
     laptop.get_by_role('button', name='Use cloud copy here').click()
     laptop.get_by_role('button', name='Use cloud copy', exact=True).click()
-    expect(laptop.get_by_role('textbox', name='HTML code')).to_have_value('<h1>Updated remotely</h1>')
+    expect(laptop.get_by_role('textbox', name='HTML code')).to_have_text('<h1>Updated remotely</h1>')
 
     local = laptop.evaluate("JSON.parse(localStorage.getItem('doloop:v1'))")
     visitor = setup(browser, BOB, 1280, local)

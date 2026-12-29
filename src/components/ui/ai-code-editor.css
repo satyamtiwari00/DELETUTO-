@@ -1,0 +1,76 @@
+.code-studio{min-width:0;overflow:hidden;border:1px solid #303036;border-radius:8px;background:#111114;color:#e4e4eb;font-family:Inter,system-ui,sans-serif}
+.code-studio-toolbar,.code-studio-tabs,.code-studio-preview-bar,.code-studio-status{display:flex;align-items:center;gap:8px;min-width:0;background:#18181c;border-bottom:1px solid #303036}
+.code-studio-toolbar{justify-content:space-between;flex-wrap:wrap;padding:5px 8px}
+.code-studio-title,.code-studio-preview-bar>span{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:550;color:#d4d4dc}
+.code-studio-modes,.code-studio-preview-bar>div{display:flex;align-items:center;gap:2px;min-width:0}
+.code-studio button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px;min-height:40px;font-size:12px;color:#b7b7c1;background:transparent;border:1px solid transparent;border-radius:4px;white-space:nowrap;cursor:pointer}
+.code-studio button:hover{background:#27272e;color:white}.code-studio button[aria-pressed=true]{background:#272a38;color:#bac3ff}
+.code-studio button:focus-visible{outline:2px solid #8b9dff;outline-offset:-2px}
+.code-studio-content{min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.code-studio-editor,.code-studio-preview{min-width:0}
+.code-studio-tabs{gap:0;padding:0 4px;overflow:auto}
+.code-studio-tabs button{border-radius:0;border-bottom:2px solid transparent;padding-inline:11px}
+.code-studio-tabs button.active{background:#111114;border-bottom-color:#8b9dff;color:#f4f4f5}
+.code-studio-tabs .code-wrap{margin-left:auto;padding-inline:7px}
+.file-html{color:#e3a28c}.file-css{color:#9abcf4}
+.code-studio-surface{min-width:0;height:clamp(20rem,48vh,34rem);overflow:hidden}
+.code-studio-status{justify-content:space-between;padding:7px 9px;border-top:1px solid #303036;border-bottom:0;font:11px 'JetBrains Mono Variable',monospace;color:#a1a1aa;gap:5px;flex-wrap:wrap}
+.code-studio-preview-bar{padding:3px 8px;justify-content:space-between;border-top:1px solid #303036}
+.code-studio-viewport{padding:10px;background:#202025;overflow:auto;display:flex;align-items:flex-start}
+.code-studio-viewport iframe{flex:none;margin-inline:auto;display:block;border:0;background:#fff;min-height:clamp(19rem,48vh,33rem)}
+.code-studio-note{font-size:11px;line-height:1.55;color:#b4b4bd;padding:8px 10px;margin:0}
+@container code-studio (min-width: 620px){.code-studio-content[data-layout=split]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.code-studio-content[data-layout=split] .code-studio-preview{border-left:1px solid #303036}.code-studio-content[data-layout=split] .code-studio-preview-bar{border-top:0}}
+.code-studio{container-type:inline-size;container-name:code-studio}
+@media(max-width:450px){.code-studio-modes button span{display:none}.code-studio-modes button{min-width:40px}.code-studio-toolbar{padding:4px 6px}.code-studio-surface{height:22rem}.code-studio button{min-height:44px}}
+
+.code-studio [hidden]{display:none!important}
+
+/* 21st.dev Taste: compact expanding active controls + restrained glass toolbar,
+   adapted for a precise editor without visual distractions on the text surface. */
+.code-studio-toolbar{background:linear-gradient(145deg,#26262b,#18181c 58%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .09)}
+.code-studio-modes{border:1px solid #38383f;border-radius:8px;background:#101013;padding:2px;gap:1px}
+.code-studio-modes button{border-radius:6px;transition:background 120ms ease,color 120ms ease}
+.code-studio-modes button[aria-pressed=true]{background:#292a34;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08);color:#bac3ff}
+.code-studio-modes button:last-child{margin-left:2px;border-left:1px solid #303036}
+@media(max-width:450px){
+  .code-studio-title>span{display:none}
+  .code-studio-modes button[aria-pressed=true] span{display:inline}
+  .code-studio-modes button{padding-inline:6px}
+  .code-studio-title{padding-inline:2px}
+}
+@media(prefers-reduced-motion:reduce){.code-studio-modes button{transition:none}}
+
+.code-studio {
+  background:linear-gradient(142deg,#383b49a6,#16181fee 55%);
+  backdrop-filter:blur(22px) saturate(125%);
+  border:1px solid #a8b9eb40;
+  border-radius:15px;
+  box-shadow:inset 0 1px 0 #ffffff1f,0 12px 32px #07091026;
+}
+.code-studio-toolbar,.code-studio-preview-bar,.code-studio-tabs,.code-studio-status {
+  background:linear-gradient(118deg,#393d4c99,#161820aa);
+  border-color:#b1bee029;
+}
+.code-studio-toolbar{padding:8px 10px}
+.code-studio-modes{background:#10121b80;border-radius:18px;border-color:#b1bee036}
+.code-studio-modes button{border-radius:15px}
+.code-studio-modes button[aria-pressed=true]{background:#637dda35;color:#d4dfff;box-shadow:inset 0 1px 0 #fff2}
+.code-studio-tabs button.active{background:#15171f;border-bottom-color:#7899ff}
+.code-studio-editor,.code-studio-preview{background:#121316}
+.code-studio-viewport{background:#1c1f28}
+.code-studio-viewport iframe{border-radius:8px}
+.code-studio .cm-gutterElement{color:#a3a7b7}
+.code-studio .cm-panel.cm-search{background:#1d202b;color:#f0f2fd}
+.code-studio .cm-panel.cm-search input{background:#13151c;color:inherit}
+@container code-studio (max-width: 540px){
+ .code-studio-modes button:not([aria-pressed=true]) span{display:none}
+ .code-studio-title>span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .code-studio-toolbar button:hover{transform:translateY(-1px)}
+ .code-studio-toolbar button{transition:transform .16s,background .16s,color .16s}
+}
+.code-studio .studio-tools{padding:10px;background:#171921;color:#e4e6f1;font:12px/1.6 monospace}
+.studio-tools pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:155px;overflow:auto}
+.studio-tools input{display:block;width:100%;background:#111217;border:1px solid #42485c;color:#fff;padding:8px;border-radius:8px}
+@container code-studio (max-width: 420px){.code-studio-toolbar{padding:4px;gap:2px}.code-studio-title{gap:0}.code-studio-title button{padding:6px}.code-studio-modes button[aria-pressed=true] span{display:none}}

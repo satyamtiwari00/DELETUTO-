@@ -25,6 +25,10 @@ import { WorkspaceDraftSync } from '../components/WorkspaceDraftSync'
 import { readStitchSource } from '../lib/StitchPractice'
 import './StitchPractice.css'
 
+function hasCodeEditor(challenge: ReturnType<typeof getChallenge>) {
+  return Boolean(challenge && (challenge.tools.some(tool => /\b(?:html|css|javascript|browser-based HTML)\b/i.test(tool)) || challenge.id === 'study-checklist-web'))
+}
+
 type Tab = 'brief' | 'steps' | 'deliverables' | 'hints' | 'triage' | 'data-check' | 'video-check' | 'source-check'
 
 function RecoveredNotes({ id, current }: { id: string; current: string }) {
@@ -47,7 +51,7 @@ export default function Workspace() {
   const nav = useNavigate()
   const { state, storageIssue, saving, startChallenge, toggleStep, setNotes, revealHint, saveTriageRun, saveDraft, saveSourceCheck, addDebugEntry, removeDebugEntry } = useApp()
   const [tab, setTab] = useState<Tab>('brief')
-  const [pane, setPane] = useState<'brief' | 'workspace' | 'mentor'>('brief')
+  const [pane, setPane] = useState<'brief' | 'workspace' | 'mentor'>(() => hasCodeEditor(getChallenge(id)) ? 'workspace' : 'brief')
   const copy = useCopy()
   const original = getChallenge(id)
   const objective = copy['challenge-' + id]
@@ -84,7 +88,7 @@ export default function Workspace() {
   const pct = (p.stepsDone.length / c.steps.length) * 100
   const source = readStitchSource(locked ? priorSubmission?.practiceSource : draft?.practiceSource)
   const version = locked ? (priorSubmission?.version ?? 1) : p.submissions.length + 1
-  const codeChallenge = c.tools.some(tool => /\b(?:html|css|javascript|browser-based HTML)\b/i.test(tool)) || c.id === 'study-checklist-web'
+  const codeChallenge = hasCodeEditor(c)
 
   return (
     <div className="stitch-practice" data-pane={pane}>

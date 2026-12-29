@@ -14,7 +14,7 @@
         "Revise your own solution and keep before-and-after evidence of improvement."
       ],
       "kind": "home",
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "intro": "DELETUTO is an online, practice-first learning platform for beginners in web development, communication and UI/UX design. Work from a brief, attempt your own solution, check the criteria, revise and keep evidence. DELETUTO is independent of Deletutor and Spanish DELE exam preparation.",
       "sections": [],
       "faqs": [
@@ -28,7 +28,7 @@
         },
         {
           "question": "Does the Web Pilot check the finished design?",
-          "answer": "The Web Pilot checks HTML and CSS structure pasted from your editor. It does not render the page, run scripts or inspect a project URL. Test appearance, keyboard access and responsive behaviour yourself in a browser."
+          "answer": "The Web Pilot has a built-in HTML/CSS editor and isolated static preview. Its structural checker does not run scripts or inspect a project URL. Test appearance, keyboard access and responsive behaviour yourself in a browser."
         },
         {
           "question": "Will I receive a certificate?",
@@ -57,8 +57,8 @@
         "Adapt a layout for phones and build your first landing page."
       ],
       "kind": "course",
-      "lastmod": "2026-12-28",
-      "intro": "Practise HTML and CSS with five short beginner tasks and a campus reading-club landing page. Build in your own editor, paste your code into the Web Pilot, inspect local structural checks and revise. The free path keeps your first and latest checked attempts in this browser, without requiring sign-in.",
+      "lastmod": "2026-12-29",
+      "intro": "Practise HTML and CSS with five short beginner tasks and a campus reading-club landing page. Write code in the built-in editor or paste from your own editor, inspect the static preview and local structural checks, and revise. The free path keeps your first and latest checked attempts in this browser, without requiring sign-in.",
       "sections": [
         {
           "heading": "Who this path is for",
@@ -77,14 +77,14 @@
         {
           "heading": "Attempt, check, revise and save",
           "paragraphs": [
-            "First make a small working version in your editor. Paste the HTML and CSS into the task form and run the checker. Read each missing requirement before changing the code. Reveal a hint only when you have identified where you are stuck. Then submit a changed attempt and compare the first and latest results.",
+            "First make a small working version in the task editor or paste your own HTML and CSS. Inspect the live static preview and run the checker. Read each missing requirement before changing the code. Reveal a hint only when you have identified where you are stuck. Then submit a changed attempt and compare the first and latest results.",
             "Passing requires a score of at least 70 out of 100 and every required check for the task. The checks look for structural signals such as the main landmark, a feature link, spacing declarations, a layout rule and responsive settings. They do not prove visual quality, accessibility conformance or professional readiness."
           ]
         },
         {
           "heading": "Test the result in a real browser",
           "paragraphs": [
-            "The checker does not render submitted code, execute JavaScript or open the optional HTTPS project link. Open the page yourself at a narrow phone width and a wider desktop width. Follow the feature link, use the keyboard, check readable text and look for horizontal scrolling. Record any problem and revise the original source.",
+            "The checker assesses structure rather than rendered appearance. The isolated preview renders HTML and CSS only; it does not execute JavaScript or open the optional HTTPS project link. Open the page yourself at a narrow phone width and a wider desktop width. Follow the feature link, use the keyboard, check readable text and look for horizontal scrolling. Record any problem and revise the original source.",
             "Keep a separate copy of your HTML and CSS. Checked attempts are stored in this browser and can be lost if site data is cleared or you switch devices. After passing, download practice proof and keep it with your files. That record shows your work and revisions; it is not a certificate."
           ]
         }
@@ -269,13 +269,13 @@
         "Transfer Practice: apply familiar skills to less familiar constraints."
       ],
       "kind": "collection",
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "intro": "Explore three available practice paths: Web Development, Communication and UI/UX Design. Each starts with a concrete brief and asks you to make, check and revise your own work. Choose a path based on what you want to produce today; upcoming tracks are labelled Coming Soon and are not available for new starts.",
       "sections": [
         {
           "heading": "Choose your first outcome",
           "paragraphs": [
-            "Choose Web Development if you want to practise semantic HTML, layout and responsive settings. The Web Pilot has five short tasks and a reading-club landing-page capstone. Build in an editor and paste the result into local structural checks. You still need to inspect the finished page yourself in a browser.",
+            "Choose Web Development if you want to practise semantic HTML, layout and responsive settings. The Web Pilot has five short tasks and a reading-club landing-page capstone. Write or paste code in the workspace, inspect the static preview and use local structural checks. You still need to inspect the finished page yourself in a browser.",
             "Choose Communication if you want to improve an email, recommendation, update or presentation. Choose UI/UX Design if you want to sketch a booking flow, make information more accessible or improve a form. Both paths ask you to review practical evidence against a rubric."
           ]
         },
@@ -309,7 +309,7 @@
       "heading": "How to Escape Tutorial Hell by Building Real Projects",
       "linkLabel": "How to Escape Tutorial Hell by Building Real Projects",
       "kind": "article",
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "intro": "Turn familiar tutorial knowledge into independent work with a small project, clear criteria and a repeatable attempt, check, feedback, revise and save loop.",
       "sections": [
         {
@@ -372,7 +372,7 @@
         {
           "heading": "Use DELETUTO as a practice structure",
           "paragraphs": [
-            "The Web Pilot provides five HTML/CSS tasks and a landing-page capstone. You build in your own editor and paste code into local structural checks. It does not render the page or execute scripts, so browser testing remains your responsibility. The Communication and UI/UX Design paths provide different kinds of briefs with rubric-based review.",
+            "The Web Pilot provides five HTML/CSS tasks and a landing-page capstone. You build in the built-in editor or paste your code, inspect the static preview and run local structural checks. JavaScript and external resources are not executed, so complete browser testing remains your responsibility. The Communication and UI/UX Design paths provide different kinds of briefs with rubric-based review.",
             "Choose the path that matches the work you want to make. Read the requirements, attempt a solution and use feedback to revise it. Saved evidence is a record of practice, not an accredited credential. The practical question at the end of a session is simple: what can you now make or explain without following the same demonstration?"
           ]
         }
@@ -392,7 +392,7 @@
       "heading": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow",
       "linkLabel": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow",
       "kind": "article",
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "intro": "Compare two ways to practise frontend work: DELETUTO's compact tasks and revision records, and Frontend Mentor's design-led frontend challenges. Choose based on your next learning goal.",
       "sections": [
         {
@@ -405,8 +405,8 @@
         {
           "heading": "What DELETUTO's Web Pilot provides",
           "paragraphs": [
-            "The Web Pilot contains five HTML/CSS tasks and a reading-club landing-page capstone. You build in your own editor, then paste HTML and CSS into DELETUTO. Local checks look for signals such as a main landmark, a descriptive H1, a working feature target, spacing declarations and responsive settings.",
-            "The checker does not render the design, execute JavaScript or open the optional project URL. You need to inspect the page yourself at different widths and test keyboard interaction. First and latest checked attempts are saved in this browser, and passed work can be downloaded as practice proof. This is not a certificate."
+            "The Web Pilot contains five HTML/CSS tasks and a reading-club landing-page capstone. You write HTML and CSS in the built-in workspace or paste from your own editor. Local checks look for signals such as a main landmark, a descriptive H1, a working feature target, spacing declarations and responsive settings.",
+            "The static preview renders HTML and CSS, while the checker evaluates source structure. Neither executes JavaScript or opens the optional project URL. You need to inspect the page yourself at different widths and test keyboard interaction. First and latest checked attempts are saved in this browser, and passed work can be downloaded as practice proof. This is not a certificate."
           ]
         },
         {
@@ -445,7 +445,7 @@
       "heading": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice",
       "linkLabel": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice",
       "kind": "article",
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "intro": "Compare DELETUTO's small practice tasks with freeCodeCamp's broader learning curriculum, and see how structured lessons and independent projects can support each other.",
       "sections": [
         {
@@ -459,7 +459,7 @@
           "heading": "How DELETUTO structures practice",
           "paragraphs": [
             "DELETUTO asks you to start from a brief, make an attempt, check criteria, use feedback, revise and save evidence. The Web Pilot focuses on five HTML/CSS tasks and a reading-club landing-page capstone. The other available paths cover practical communication and UI/UX design activities.",
-            "For the Web Pilot, you create code in your own editor and paste it into a local structural checker. The checker does not render the result, execute scripts or visit a URL. It cannot independently establish that a layout is accessible or visually correct. You still need to test the actual page and explain your choices."
+            "For the Web Pilot, you write or paste code in a built-in editor, view an isolated HTML/CSS preview and use a local structural checker. It does not execute scripts or visit a URL. It cannot independently establish that a layout is accessible or visually correct. You still need to test the actual page and explain your choices."
           ]
         },
         {

@@ -41,10 +41,10 @@ try {
       await page.screenshot({path:'.browser-results/'+width+'-'+(path.slice(1).replaceAll('/','-')||'home')+'.png'})
     }
     await page.goto(base + '/web-pilot/structure')
-    await page.locator('textarea').first().waitFor()
+    await page.getByRole('textbox',{name:'HTML code'}).waitFor()
     await page.getByRole('link',{name:'← Free Web Development Path'}).click()
     await page.locator('details').first().waitFor()
-    assert.ok((await page.locator('.seo-content').innerText()).includes('The checker does not render'))
+    assert.ok((await page.locator('.seo-content').innerText()).includes('isolated preview renders HTML and CSS only'))
     const schemas = await page.locator('script[data-seo-schema]').allTextContents()
     assert.equal(schemas.length,1)
     assert.ok(JSON.parse(schemas[0])['@graph'].some(s=>s['@type']==='Course'))

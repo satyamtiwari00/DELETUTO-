@@ -8,7 +8,7 @@ DELETUTO is an independent practice-first learning platform for beginners in web
 
 Watching another lesson can feel easier than starting with a blank page. DELETUTO gives beginners a small, concrete task and a reason to revise their own work.
 
-The free pilot includes Web Development, Communication and UI/UX Design. The Web Pilot offers five HTML/CSS tasks and a reading-club landing page. Build in your own editor, paste code into local structural checks, review missing requirements and save your first and latest attempts. Communication and design activities use practical briefs and rubrics.
+The free pilot includes Web Development, Communication and UI/UX Design. The Web Pilot offers five HTML/CSS tasks and a reading-club landing page. Write or paste code in the built-in workspace, inspect the static HTML/CSS preview, run local structural checks, review missing requirements and save your first and latest attempts. Communication and design activities use practical briefs and rubrics.
 
 The checks have limits: they do not render your page or certify your skill. Keep your own source files and inspect the result yourself.
 
@@ -20,9 +20,9 @@ Title: I built a small practice tool for the gap between tutorials and independe
 
 I am building DELETUTO for beginners who recognise the concepts in a tutorial but find it difficult to start a different project.
 
-The current Web Pilot has five HTML/CSS exercises and a small landing-page capstone. You build in your editor and paste the code into structural checks. It keeps the first and latest checked attempts so you can see what changed.
+The current Web Pilot has five HTML/CSS exercises and a small landing-page capstone. You write or paste code into a built-in workspace, inspect a static preview and run structural checks. It keeps the first and latest checked attempts so you can see what changed.
 
-It is deliberately limited: it does not render the page, run JavaScript or prove that the design is accessible. You still need to inspect and test your own result. There are also communication and design briefs with rubric-based self-assessment.
+It is deliberately limited: the preview renders only safe HTML/CSS; it does not run JavaScript or prove that the design is accessible. You still need to inspect and test your own result. There are also communication and design briefs with rubric-based self-assessment.
 
 The pilot is free: https://deletuto.pages.dev/web-pilot
 

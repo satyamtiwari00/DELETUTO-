@@ -29,7 +29,7 @@ with sync_playwright() as playwright:
         page.reload()
         if width == 390:
             page.get_by_role("button", name="Workspace", exact=True).click()
-        expect(page.get_by_role("textbox", name="HTML code")).to_have_value(SAMPLE)
+        expect(page.get_by_role("textbox", name="HTML code")).to_have_text(SAMPLE)
         page.get_by_role("tab", name="Local Files").click()
         page.get_by_label("Import an HTML or CSS file").set_input_files({"name": "styles.css", "mimeType": "text/css", "buffer": b"main { padding: 2px; }"})
         expect(page.get_by_text("Imported CSS into this draft. Nothing was uploaded.")).to_be_visible()
@@ -53,7 +53,7 @@ with sync_playwright() as playwright:
         page.get_by_role("button", name="Revise project").click()
         if width == 390:
             page.get_by_role("button", name="Workspace", exact=True).click()
-        expect(page.get_by_role("textbox", name="HTML code")).to_have_value(SAMPLE)
+        expect(page.get_by_role("textbox", name="HTML code")).to_have_text(SAMPLE)
         page.get_by_role("textbox", name="HTML code").fill("<main><h1>Get ready to study</h1></main>")
         # Intentionally don't use the explicit Save button: draft saves as you type.
         page.get_by_role("button", name="Submit project").click()

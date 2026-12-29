@@ -1,10 +1,11 @@
-import { useId, useRef, useState } from 'react'
-import { CircleCheck, Code2, FileText, Monitor, RotateCcw, Save } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { CircleCheck, Code2, RotateCcw, Save } from 'lucide-react'
+import { AICodeEditor } from './ui/ai-code-editor'
 import { EvidenceFiles } from './EvidenceFiles'
 import { Button, Card, ConfirmDialog, Tabs } from './ui'
-import { checkStitchSource, STITCH_SOURCE_LIMIT, stitchPreview, stitchStarter, type StitchSource } from '../lib/StitchPractice'
+import { checkStitchSource, STITCH_SOURCE_LIMIT, stitchStarter, type StitchSource } from '../lib/StitchPractice'
 
-type EditorTab = 'editor' | 'preview' | 'files'
+type EditorTab = 'editor' | 'split' | 'preview' | 'files'
 
 export function StitchPracticeEditor({ challenge, version, locked, source, onSave }: {
   challenge: string
@@ -14,7 +15,6 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
   onSave: (value: StitchSource) => void
 }) {
   const [tab, setTab] = useState<EditorTab>('editor')
-  const [file, setFile] = useState<'html' | 'css'>('html')
   const starter = stitchStarter(challenge)
   const [code, setCode] = useState(source ?? starter)
   const currentCode = useRef(code)
@@ -24,7 +24,6 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
   const [message, setMessage] = useState('')
   const [fileNotice, setFileNotice] = useState('')
   const [checks, setChecks] = useState<ReturnType<typeof checkStitchSource> | null>(null)
-  const editorId = useId()
   const dirty = code.html !== saved.html || code.css !== saved.css
   function save(data: StitchSource) {
     onSave(data)
@@ -49,7 +48,6 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
       setCode(next)
       save(next)
       setChecks(null)
-      setFile(field)
       setFileNotice(`Imported ${field.toUpperCase()} into this draft. Nothing was uploaded.`)
     } catch { setFileNotice('This browser could not read the file.') }
   }
@@ -57,23 +55,12 @@ export function StitchPracticeEditor({ challenge, version, locked, source, onSav
   return <Card className="sp-editor" as="section">
     <div className="sp-panel-label"><Code2 size={17} aria-hidden /><h2>Workspace</h2><span className="sp-status">{locked ? 'Read-only' : dirty ? 'Draft changes' : 'Local draft'}</span></div>
     <Tabs idPrefix="practice-editor" value={tab} onChange={display} tabs={[
-      { value: 'editor', label: 'Code Editor' }, { value: 'preview', label: 'Live Preview' }, { value: 'files', label: 'Local Files' },
+      { value: 'editor', label: 'Code Editor' }, { value: 'split', label: 'Split View' }, { value: 'preview', label: 'Live Preview' }, { value: 'files', label: 'Local Files' },
     ]} />
     <div id="practice-editor-panel" role="tabpanel" aria-labelledby={`practice-editor-tab-${tab}`}>
-      {tab === 'editor' && <>
-        <div className="sp-editor-files" aria-label="Source file">
-          {(['html', 'css'] as const).map(extension => <button type="button" key={extension} aria-pressed={file === extension}
-            onClick={() => setFile(extension)}><FileText size={14} aria-hidden /> {extension === 'html' ? 'index.html' : 'styles.css'}</button>)}
-        </div>
-        <label className="sr-only" htmlFor={editorId}>{file === 'html' ? 'HTML code' : 'CSS code'}</label>
-        <textarea id={editorId} className="sp-source-input" value={code[file]} onChange={event => { const value = event.target.value; const next = { ...code, [file]: value }; setCode(next); onSave(next); setMessage(''); setChecks(null) }}
-          spellCheck={false} autoCapitalize="off" autoCorrect="off" readOnly={locked} maxLength={STITCH_SOURCE_LIMIT}
-          placeholder={file === 'html' ? '<main>\n  <!-- Start building here -->\n</main>' : '/* Add styles for your project */'} />
-      </>}
-      {tab === 'preview' && <div className="sp-editor-body">
-        <p className="sp-caption"><Monitor size={15} aria-hidden /> Static preview runs HTML and CSS only. Scripts, forms and network requests are disabled.</p>
-        <iframe title="Local HTML and CSS preview" className="sp-preview" sandbox="" referrerPolicy="no-referrer" srcDoc={stitchPreview(code)} />
-      </div>}
+      {tab !== 'files' && <AICodeEditor source={code} limit={STITCH_SOURCE_LIMIT} locked={locked}
+        mode={tab}
+        onChange={patch => { const next = { ...currentCode.current, ...patch }; currentCode.current = next; setCode(next); onSave(next); setMessage(''); setChecks(null) }} />}
       {tab === 'files' && <div className="sp-editor-body">
         {!locked && <div className="mb-4">
           <label className="block text-sm">Import an HTML or CSS file

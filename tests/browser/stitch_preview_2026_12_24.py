@@ -47,7 +47,7 @@ with sync_playwright() as p:
    if w in (390,1440):page.screenshot(path=str(S/f'{w}-{theme}-workspace.png'))
    page.reload()
    if w<760:page.get_by_role('button',name='Workspace',exact=True).click()
-   expect(page.get_by_role('textbox',name='HTML code')).to_have_value('<main><h1>My real practice</h1><ul><li>Review notes</li></ul></main>')
+   expect(page.get_by_role('textbox',name='HTML code')).to_have_text('<main><h1>My real practice</h1><ul><li>Review notes</li></ul></main>')
    page.goto(BASE+'/progress');expect(page.get_by_role('heading',name='Attempt and revision history')).to_be_visible()
    assert not errors,errors
    assert not [u for u in external if 'supabase.co' not in u],external

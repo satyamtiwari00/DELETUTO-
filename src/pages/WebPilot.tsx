@@ -1,8 +1,9 @@
 import { PublicPageContent } from '../components/PublicPageContent'
+import { AICodeEditor } from '../components/ui/ai-code-editor'
 import { useCopy } from '../components/Bulletin'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Badge, Button, ButtonLink, Card, PageHeader, TextArea, TextInput } from '../components/ui'
+import { Badge, Button, ButtonLink, Card, PageHeader, TextInput } from '../components/ui'
 import PilotWalkthrough from '../components/PilotWalkthrough'
 import {
   assessPilot, CODE_LIMIT, emptyInput, hintsFor, nextHistory, PASS_SCORE, PILOT_KEY, PILOT_STORE_LIMIT,
@@ -121,15 +122,14 @@ function PilotView({ taskId }: { taskId?: string }) {
   return <>
     <Link to="/web-pilot" className="mb-4 inline-block text-sm text-text-2">← Free Web Development Path</Link>
     <PageHeader title={task.title} subtitle={copy['task-' + task.id] || task.brief} />
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.78fr)]">
-      <Card as="section" className="min-w-0 space-y-4 p-4 sm:p-6">
-        <h2 className="text-base">Submit your attempt</h2>
-        <p className="text-sm text-text-2">Build in your own editor, then paste your HTML and CSS here. The checker reads their structure. It does not render the page, run scripts, or open your optional link. Your code is saved only in this browser when you submit.</p>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(270px,0.4fr)]">
+      <Card as="section" className="min-w-0 space-y-4 p-3 sm:p-4">
+        <h2 className="text-base">Practice workspace</h2>
+        <p className="text-sm text-text-2">Write or paste your code, preview your layout, and check the requirements. Checked attempts stay in this browser.</p>
         {!supported && <p role="alert" className="text-sm text-bad">This browser does not support the local code checker.</p>}
         {saved.blocked && <p role="alert" className="text-sm text-bad">Saved work could not be opened. New attempts are not saved over it.</p>}
         <form className="space-y-3" onSubmit={check}>
-          <label className="block text-sm"><span className="mb-1 block">HTML code</span><TextArea rows={8} className="font-mono" value={input.html} spellCheck={false} maxLength={CODE_LIMIT} onChange={e => editDraft({ html: e.target.value })} /></label>
-          <label className="block text-sm"><span className="mb-1 block">CSS code</span><TextArea rows={6} className="font-mono" value={input.css} spellCheck={false} maxLength={CODE_LIMIT} onChange={e => editDraft({ css: e.target.value })} /></label>
+          <AICodeEditor source={input} onChange={editDraft} limit={CODE_LIMIT} initialMode="split" />
           <label className="block text-sm"><span className="mb-1 block">HTTPS project URL (optional)</span><TextInput type="url" value={input.url} maxLength={1200} onChange={e => editDraft({ url: e.target.value })} /></label>
           <Button type="submit" variant="primary" disabled={!supported || saved.blocked}>{record ? 'Check revised attempt' : 'Check first attempt'}</Button>
         </form>
