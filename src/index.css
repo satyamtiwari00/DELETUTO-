@@ -78,7 +78,7 @@ html[data-startup-route="other"] #root > .startup-home { display: none; }
   background:color-mix(in srgb,var(--land-panel) 86%,transparent);border-color:var(--glass-edge);
   box-shadow:inset 0 1px 0 rgb(255 255 255/.04)
 }
-.glass-shell .sp-editor,.glass-shell .sp-preview,.glass-shell .sp-source-input,.glass-shell .field{backdrop-filter:none;-webkit-backdrop-filter:none}
+.glass-shell .sp-editor,.glass-shell .field{backdrop-filter:none;-webkit-backdrop-filter:none}
 .dock-menu-dialog{background:rgb(var(--surface-panel)/.97)}
 .toast-layer{bottom:calc(94px + env(safe-area-inset-bottom) + var(--dock-lift))!important}
 @media(max-width:899px),(hover:none),(pointer:coarse){
@@ -118,12 +118,12 @@ html:has(.bottom-dock){scroll-padding-top:64px;scroll-padding-bottom:calc(100px 
   background:var(--glass-lens);border-color:var(--glass-edge);border-top-color:var(--glass-edge-top);
   border-radius:16px;box-shadow:var(--glass-shadow)
 }
-.glass-shell .sp-editor,.glass-shell .field,.glass-shell .sp-source-input{
+.glass-shell .sp-editor,.glass-shell .field{
   background:rgb(var(--surface-inset));-webkit-backdrop-filter:none;backdrop-filter:none
 }
-.glass-shell .sp-preview{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+
 .glass-shell .sp-editor{border-color:var(--glass-edge);border-radius:14px;box-shadow:inset 0 1px 0 rgb(255 255 255/.05)}
-.glass-shell .sp-editor-files,.glass-shell .sp-mobile-nav{background:var(--glass-control);border-color:var(--glass-edge)}
+.glass-shell .sp-mobile-nav{background:var(--glass-control);border-color:var(--glass-edge)}
 .glass-shell :is(.st-distinct,.st-chip[aria-pressed=true],.stitch-practice .sp-mobile-nav button[aria-pressed=true]){
   background:linear-gradient(145deg,rgb(var(--brand-action)/.18),rgb(var(--brand-action)/.055));border-color:rgb(var(--brand-action)/.42)
 }

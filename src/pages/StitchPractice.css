@@ -7,9 +7,9 @@
 .sp-workspace-grid { display:grid; gap:1rem; align-items:start; }
 .sp-workspace-grid > * { min-width:0; }
 .sp-mobile-nav { display:flex; gap:.25rem; border:1px solid rgb(var(--border-subtle)); padding:.25rem; margin-bottom:.875rem; border-radius:.625rem; background:rgb(var(--surface-panel)); }
-.sp-mobile-nav button,.sp-editor-files button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:42px; color:rgb(var(--content-secondary)); padding:.4rem .55rem; font-size:.8125rem; border-radius:.4rem; }
+.sp-mobile-nav button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:42px; color:rgb(var(--content-secondary)); padding:.4rem .55rem; font-size:.8125rem; border-radius:.4rem; }
 .sp-mobile-nav button { flex:1; }
-.sp-mobile-nav button[aria-pressed="true"],.sp-editor-files button[aria-pressed="true"] { color:rgb(var(--content-primary)); background:rgb(var(--surface-raised)); }
+.sp-mobile-nav button[aria-pressed="true"] { color:rgb(var(--content-primary)); background:rgb(var(--surface-raised)); }
 .sp-brief-label { display:none !important; }
 .sp-mentor-pane { display:none; }
 .stitch-practice[data-pane="mentor"] .sp-mentor-pane { display:block; }
@@ -21,14 +21,14 @@
 .sp-panel-label h2 { margin:0; font-size:.9375rem; }
 .sp-status { margin-left:auto; font-size:.75rem; color:rgb(var(--content-tertiary)); white-space:nowrap; }
 .sp-editor { min-width:0; overflow:hidden; }
-.sp-editor-files,.sp-editor-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; padding:.35rem .65rem; border-bottom:1px solid rgb(var(--border-subtle)); }
+.sp-editor-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; padding:.35rem .65rem; border-bottom:1px solid rgb(var(--border-subtle)); }
 .sp-editor-actions { border-top:1px solid rgb(var(--border-subtle)); border-bottom:0; gap:.45rem; }
 .sp-caption { color:rgb(var(--content-tertiary)); font-size:.75rem; line-height:1.45; }
 .sp-caption svg { display:inline; vertical-align:text-bottom; margin-right:.3rem; }
-.sp-source-input { display:block; width:100%; padding:1rem; color:rgb(var(--content-primary)); background:rgb(var(--surface-inset)); border:0; min-height:17rem; field-sizing:content; max-height:32rem; font:400 .8125rem/1.65 'JetBrains Mono Variable',monospace; resize:vertical; }
-.sp-source-input:focus-visible { border-radius:0; outline-offset:-2px; }
+
+
 .sp-editor-body { padding:1rem; }
-.sp-preview { display:block; width:100%; min-height:18rem; border:1px solid rgb(var(--border-subtle)); border-radius:.4rem; margin-top:.7rem; background:white; }
+
 .sp-attempt-history { padding:1rem; }
 .sp-attempt-history h2 { display:flex; align-items:center; gap:.45rem; font-size:.875rem; margin-bottom:.6rem; }
 .sp-attempt-history li { display:flex; align-items:center; justify-content:space-between; padding:.55rem 0; gap:.5rem; border-top:1px solid rgb(var(--border-subtle)); font-size:.8125rem; }
@@ -64,7 +64,7 @@
 .sp-header{padding:0 0 1rem;border-bottom:1px solid var(--sp-line);align-items:center}
 .sp-header h1,.sp-review-header h1{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.22;font-weight:600;letter-spacing:-.024em}
 .sp-mobile-nav{border-radius:8px;position:sticky;top:3.5rem;z-index:10}
-.sp-mobile-nav button[aria-pressed="true"],.sp-editor-files button[aria-pressed="true"]{color:rgb(var(--brand-action));background:rgb(var(--brand-action) / .09)}
+.sp-mobile-nav button[aria-pressed="true"]{color:rgb(var(--brand-action));background:rgb(var(--brand-action) / .09)}
 .sp-panel-label{padding:.75rem 1rem}
-.sp-brief-label{border-radius:8px}.sp-source-input{line-height:1.55}.sp-preview{border-radius:6px}
+.sp-brief-label{border-radius:8px}
 @media(min-width:1320px){.sp-workspace-grid{grid-template-columns:minmax(235px,.9fr) minmax(350px,1.65fr) minmax(250px,1fr);gap:12px}}
