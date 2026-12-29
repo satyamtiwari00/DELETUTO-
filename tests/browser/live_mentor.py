@@ -26,20 +26,52 @@ with sync_playwright() as p:
   assert not requests
   dialog.get_by_role('textbox',name='Type a question').fill('How do I debug CSS?')
   dialog.get_by_role('button',name='Send typed question').click()
-  expect(dialog.get_by_text('Start by checking the container width.')).to_be_visible()
+  if w==390:
+   dialog.get_by_role('navigation',name='Live Mentor panels').get_by_role('button',name='Transcript').click()
+  expect(dialog.get_by_role('log').get_by_text('Start by checking the container width.')).to_be_visible()
   assert len(requests)==1 and requests[0]['voice'] is True and 'workspace' not in requests[0],requests
   page.screenshot(path=str(OUT/f'{w}-conversation.png'))
   dialog.get_by_role('button',name='End',exact=True).click()
   expect(dialog).to_have_count(0)
   expect(page.get_by_role('textbox',name='Message to the mentor')).to_be_visible()
   page.goto(BASE+'/web-pilot/responsive')
+  html='<main><h1>My project</h1><button>Start</button><img src="/should-not-fetch-mentor"><script>window.mentorUnsafe=true</script></main>'
+  css='.container { display: block; }'
+  page.get_by_role('textbox',name='HTML code').fill(html)
+  page.get_by_role('button',name='styles.css').click()
+  page.get_by_role('textbox',name='CSS code').fill(css)
+  external=[]
+  page.on('request',lambda r:external.append(r.url) if 'should-not-fetch-mentor' in r.url else None)
   page.get_by_role('button',name='Open Live Mentor').click()
   expect(dialog.get_by_text('Adapt the layout for phones',exact=False)).to_be_visible()
   dialog.get_by_role('button',name='Start session').click()
   dialog.get_by_role('textbox',name='Type a question').fill('What do I do first?')
   dialog.get_by_role('button',name='Send typed question').click()
-  expect(dialog.get_by_text('Start by checking the container width.')).to_be_visible()
+  if w==390:
+   dialog.get_by_role('navigation',name='Live Mentor panels').get_by_role('button',name='Transcript').click()
+  expect(dialog.get_by_role('log').get_by_text('Start by checking the container width.')).to_be_visible()
   assert len(requests)==2 and requests[-1]['workspace']['title']=='Adapt the layout for phones'
+  if w==390:
+   dialog.get_by_role('navigation',name='Live Mentor panels').get_by_role('button',name='Workspace').click()
+  workspace=dialog.get_by_role('region',name='Workspace context')
+  expect(workspace).to_be_visible()
+  assert requests[-1]['workspace']['html']==html and requests[-1]['workspace']['css']==css
+  workspace.get_by_role('button',name='styles.css').click()
+  expect(workspace.get_by_text('.container',exact=True)).to_be_visible()
+  page.screenshot(path=str(OUT/f'{w}-code.png'))
+  workspace.get_by_role('button',name='Preview',exact=True).click()
+  frame=workspace.get_by_title('Local workspace HTML and CSS preview')
+  expect(frame).to_be_visible()
+  assert frame.get_attribute('sandbox')==''
+  expect(frame.content_frame.get_by_role('heading',name='My project')).to_be_visible()
+  assert not external and not page.evaluate('window.mentorUnsafe')
+  workspace.get_by_role('button',name='styles.css').click()
+  if w==1440:
+   dialog.get_by_role('button',name='Toggle workspace').click()
+   expect(workspace).to_be_hidden()
+   dialog.get_by_role('button',name='Toggle workspace').click()
+   expect(workspace).to_be_visible()
+  page.screenshot(path=str(OUT/f'{w}-workspace.png'))
   assert not errors,errors
   page.close()
  b.close()

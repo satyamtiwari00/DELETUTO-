@@ -27,7 +27,7 @@ with sync_playwright() as p:
  expect(d.get_by_text('Listening…',exact=False)).to_be_visible(timeout=15000)
  page.wait_for_timeout(1200)
  d.get_by_role('button',name='Finish speaking').click()
- expect(d.get_by_text('Try using flexbox.',exact=True)).to_be_visible(timeout=25000)
+ expect(d.get_by_role('log').get_by_text('Try using flexbox.',exact=True)).to_be_visible(timeout=25000)
  assert posts==['stt','chat'],posts
  assert page.evaluate("window.testStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))")
  d.get_by_role('button',name='End',exact=True).click()
