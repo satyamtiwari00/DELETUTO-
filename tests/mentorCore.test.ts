@@ -167,3 +167,14 @@ describe('Coding capability questions', () => {
     expect(model).toHaveBeenCalledTimes(3)
   })
 })
+
+it('sends inline images only to input review and coaching', async () => {
+  const image = 'data:image/jpeg;base64,/9j/2Q=='
+  expect(validateRequest({ ...okBody, image: 'https://example.com/photo.jpg' }).ok).toBe(false)
+  const fetchImpl = reply('Try the highlighted step.')
+  const result = await handleMentor({ method: 'POST', body: { ...okBody, image }, ip: '5', env, fetchImpl, limiter: createRateLimiter() })
+  expect(result.status).toBe(200)
+  const calls = fetchImpl.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))
+  for (const call of calls.slice(0, 2)) expect(call.messages[1].content[1].image_url.url).toBe(image)
+  expect(JSON.stringify(calls.slice(2))).not.toContain(image)
+})

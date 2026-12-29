@@ -44,6 +44,10 @@ with sync_playwright() as p:
    expect(send).to_be_enabled()
    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
    page.screenshot(path=str(OUT/f'{w}-{theme}-mentor.png'))
+   expect(page.locator('footer[aria-label="Workspace support"]')).to_have_count(0)
+   page.locator('.stitch-mentor input[type=file]').set_input_files(str(OUT/f'{w}-{theme}-mentor.png'))
+   expect(page.get_by_role('button',name='Remove image')).to_be_visible()
+   page.get_by_role('button',name='Remove image').click()
    assert not errors,errors
    ctx.close()
    print(w,theme,'5 reversible chapters, reduced motion, mentor mode and send passed',flush=True)

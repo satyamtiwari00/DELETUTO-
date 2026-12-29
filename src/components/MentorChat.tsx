@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, ChevronDown, Lightbulb, Loader2, RotateCcw, SlidersHorizontal, Sparkles, Square, Trash2, WifiOff } from 'lucide-react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowUp, ChevronDown, Lightbulb, Loader2, RotateCcw, ImagePlus, X, Square, Trash2, WifiOff } from 'lucide-react'
 import type { Challenge, ChatMessage, MentorMode } from '../types'
 import { useApp } from '../store/AppStore'
 import { getMentorProvider, mentorFeedbackMessage, MentorError } from '../services/mentor'
 import { cn, uid } from '../lib/utils'
+import { prepareMentorImage } from '../services/mentor/image'
 import { Markdown } from './Markdown'
 import { Badge, Button, ConfirmDialog } from './ui'
 
@@ -17,12 +18,25 @@ const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
 
 const MAX_CHARS = 2000
 
-export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: string; challenge?: Challenge; tall?: boolean }) {
+export function MentorChat({ chatKey, challenge, tall = false, children }: { children?: ReactNode; chatKey: string; challenge?: Challenge; tall?: boolean }) {
   const { state, setChat, updateSettings } = useApp()
   const { settings } = state
   const messages = useMemo(() => state.chats[chatKey] ?? [], [state.chats, chatKey])
   const [mode, setMode] = useState<Exclude<MentorMode, 'hint'>>('ask')
   const [text, setText] = useState('')
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [image, setImage] = useState<string>()
+  const [sentImage, setSentImage] = useState<{ id: string; url: string }>()
+  const [imageError, setImageError] = useState('')
+  const [processing, setProcessing] = useState(false)
+  async function attach(file: File) {
+    setImageError('')
+    setProcessing(true)
+    setImage(undefined)
+    try { setImage(await prepareMentorImage(file)) }
+    catch (e) { setImageError(e instanceof DOMException ? 'Cannot read this image.' : String(e)) }
+    finally { setProcessing(false) }
+  }
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<MentorError | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
@@ -42,7 +56,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     window.addEventListener('offline', change)
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
   }, [])
-  const canSend = settings.demoMode || online
+  const canSend = !processing && (settings.demoMode ? !image : online)
   function stop() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -52,7 +66,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [messages.length, loading, error])
 
-  async function run(history: ChatMessage[], useMode: MentorMode, level: 1 | 2 | 3) {
+  async function run(history: ChatMessage[], useMode: MentorMode, level: 1 | 2 | 3, attachment?: string) {
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
@@ -60,7 +74,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
     setError(null)
     try {
       const out = await getMentorProvider(settings.demoMode).send(
-        { mode: useMode, language: settings.mentorLanguage, hintLevel: level, history, challenge },
+        { mode: useMode, language: settings.mentorLanguage, hintLevel: level, history, challenge, image: attachment },
         controller.signal,
       )
       if (controller.signal.aborted || abortRef.current !== controller) return
@@ -75,21 +89,23 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
   }
 
   function send(content: string, useMode: MentorMode) {
-    const clean = content.trim()
+    const clean = content.trim() || (image ? 'Please explain this image.' : '')
     if (!clean || loading || !canSend) return
     const level = (useMode === 'hint' ? nextHint : Math.max(1, Math.min(3, hintsUsed))) as 1 | 2 | 3
     const userMsg: ChatMessage = { id: uid(), role: 'user', content: clean, at: new Date().toISOString(), mode: useMode }
     const history = [...latest.current, userMsg]
     setChat(chatKey, history)
     setText('')
-    void run(history, useMode, level)
+    if (image) setSentImage({ id: userMsg.id, url: image })
+    setImage(undefined)
+    void run(history, useMode, level, image)
   }
 
   function retry() {
     const lastUser = [...latest.current].reverse().find((m) => m.role === 'user')
     if (!lastUser || loading || !canSend) return
     const level = lastUser.mode === 'hint' ? nextHint : Math.max(1, Math.min(3, hintsUsed)) as 1 | 2 | 3
-    void run(latest.current, lastUser.mode ?? 'ask', level)
+    void run(latest.current, lastUser.mode ?? 'ask', level, sentImage?.id === lastUser.id ? sentImage.url : undefined)
   }
 
   const starters = challenge
@@ -122,10 +138,10 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
       >
         {messages.length === 0 && !loading && (
           <div className="mentor-empty flex h-full flex-col items-start justify-center gap-3">
-            {tall && <><span className="mentor-welcome-mark"><Sparkles size={25} aria-hidden /></span><h2>What are you building?</h2></>}
-            <p className="max-w-sm text-text-2">
+            {tall && <><h2>What are you building?</h2></>}
+            {!tall && <p className="max-w-sm text-text-2">
               {challenge ? 'Ask about this challenge, or request a hint. Hints go from a nudge to a partial example, never the full answer.' : 'Ask a question, paste an error, or pick a challenge to get hints tied to it.'}
-            </p>
+            </p>}
             <div className="flex flex-wrap gap-2">
               {starters.map((s) => (
                 <Button key={s.label} size="sm" disabled={!canSend} onClick={() => { setMode(s.mode); if (settings.demoMode) send(s.text, s.mode); else setText(s.text) }}>{s.label}</Button>
@@ -137,6 +153,7 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         {messages.map((m) => (
           <div key={m.id} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
             <div className={cn('max-w-[92%] min-w-0 break-words rounded-card px-4 py-3 text-sm leading-6', m.role === 'user' ? 'bg-ink-raised text-text' : 'border border-ink-line bg-ink-deep text-text-2')}>
+              {sentImage?.id === m.id && <img src={sentImage.url} alt="Sent attachment" className="mb-2 max-h-40 rounded-lg" />}
               {m.role === 'assistant' && tall && <p className="mb-1 text-xs font-medium text-accent">{m.mode === 'hint' ? 'Mentor · Progressive hint' : 'Mentor guidance'}</p>}
               {m.role === 'assistant' ? <Markdown text={m.content} /> : <p className="whitespace-pre-wrap">{m.content}</p>}
               {m.role === 'assistant' && m.source === 'demo' && (
@@ -173,55 +190,68 @@ export function MentorChat({ chatKey, challenge, tall = false }: { chatKey: stri
         className="mentor-form p-3"
         onSubmit={(e) => { e.preventDefault(); send(text, mode) }}
       >
+        {!settings.demoMode && (
+          <p id={`privacy-${chatKey}`} className="mb-2 text-center text-xs leading-4 text-text-2">
+            Sending shares {image ? 'your image, ' : ''}recent chat and task details with AI.{' '}
+            <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
+          </p>
+        )}
         <div className="mentor-composer">
+        {tall && <div className="flex items-center gap-2">
+          <input hidden ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void attach(file)
+          }} />
+          <button type="button" className="mentor-context" aria-label="Upload image" title="Upload image" disabled={processing || loading} onClick={() => fileInput.current?.click()}><ImagePlus size={18} /></button>
+          {processing && <span role="status">Preparing image…</span>}
+          {image && <><img className="size-12 rounded-lg object-cover" src={image} alt="Image preview" />
+            <button type="button" aria-label="Remove image" className="mentor-context" onClick={() => setImage(undefined)}><X size={16} /></button>
+            {settings.demoMode && <span className="text-xs">Switch off demo mode in Settings to send images.</span>}</>}
+          {imageError && <span role="alert" className="text-xs">{imageError}</span>}
+        </div>}
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
           id={`msg-${chatKey}`} aria-describedby={settings.demoMode ? undefined : `privacy-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
-          placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Type your message here…'}
+          placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Ask AI Mentor a question…'}
           className="mentor-input"
         />
         <div className="mentor-toolbar">
           <div className="mentor-tools">
             <label className="mentor-mode-control" title="Choose mentor mode">
-              <SlidersHorizontal size={18} aria-hidden />
+
               <select aria-label="Mentor mode" value={mode} onChange={e => setMode(e.target.value as Exclude<MentorMode, 'hint'>)}>
                 {MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
               </select>
               <ChevronDown size={13} aria-hidden />
             </label>
-            <span className="mentor-tool-divider" aria-hidden />
+            {children}
             {challenge && (
               <button type="button" className="mentor-icon-button" title={hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`} aria-label={hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`} disabled={loading || !canSend || hintsUsed >= 3} onClick={() => send(`Give me hint ${nextHint} of 3 for this challenge.`, 'hint')}>
                 <Lightbulb size={19} aria-hidden /><span className="mentor-hint-count">{nextHint}/3</span>
               </button>
             )}
-            <button type="button" className="mentor-icon-button" title="Clear conversation" aria-label="Clear" disabled={messages.length === 0} onClick={() => setConfirmClear(true)}>
+            {messages.length > 0 && <button type="button" className="mentor-icon-button" title="Clear conversation" aria-label="Clear" disabled={messages.length === 0} onClick={() => setConfirmClear(true)}>
               <Trash2 size={18} aria-hidden />
-            </button>
+            </button>}
           </div>
           <div className="mentor-send-group">
             {text.length > MAX_CHARS - 300 && <span className="tabular font-mono text-xs text-text-3">{text.length}/{MAX_CHARS}</span>}
-            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label="Send" title="Send" disabled={!text.trim() || !canSend}>
+            {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label="Send" title="Send" disabled={(!text.trim() && !image) || !canSend}>
               <ArrowUp size={21} strokeWidth={2.6} aria-hidden />
             </button>}
           </div>
         </div>
         </div>
-        {!settings.demoMode && (
-          <p id={`privacy-${chatKey}`} className="mt-2 text-center text-xs leading-4 text-text-2">
-            Sending shares recent chat and task details with AI.{' '}
-            <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
-          </p>
-        )}
       </form>
 
       <ConfirmDialog
         open={confirmClear} title="Clear this conversation?" confirmLabel="Clear" danger
         body="The messages are removed from this browser and the hint counter resets."
         onCancel={() => setConfirmClear(false)}
-        onConfirm={() => { stop(); setError(null); setChat(chatKey, []); setConfirmClear(false) }}
+        onConfirm={() => { stop(); setSentImage(undefined); setError(null); setChat(chatKey, []); setConfirmClear(false) }}
       />
     </div>
   )

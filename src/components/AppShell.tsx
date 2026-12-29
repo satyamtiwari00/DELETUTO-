@@ -201,11 +201,11 @@ export function AppShell() {
               : <Button size="sm" onClick={() => downloadCopy(exportJson())}>Download this tab</Button>}
           </div>
         )}
-        <main id="main" className={cn("mx-auto w-full flex-1 animate-rise px-4 py-6 sm:px-6 lg:px-8 lg:py-8", pathname.startsWith("/workspace/") ? "max-w-[1600px]" : "max-w-[1120px]")} key={pathname}>
+        <main id="main" className={cn("mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8", pathname !== "/mentor" && "animate-rise", pathname.startsWith("/workspace/") ? "max-w-[1600px]" : "max-w-[1120px]")} data-mentor={pathname === "/mentor" ? "full" : undefined} key={pathname}>
           <Bulletin />
           <Outlet />
         </main>
-        <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1120px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
+        {pathname !== "/mentor" && <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1120px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>© 2026 DELETUTO</span>
             <OwnerLink />
@@ -214,7 +214,7 @@ export function AppShell() {
             <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DELETUTO feedback')}>Send feedback</a>
             {INSTAGRAM_URL && <a className="inline-flex min-h-11 items-center gap-2 hover:text-accent hover:underline" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><Instagram size={16} aria-hidden />Instagram</a>}
           </div>
-        </footer>
+        </footer>}
       </div>
     </div>
   )

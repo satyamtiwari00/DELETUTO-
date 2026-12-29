@@ -79,6 +79,7 @@ export const serverProvider: MentorProvider = {
         language: input.language,
         hintLevel: input.hintLevel,
         messages: history,
+        image: input.image,
         challenge: input.challenge ? challengeContext(input.challenge) : undefined,
       },
       signal,

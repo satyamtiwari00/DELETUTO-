@@ -4,6 +4,7 @@ export interface MentorRequestInput {
   mode: MentorMode
   language: Language
   hintLevel: 1 | 2 | 3
+  image?: string
   history: ChatMessage[]
   challenge?: Challenge
 }

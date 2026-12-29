@@ -1,10 +1,10 @@
-import { handleMentor, LIMITS, UpstreamError, type HandlerResult, type UpstreamProvider } from '../../api/_lib/mentorCore'
+import { withMentorImage, handleMentor, LIMITS, UpstreamError, type HandlerResult, type UpstreamProvider } from '../../api/_lib/mentorCore'
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 
 type AiBinding = {
   run(model: string, input: {
-    messages: Parameters<UpstreamProvider['complete']>[0]['messages']
+    messages: ReturnType<typeof withMentorImage>
     response_format?: { type: string; json_schema: Record<string, unknown> }
     max_tokens: number
     temperature: number
@@ -137,7 +137,7 @@ export async function verifyLearner(request: Request, env: Context['env']): Prom
 function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
   return {
     id: 'cloudflare-workers-ai',
-    async complete({ messages, maxTokens, temperature, signal }) {
+    async complete({ messages, maxTokens, temperature, signal, image }) {
       const timeout = () => new UpstreamError(504, 'timeout')
       if (signal.aborted) throw timeout()
       let abort: () => void = () => {}
@@ -147,8 +147,9 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
       })
       try {
         const review = maxTokens === 32
-        const result = await Promise.race([ai.run(MODEL, {
-          messages,
+        const model = image ? '@cf/meta/llama-4-scout-17b-16e-instruct' : MODEL
+        const result = await Promise.race([ai.run(model, {
+          messages: withMentorImage(messages, image),
           ...(review ? { response_format: {
             type: 'json_schema',
             json_schema: {
@@ -165,11 +166,11 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
         // Workers AI returns an already parsed object when the reply is JSON,
         // with or without structured mode. Evaluations arrive this way.
         if (response && typeof response === 'object') {
-          return { text: JSON.stringify(response), model: MODEL }
+          return { text: JSON.stringify(response), model }
         }
         const text = typeof response === 'string' ? response.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() : ''
         if (!text) throw new UpstreamError(502, 'bad_reply')
-        return { text, model: MODEL }
+        return { text, model }
       } catch (error) {
         if (error instanceof UpstreamError) throw error
         const problem = error as { status?: number; code?: number | string; message?: string } | null

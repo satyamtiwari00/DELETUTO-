@@ -79,3 +79,67 @@
 /* Keep the chat's chrome quiet so the reference-shaped composer is the focus. */
 .glass-shell .glass-card.st-mentor-chat{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none}
 .st-mentor-chat .mentor-form{padding:8px 0 12px}
+
+/* Keep the conversation scrollable independently of the composer and dock. */
+.app-shell:has(main[data-mentor="full"]) { padding-bottom:0 }
+main[data-mentor="full"] { padding-block:0 }
+.stitch-mentor {
+  position:fixed;
+  inset:64px 16px calc(94px + var(--dock-lift) + env(safe-area-inset-bottom));
+  z-index:35;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:8px;
+  container-type:inline-size;
+}
+.stitch-mentor .st-mentor-heading {padding-block:6px 12px;gap:8px}
+.st-mentor-chat .mentor-layout {height:100%;min-height:0}
+.st-mentor-chat .mentor-log {flex:1;min-height:0;overscroll-behavior:contain}
+.st-mentor-chat .mentor-empty {min-height:max-content}
+.st-mentor-chat .mentor-form {flex:none;padding-bottom:2px}
+@container (max-width:679px) {
+  .st-mentor-heading h1 {font-size:20px}
+  .st-mentor-heading p,.st-mentor-heading label {display:none}
+  .st-mentor-heading>div {max-width:100%}
+  .st-mentor-heading select {max-width:100%;font-size:14px}
+  .st-mentor-heading {padding-right:36px}
+  .st-mentor-chat .mentor-empty {gap:8px}
+  .st-mentor-chat .mentor-log {padding:8px}
+}
+@media(max-height:600px) {
+  .stitch-mentor {overflow-y:auto;grid-template-rows:auto minmax(340px,1fr)}
+}
+.stitch-mentor .st-mentor-heading {border:0}
+.stitch-mentor .mentor-empty button {border-radius:99px}
+.stitch-mentor .mentor-mode-control,.mentor-context {
+  background:rgb(var(--content-primary)/.06);
+  border-radius:99px;
+  padding-inline:12px;
+  min-height:36px;
+}
+.mentor-context {display:grid;place-items:center;width:36px;padding:0;color:rgb(var(--content-secondary))}
+.stitch-mentor .mentor-mode-control select {width:fit-content;field-sizing:content;max-width:110px}
+.stitch-mentor .mentor-composer {position:relative;isolation:isolate;border-radius:26px;padding:12px}
+.stitch-mentor .mentor-composer::before {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:-1px;
+  border-radius:inherit;
+  background:conic-gradient(from var(--mentor-angle),transparent 10%,#769aff,#cb77fa 38%,#ffbc75,transparent 61%,transparent 76%,#759cff,transparent);
+  padding:1.5px;
+  mask:linear-gradient(white 0 0) content-box exclude,linear-gradient(white 0 0);
+  animation:mentor-beam 6s linear infinite;
+}
+@property --mentor-angle {syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mentor-beam {to {--mentor-angle:360deg}}
+@media(prefers-reduced-motion:reduce){.stitch-mentor .mentor-composer::before{animation:none}}
+@container (max-width:400px){
+  .stitch-mentor .mentor-mode-control {padding-inline:7px}
+  .stitch-mentor .mentor-mode-control select {max-width:72px}
+  .stitch-mentor .mentor-send {width:38px;height:38px}
+}
+.stitch-mentor .mentor-form > p {margin-bottom:10px}
+.stitch-mentor .mentor-input {resize:none;field-sizing:content;min-height:64px}
+@media(min-width:900px) and (hover:hover) {
+  .stitch-mentor {bottom:calc(138px + var(--dock-lift) + env(safe-area-inset-bottom))}
+}
