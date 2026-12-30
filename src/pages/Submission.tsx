@@ -138,7 +138,7 @@ export default function Submission() {
 
         <Card className="p-6" as="section">
           <h2 className="mb-1 text-base">Deliverables</h2>
-          <p className="mb-4 text-[13px] text-text-3">Tick what you have actually produced. Be accurate, the check uses this.</p>
+          <p className="mb-4 text-[13px] text-text-3">Tick what you have actually produced. Be accurate: the completeness check uses your selections.</p>
           <ul className="space-y-3">
             {c.deliverables.map((d) => (
               <li key={d.id}>
@@ -175,7 +175,7 @@ export default function Submission() {
 
         <Card className="p-6" as="section">
           <h2 className="mb-1 text-base">Self-assessment</h2>
-          <p className="mb-5 text-[13px] text-text-3">Rate your work against each rubric criterion. 1 is not yet, 4 is strong. Your ratings are capped if the completeness checks disagree.</p>
+          <p className="mb-5 text-[13px] text-text-3">Rate your work against each rubric criterion. A rating of 1 means “Not yet”; a rating of 4 means “Strong”. Your ratings are capped if the completeness checks disagree.</p>
           <div className="space-y-6">
             {c.criteria.map((r) => (
               <fieldset key={r.id}>

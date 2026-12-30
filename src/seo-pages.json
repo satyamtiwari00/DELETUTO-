@@ -52,7 +52,7 @@
       "heading": "Free Web Development Path",
       "sectionHeading": "What you can build",
       "points": [
-        "Build a semantic page and link to a feature list.",
+        "Build a semantic HTML page and link to a feature list.",
         "Style a readable section and lay out feature cards using Flexbox or Grid.",
         "Adapt a layout for phones and build your first landing page."
       ],
@@ -70,7 +70,7 @@
         {
           "heading": "Five tasks and a landing-page capstone",
           "paragraphs": [
-            "Build a semantic page with one descriptive H1 and a paragraph inside main. Next, add a feature list with at least two activities and a meaningful link to that section. These tasks connect HTML structure to a real reader's needs rather than asking you to memorise syntax alone.",
+            "Build a semantic HTML page with one descriptive H1 and a paragraph inside the main element. Next, add a feature list with at least two activities and a meaningful link to that section. These tasks connect HTML structure to a real reader's needs rather than asking you to memorise syntax alone.",
             "Style a readable section using spacing, then arrange the feature cards with Flexbox or Grid. Add a viewport setting and a width-based media query for phones. Finally, combine those skills into the reading-club landing page. Short tasks are estimated at 15–30 minutes each; the capstone is estimated at 60–90 minutes. Take more time when you need it."
           ]
         },
@@ -270,7 +270,7 @@
       ],
       "kind": "collection",
       "lastmod": "2026-12-29",
-      "intro": "Explore three available practice paths: Web Development, Communication and UI/UX Design. Each starts with a concrete brief and asks you to make, check and revise your own work. Choose a path based on what you want to produce today; upcoming tracks are labelled Coming Soon and are not available for new starts.",
+      "intro": "Explore three available practice paths: Web Development, Communication and UI/UX Design. Each starts with a concrete brief and asks you to make, check and revise your own work. Choose a path based on what you want to produce today; upcoming tracks are labelled Coming Soon and are not yet open to new learners.",
       "sections": [
         {
           "heading": "Choose your first outcome",

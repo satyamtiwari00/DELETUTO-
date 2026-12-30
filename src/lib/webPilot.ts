@@ -16,11 +16,11 @@ export const pilotRules = {
 type Rule = keyof typeof pilotRules
 type Task = { id: string; title: string; time: string; brief: string; checks: readonly Rule[]; critical: readonly Rule[] }
 export const webTasks: readonly Task[] = [
-  { id: 'structure', title: 'Build a semantic page', time: '15–20 min', brief: 'A reading club needs a short introduction. Give the page one descriptive title and a paragraph inside its main content.', checks: ['heading', 'intro'], critical: ['heading', 'intro'] },
+  { id: 'structure', title: 'Build a semantic HTML page', time: '15–20 min', brief: 'A reading club needs a short introduction. Use semantic HTML (tags that describe their purpose, such as <main>, <h1> and <p>). Include one descriptive heading and an introductory paragraph inside the main element.', checks: ['heading', 'intro'], critical: ['heading', 'intro'] },
   { id: 'call-to-action', title: 'Link to a feature list', time: '15–20 min', brief: 'Add a meaningful jump link so visitors can find two club activities without scrolling through the full page.', checks: ['features', 'action'], critical: ['features', 'action'] },
   { id: 'spacing', title: 'Style a readable section', time: '20–25 min', brief: 'Style the introduction so its text has room to breathe. Use a clear heading, a paragraph and spacing in your CSS.', checks: ['heading', 'intro', 'spacing'], critical: ['spacing'] },
   { id: 'layout', title: 'Lay out feature cards', time: '20–30 min', brief: 'Organize at least two activities as a list. Use Flexbox or Grid and give the items space.', checks: ['features', 'layout', 'spacing'], critical: ['features', 'layout'] },
-  { id: 'responsive', title: 'Adapt the layout for phones', time: '20–30 min', brief: 'Make the feature layout adapt to a narrower screen. Add the viewport setting and a width-based breakpoint, then compare the wide and phone preview.', checks: ['features', 'layout', 'mobile'], critical: ['layout', 'mobile'] },
+  { id: 'responsive', title: 'Adapt the layout for phones', time: '20–30 min', brief: 'Make the feature layout adapt to a narrower screen. Add the viewport setting and a width-based breakpoint, then compare the desktop and phone previews.', checks: ['features', 'layout', 'mobile'], critical: ['layout', 'mobile'] },
   { id: 'landing-page', title: 'Build your first landing page', time: '60–90 min', brief: 'Build a landing page for a campus reading club. Explain who it is for, show at least two activities, and give visitors a clear action. Build it before opening hints, then test the actual layout in your own browser at phone and desktop widths.', checks: ['heading', 'intro', 'features', 'action', 'spacing', 'layout', 'mobile'], critical: ['heading', 'action', 'mobile'] },
 ]
 

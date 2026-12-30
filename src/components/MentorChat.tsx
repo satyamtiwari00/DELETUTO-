@@ -217,7 +217,7 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
           id={`msg-${chatKey}`} aria-describedby={settings.demoMode ? undefined : `privacy-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2} readOnly={voiceBusy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
-          placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Ask AI Mentor a question…'}
+          placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Ask the AI Mentor a question…'}
           className="mentor-input"
         />
         <div className="mentor-toolbar">

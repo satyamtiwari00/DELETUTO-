@@ -59,7 +59,7 @@ export default function ChallengeDetail() {
           )}
           <div className="mt-5"><LoopStages status={status} /></div>
         </div>
-        {comingSoon ? <div className="space-y-2"><Badge>Coming Soon</Badge><p className="text-sm text-text-2">New starts are not open yet.</p><ButtonLink to={`/workspace/${c.id}`} size="sm">Recover a saved cloud draft</ButtonLink></div> : <Button variant="primary" size="lg" onClick={primary}>{label}</Button>}
+        {comingSoon ? <div className="space-y-2"><Badge>Coming Soon</Badge><p className="text-sm text-text-2">This challenge is not open to new learners yet.</p><ButtonLink to={`/workspace/${c.id}`} size="sm">Recover a saved cloud draft</ButtonLink></div> : <Button variant="primary" size="lg" onClick={primary}>{label}</Button>}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
