@@ -40,7 +40,7 @@ with sync_playwright() as p:
         expect(page.get_by_text("0 of 6 attempted", exact=False)).to_be_visible()
         page.get_by_role("button", name="Reset sample").click()
         expect(page.get_by_role("button", name="Check sample code")).to_be_visible()
-        page.get_by_role("link", name="Start Build a semantic page").click()
+        page.get_by_role("link", name="Start Build a semantic HTML page").click()
         page.get_by_role("textbox", name="HTML code").fill("<main><h1>Club</h1><p>Practice reading.</p></main>")
         page.get_by_role("button", name="Check first attempt").click()
         expect(page.get_by_text("100/100 · Passed local checks")).to_be_visible()

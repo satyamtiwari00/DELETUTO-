@@ -21,7 +21,7 @@ export default function MentorPage() {
         {challenge && <Link to={progress ? `/workspace/${challenge.id}` : `/challenges/${challenge.id}`} className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-text-2 hover:text-text">
           <ArrowLeft size={16} aria-hidden /> Back to {progress ? 'workspace' : 'challenge'}
         </Link>}
-        <h1 id="mentor-title" className="sr-only"> AI Mentor</h1>
+        <h1 id="mentor-title" className="sr-only">AI Mentor</h1>
         {challenge && <p className="mt-1 text-sm text-text-2">{`Context: ${challenge.title}${progress ? ` · Attempt #${progress.submissions.length + (progress.status === 'submitted' || progress.status === 'completed' ? 0 : 1)}` : ''}`}</p>}
       </div>
     </header>

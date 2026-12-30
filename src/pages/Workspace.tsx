@@ -63,7 +63,7 @@ export default function Workspace() {
     return (
       <>
       <WorkspaceDraftSync key={c.id} challengeId={c.id} />
-      {!isAvailableChallenge(c.id) ? <EmptyState title="Coming Soon" body="New starts are not open yet. If you previously saved a draft to your account, check it above." action={<ButtonLink to="/explore">View free paths</ButtonLink>} /> : <EmptyState
+      {!isAvailableChallenge(c.id) ? <EmptyState title="Coming Soon" body="This challenge is not open to new learners yet. If you previously saved a draft to your account, check it above." action={<ButtonLink to="/explore">View free paths</ButtonLink>} /> : <EmptyState
         title="Start this challenge to open its workspace"
         body="Starting creates a workspace in this browser with your steps, notes and mentor chat."
         action={<><Button variant="primary" onClick={() => { startChallenge(c.id) }}>Start challenge</Button><ButtonLink to={`/challenges/${c.id}`}>Read the brief first</ButtonLink></>}

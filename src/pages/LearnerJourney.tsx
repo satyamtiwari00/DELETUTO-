@@ -69,7 +69,7 @@ export default function LearnerJourney() {
             <p className="text-sm text-text-2">{nextTask.detail}</p>
             <Button type="button" onClick={() => toggleStep(project.id, nextTask.id)}>Mark step done</Button>
           </> : <ButtonLink to={'/submit/' + project.id} variant="primary">Submit proof for review</ButtonLink>)
-            : <p className="text-sm text-text-2">{status === 'not_started' ? (comingSoon ? 'This project is not accepting new starts yet.' : 'Start your project to work through the first step.') : status === 'submitted' ? 'Your proof is ready for feedback.' : 'Your finished work is in your portfolio.'}</p>}
+            : <p className="text-sm text-text-2">{status === 'not_started' ? (comingSoon ? 'This project is not open to new learners yet.' : 'Start your project to work through the first step.') : status === 'submitted' ? 'Your proof is ready for feedback.' : 'Your finished work is in your portfolio.'}</p>}
         </Card>
         <Card as="section" className="space-y-3 p-5">
           <h2 className="text-base">Build, prove, improve</h2>

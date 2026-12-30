@@ -68,7 +68,7 @@ function PilotView({ taskId }: { taskId?: string }) {
       storage.current = raw
       setHistory(next)
       setError('')
-      setNotice('Submitted to My Evidence and recorded in Progress on this browser.')
+      setNotice('Submitted to My Evidence and recorded in Progress in this browser.')
     } catch {
       setError('Submission failed. Download your proof, then reload and try again.')
     }
@@ -119,7 +119,7 @@ function PilotView({ taskId }: { taskId?: string }) {
     {saved.blocked && <p role="alert" className="mb-4 text-sm text-bad">Saved pilot work could not be opened. Do not clear browser data if you need to keep it.</p>}
     <Card as="section" className="mb-6 p-4 sm:p-6">
       <h2 className="text-base">Your practice history</h2>
-      <p className="mt-1 text-sm text-text-2">Free, English-only, and saved on this browser. No sign-in or upload. Begin with basic HTML and CSS.</p>
+      <p className="mt-1 text-sm text-text-2">Free, English-only practice with progress saved in this browser. No sign-in or upload required. Begin with basic HTML and CSS.</p>
       <p className="mt-2 text-sm text-text-2">{Object.keys(history).length} of 6 attempted · {completed} passed local checks. Open a challenge to review its saved first and latest results.</p>
     </Card>
     {supported && <PilotWalkthrough />}
