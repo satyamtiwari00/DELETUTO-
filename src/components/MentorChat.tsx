@@ -7,6 +7,7 @@ import { getMentorProvider, mentorFeedbackMessage, MentorError } from '../servic
 import { cn, uid } from '../lib/utils'
 import { prepareMentorImage } from '../services/mentor/image'
 import { Markdown } from './Markdown'
+import { VoiceTyping } from './VoiceTyping'
 import { Badge, Button, ConfirmDialog } from './ui'
 
 const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
@@ -24,6 +25,7 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
   const messages = useMemo(() => state.chats[chatKey] ?? [], [state.chats, chatKey])
   const [mode, setMode] = useState<Exclude<MentorMode, 'hint'>>('ask')
   const [text, setText] = useState('')
+  const [voiceBusy, setVoiceBusy] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [image, setImage] = useState<string>()
   const [sentImage, setSentImage] = useState<{ id: string; url: string }>()
@@ -56,7 +58,7 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
     window.addEventListener('offline', change)
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change) }
   }, [])
-  const canSend = !processing && (settings.demoMode ? !image : online)
+  const canSend = !processing && !voiceBusy && (settings.demoMode ? !image : online)
   function stop() {
     abortRef.current?.abort()
     abortRef.current = null
@@ -212,12 +214,13 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
         </div>}
         <label htmlFor={`msg-${chatKey}`} className="sr-only">Message to the mentor</label>
         <textarea
-          id={`msg-${chatKey}`} aria-describedby={settings.demoMode ? undefined : `privacy-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2}
+          id={`msg-${chatKey}`} aria-describedby={settings.demoMode ? undefined : `privacy-${chatKey}`} value={text} maxLength={MAX_CHARS} rows={2} readOnly={voiceBusy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text, mode) } }}
           placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Ask AI Mentor a question…'}
           className="mentor-input"
         />
+        <div className="flex flex-wrap justify-end gap-2"><VoiceTyping key={chatKey} draft={text} onDraft={setText} onBusy={setVoiceBusy} disabled={loading || processing} /></div>
         <div className="mentor-toolbar">
           <div className="mentor-tools">
             <label className="mentor-mode-control" title="Choose mentor mode">

@@ -84,7 +84,7 @@ await writeFile('dist/_redirects', redirects + '\n# Portfolio records use browse
 let headers = await readFile('dist/_headers', 'utf8')
 // Known unpublished briefs are recoverable but must not enter the search index.
 for (const path of [...appRoutes].filter(p => p.startsWith('/challenges/'))) headers += '\n' + path + '\n  X-Robots-Tag: noindex, follow\n'
-if (gaId && !preview) headers = headers.replace("script-src 'self';", "script-src 'self' https://www.googletagmanager.com;").replace("connect-src 'self'", "connect-src 'self' https://*.google-analytics.com https://www.googletagmanager.com").replace("img-src 'self' data: blob:;", "img-src 'self' data: blob: https://*.google-analytics.com;")
+if (gaId && !preview) headers = headers.replace("script-src 'self'", "script-src 'self' https://www.googletagmanager.com").replace("connect-src 'self'", "connect-src 'self' https://*.google-analytics.com https://www.googletagmanager.com").replace("img-src 'self' data: blob:;", "img-src 'self' data: blob: https://*.google-analytics.com;")
 if (preview) headers += '\n/*\n  X-Robots-Tag: noindex, follow\n'
 await writeFile('dist/_headers', headers)
 
@@ -96,7 +96,7 @@ for (const page of entries) {
 }
 await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   entries.map(p => '  <url><loc>' + escape(origin + p.path) + '</loc><lastmod>' + p.lastmod + '</lastmod></url>').join('\n') + '\n</urlset>\n')
-const privatePaths = ['/account','/admin','/app','/journey','/level-1','/data-path','/workspace','/mentor','/submit','/evaluation','/portfolio','/progress','/settings','/feedback','/api/']
+const privatePaths = ['/account','/admin','/app','/journey','/level-1','/data-path','/workspace','/mentor','/submit','/evaluation','/portfolio','/progress','/settings','/feedback','/api/','/voice/']
 const agents = ['*','OAI-SearchBot','GPTBot','ClaudeBot','Claude-SearchBot','Claude-User','PerplexityBot']
 await writeFile('dist/robots.txt', agents.map(agent => 'User-agent: ' + agent + '\n' + (preview ? 'Disallow: /\n' :
   'Allow: /\n' + privatePaths.map(p => 'Disallow: ' + p).join('\n') + '\n')).join('\n') + '\nSitemap: ' + origin + '/sitemap.xml\n')

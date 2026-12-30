@@ -1,0 +1,8 @@
+TinyASR speech recognition library and model files
+Upstream: https://github.com/dkaraush/tinyasr
+Public assets retrieved 2026-12-30 from https://dkaraush.github.io/tinyasr/.
+Licensed under Apache License 2.0; see LICENSE.txt.
+Recognition worker adapted from upstream web demo. Model data split into
+static chunks for Cloudflare Pages; reconstructed unchanged in the browser.
+Models trained primarily on YODAS v3 (ESPnet, CC BY 3.0).
+Silero VAD is MIT licensed: https://github.com/snakers4/silero-vad
