@@ -91,7 +91,7 @@ export class TinyAsr {
     progress('Preparing the model', 100)
     await this.request({ type: 'model', file: filename.replace('.gz', ''), buf }, 'loaded', [buf])
   }
-  async start(onText: (text: string) => void) {
+  async start(onText: (text: string) => void, onLevel?: (rms: number) => void) {
     if (this.closed || !this.worker || this.ctx) throw new Error('Voice session is not ready.')
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone unavailable on this browser.')
     if (!globalThis.AudioContext || !globalThis.AudioWorkletNode) throw new Error('Microphone processing unsupported. Try Chrome or Edge.')
@@ -109,7 +109,10 @@ export class TinyAsr {
       this.node = node
       const source = ctx.createMediaStreamSource(stream), silent = ctx.createGain(); silent.gain.value = 0
       this.worker.postMessage({ type: 'start', file: PACKS[this.lang].replace('.gz', ''), lang: this.lang })
-      node.port.onmessage = ({ data: x }: MessageEvent<Float32Array>) => { if (!this.closed && !this.stopping) this.worker?.postMessage({ type: 'audio', x }, [x.buffer]) }
+      node.port.onmessage = ({ data: x }: MessageEvent<Float32Array>) => { if (!this.closed && !this.stopping) {
+        if (onLevel) { let power = 0; for (const sample of x) power += sample * sample; onLevel(Math.sqrt(power / Math.max(1, x.length))) }
+        this.worker?.postMessage({ type: 'audio', x }, [x.buffer])
+      } }
       stream.getAudioTracks().forEach(t => { t.onended = () => { if (!this.closed && !this.stopping) this.onAutoStop() } })
       source.connect(node); node.connect(silent); silent.connect(ctx.destination)
       this.timer = setTimeout(this.onAutoStop, 60_000)

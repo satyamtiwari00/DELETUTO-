@@ -191,3 +191,5 @@ html:has(.bottom-dock){scroll-padding-top:64px;scroll-padding-bottom:calc(100px 
 }
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){.glass-shell .glass-card,.glass-shell .stitch-overview :is(.st-panel,.st-quick-action,.st-list),.auth-content,.app-glass-header,.land-header,.glass-shell dialog[data-shell-dialog]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}}
 @media print{.glass-shell .glass-card,.glass-shell .stitch-overview :is(.st-panel,.st-quick-action,.st-list){background:#fff!important;box-shadow:none!important;backdrop-filter:none!important}}
+
+@keyframes glyph-land { from { opacity: .15; filter: blur(4px); transform: translateY(2px) } to { opacity: 1; filter: blur(0); transform: translateY(0) } }
