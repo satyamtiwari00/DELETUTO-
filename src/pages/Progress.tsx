@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { PILOT_KEY, readPilotData, webTasks } from '../lib/webPilot'
+import { usePilotResults } from '../lib/usePilotResults'
+import { webTasks } from '../lib/webPilot'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChartNoAxesColumnIncreasing } from 'lucide-react'
 import { challenges, domains, getChallenge } from '../data'
@@ -12,38 +12,12 @@ import './StitchOverview.css'
 
 const labels = { started: 'Started', submitted: 'Submitted', revision: 'Revision requested', completed: 'Completed' } as const
 
-function readPilotSummary() {
-  try {
-    const saved = readPilotData(localStorage.getItem(PILOT_KEY))
-    const tasks = webTasks.filter(task => saved[task.id])
-    return { tasks, attempts: tasks.reduce((total, task) => total + saved[task.id].count, 0) }
-  } catch { return null }
-}
-
-function WebPracticeSummary() {
-  const [summary, setSummary] = useState(readPilotSummary)
-  useEffect(() => {
-    function refresh(event: StorageEvent) {
-      if (event.key === PILOT_KEY || event.key === null) setSummary(readPilotSummary())
-    }
-    window.addEventListener('storage', refresh)
-    return () => window.removeEventListener('storage', refresh)
-  }, [])
-  if (summary?.attempts === 0) return null
-  return <section className="st-panel st-stack" aria-label="Web practice history">
-    <h2>Web development practice</h2>
-    {summary ? <>
-      <p>{summary.tasks.length} of {webTasks.length} tasks attempted · {summary.attempts} saved {summary.attempts === 1 ? 'attempt' : 'attempts'}</p>
-      <ul className="st-list">{summary.tasks.map(task => <li key={task.id}>
-        <Link className="inline-block py-2 text-accent underline" to={'/web-pilot/' + task.id}>{task.title}</Link>
-      </li>)}</ul>
-    </> : <p role="alert">Web practice history could not be read. Keep your browser data and try again.</p>}
-    <Link className="text-accent underline" to="/web-pilot">Review web practice checks</Link>
-  </section>
-}
-
 export default function Progress() {
   const { state } = useApp()
+  const results = usePilotResults()
+  const pilot = results ?? []
+  const attempts = pilot.reduce((n, item) => n + item.record.count, 0)
+  const passed = pilot.filter(item => item.proof).length
   const records = Object.values(state.progress).filter(p => getChallenge(p.challengeId))
   const submitted = records.reduce((n, p) => n + p.submissions.length, 0)
   const revised = records.reduce((n, p) => n + p.submissions.filter(s => s.version > 1).length, 0)
@@ -54,10 +28,20 @@ export default function Progress() {
   return <div className="stitch-overview stitch-progress">
     <header className="st-intro"><p className="st-eyebrow">Personal Improvement</p><h1>Progress</h1><p className="st-muted">See the attempts, revisions, and evidence you saved in this browser.</p></header>
     <section className="st-overview-grid" aria-label="Workspace totals">
-      {([['Submitted attempts', submitted], ['Submitted revisions', revised], ['Completed challenges', proofs.length]] as const).map(([label, count]) => <div key={label} className="st-panel st-stat"><p className="st-eyebrow">{label}</p><p className="text-2xl font-semibold tabular">{count}</p></div>)}
+      {([['Attempts', submitted + attempts], ['Revisions', revised + attempts - pilot.length], ['Completed challenges', proofs.length + passed]] as const).map(([label, count]) => <div key={label} className="st-panel st-stat"><p className="st-eyebrow">{label}</p><p className="text-2xl font-semibold tabular">{count}</p></div>)}
     </section>
-    <WebPracticeSummary />
-    {!records.length ? <section className="st-panel st-empty" aria-labelledby="progress-empty">
+    {!results && <p role="alert">Could not read web practice history. Keep your browser data and try again.</p>}
+    {!!pilot.length && <section className="st-panel st-stack" aria-label="Web practice history">
+      <h2>Web development practice</h2>
+      <p>{passed} of {webTasks.length} completed · {pilot.length} attempted</p>
+      <ul className="st-list">{pilot.map(({ task, record, latest }) => <li className="st-list-item" key={task.id}>
+        <div><Link className="text-accent underline" to={'/web-pilot/' + task.id}>{task.title}</Link>
+          <p className="st-muted">{record.count} {record.count === 1 ? 'attempt' : 'attempts'} · {formatDate(record.latest.at)}</p></div>
+        <span>{latest.score}/100 · {record.submitted?.at === record.latest.at ? 'Submitted' : latest.passed ? 'Passed' : 'Needs revision'}</span>
+      </li>)}</ul>
+      <Link className="st-action" to="/portfolio">My Evidence <ArrowRight size={14} aria-hidden /></Link>
+    </section>}
+    {!records.length ? pilot.length || !results ? null : <section className="st-panel st-empty" aria-labelledby="progress-empty">
       <span className="st-distinct"><ChartNoAxesColumnIncreasing size={21} aria-hidden /></span>
       <h2 id="progress-empty">No Level 1 or workspace attempts yet</h2>
       <p className="st-muted">Start a Level 1 challenge to see your history here.</p>

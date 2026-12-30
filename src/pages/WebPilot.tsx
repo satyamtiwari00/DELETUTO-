@@ -57,6 +57,23 @@ function PilotView({ taskId }: { taskId?: string }) {
     setHints(0)
   }
 
+  const submitted = record?.submitted && record.submitted.at === record.latest.at
+  function submitProof() {
+    if (!task || !record || changed || submitted || !results?.latest.passed) return
+    try {
+      const next = { ...history, [task.id]: { ...record, submitted: record.latest } }
+      const raw = JSON.stringify(next)
+      if (raw.length > PILOT_STORE_LIMIT || localStorage.getItem(PILOT_KEY) !== storage.current) throw new Error()
+      localStorage.setItem(PILOT_KEY, raw)
+      storage.current = raw
+      setHistory(next)
+      setError('')
+      setNotice('Submitted to My Evidence and recorded in Progress on this browser.')
+    } catch {
+      setError('Submission failed. Download your proof, then reload and try again.')
+    }
+  }
+
   function saveProof() {
     if (!task || !record || !results?.latest.passed || changed) return
     const proof = { challenge: task.title, assessment: 'Local static checks, not a credential',
@@ -148,7 +165,14 @@ function PilotView({ taskId }: { taskId?: string }) {
           {record && results && <div className="space-y-1 border-t border-ink-line pt-3 text-sm">
             <p className="font-semibold text-text">{results.latest.score}/100 · {results.latest.passed ? 'Passed local checks' : 'Revise and try again'}</p>
             <p className="text-text-2">First: {results.first.score}/100 · Latest: {results.latest.score}/100 · {record.count} {record.count === 1 ? 'attempt' : 'attempts'} saved</p>
-            {results.latest.passed && <Button type="button" size="sm" disabled={changed} onClick={saveProof}>Download practice proof</Button>}
+            {results.latest.passed && <div className="flex flex-wrap items-center gap-3 py-2">
+              <Button type="button" variant="primary" disabled={changed || !!submitted} onClick={submitProof}>
+                {submitted ? 'Submitted' : 'Submit to Evidence'}
+              </Button>
+              <Button type="button" size="sm" disabled={changed} onClick={saveProof}>Download practice proof</Button>
+              <Link className="text-accent underline" to="/portfolio">My Evidence</Link>
+              <Link className="text-accent underline" to="/progress">Progress</Link>
+            </div>}
             {record.count > 1 && <details className="text-text-2"><summary className="cursor-pointer">Review the first result</summary>
               <ul className="mt-2 space-y-1">{results.first.checks.map(rule => <li key={rule.id}>{rule.pass ? 'Found' : 'Missing'}: {rule.title}</li>)}</ul>
             </details>}
@@ -158,8 +182,8 @@ function PilotView({ taskId }: { taskId?: string }) {
           {results?.latest.passed ? <>
             <h2 className="text-base">Next step</h2>
             <p className="text-sm text-text-2">{changed
-              ? 'Check your changes before downloading proof.'
-              : 'All required checks passed. Test your page in a browser and save your proof.'}</p>
+              ? 'Check your changes before submitting or downloading proof.'
+              : 'Your passing result appears in Evidence and Progress. Submit to keep this version when you revise.'}</p>
             {!changed && <Link className="text-accent underline" to="/web-pilot">Choose another task</Link>}
           </> : <>
           <h2 className="text-base">{changed ? 'Hints for the previous check' : 'Hints'}</h2>

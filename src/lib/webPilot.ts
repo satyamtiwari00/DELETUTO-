@@ -26,7 +26,7 @@ export const webTasks: readonly Task[] = [
 
 export type PilotInput = { html: string; css: string; url: string }
 export type Attempt = PilotInput & { at: string }
-export type History = { first: Attempt; latest: Attempt; count: number }
+export type History = { submitted?: Attempt; first: Attempt; latest: Attempt; count: number }
 export type PilotData = Record<string, History>
 export const emptyInput: PilotInput = { html: '', css: '', url: '' }
 
@@ -62,14 +62,16 @@ export function readPilotData(raw: string | null): PilotData {
     if (!item) continue
     const first = readAttempt(item.first), latest = readAttempt(item.latest)
     if (!first || !latest || !Number.isSafeInteger(item.count) || item.count < 1) throw new Error('A saved pilot attempt is not readable.')
-    out[id] = { first, latest, count: item.count }
+    const submitted = readAttempt(item.submitted)
+    if (item.submitted !== undefined && !submitted) throw new Error('Unreadable submission.')
+    out[id] = { first, latest, count: item.count, ...(submitted && { submitted }) }
   }
   return out
 }
 
 export function nextHistory(prior: History | undefined, input: PilotInput, at: string): History {
   const attempt = { ...input, at }
-  return { first: prior?.first ?? attempt, latest: attempt, count: (prior?.count ?? 0) + 1 }
+  return { ...(prior?.submitted && { submitted: prior.submitted }), first: prior?.first ?? attempt, latest: attempt, count: (prior?.count ?? 0) + 1 }
 }
 
 export function assessSignals(task: Task, signals: Record<Rule, boolean>) {

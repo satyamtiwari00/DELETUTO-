@@ -1,3 +1,5 @@
+import { usePilotResults } from '../lib/usePilotResults'
+import { assessPilot } from '../lib/webPilot'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Download, FolderOpen } from 'lucide-react'
 import { getChallenge, getDomain, getSubskill } from '../data'
@@ -10,6 +12,8 @@ import './StitchOverview.css'
 
 export default function Portfolio() {
   const { state } = useApp()
+  const results = usePilotResults()
+  const pilot = results?.filter(item => item.proof) ?? []
   const toast = useToast()
   const saved = Object.values(state.progress)
     .filter(p => p.status === 'completed' && getChallenge(p.challengeId))
@@ -66,7 +70,23 @@ export default function Portfolio() {
       <summary><Download size={16} className="mr-2 inline" aria-hidden />Export Evidence Archive</summary>
       <div className="st-chipbar"><Button onClick={() => download('json')}>Download JSON</Button><Button onClick={() => download('md')}>Download Markdown</Button><Button onClick={copy}>Copy summary</Button><Button onClick={() => window.print()}>Print</Button></div>
     </details>}
-    {!saved.length ? <section className="st-panel st-empty" aria-labelledby="evidence-empty">
+    {!results && <p role="alert">Could not read web practice history. Keep your browser data and try again.</p>}
+    {!!pilot.length && <section className="st-stack no-print" aria-label="Web Pilot evidence">
+      <h2>Web Pilot</h2>
+      <ul className="st-evidence-grid">{pilot.map(({ task, record, proof }) => proof && (
+        <li className="st-panel" key={task.id}>
+          <div className="st-row-head"><p className="st-eyebrow">Web development</p>
+            <Badge tone="green">{record.submitted ? 'Submitted' : 'Passed local checks'}</Badge></div>
+          <h2>{task.title}</h2>
+          <p className="st-muted">{assessPilot(task, proof).score}/100 · {formatDate(proof.at)}</p>
+          <details><summary className="cursor-pointer">View saved code</summary>
+            <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all text-sm">{proof.html}{'\n'}{proof.css}</pre>
+          </details>
+          <Link className="st-action" to={'/web-pilot/' + task.id}>{record.submitted ? 'Review task' : 'Review and submit'} <ArrowRight size={14} aria-hidden /></Link>
+        </li>
+      ))}</ul>
+    </section>}
+    {!saved.length ? pilot.length || !results ? null : <section className="st-panel st-empty" aria-labelledby="evidence-empty">
       <span className="st-distinct"><FolderOpen size={21} aria-hidden /></span><h2 id="evidence-empty">No evidence saved yet</h2>
       <p className="st-muted">Complete a challenge to save your work, feedback, and revision history here.</p>
       <ButtonLink to="/challenges" variant="primary">Browse challenges <ArrowRight size={15} aria-hidden /></ButtonLink>
