@@ -37,7 +37,7 @@ const user = (content: string) => ({ role: 'user', content })
 describe('parsed Workers AI evaluation', () => {
   it('accepts an evaluation returned as an object', async () => {
     const draft = { criteria: [{ id: 'layout', score: 3, comment: 'ok' }], strengths: [], gaps: [], suggestions: [] }
-    const run = vi.fn(async (_model: string, input: { max_tokens?: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : draft }))
+    const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : draft }))
     const res = await onRequest({ request: post({ mode: 'evaluate', challenge: { title: 'Layout' }, evaluation: {
       explanation: 'I used CSS grid and tested two widths.', rubric: [{ id: 'layout' }] } }), env: { AI: { run } } })
     expect(res.status).toBe(200)
@@ -144,7 +144,7 @@ describe('abuse limits', () => {
   })
   it('does not spend the daily total on refused requests', async () => {
     const db = d1()
-    const run = vi.fn(async (_model: string, input: { max_tokens?: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'ok' }))
+    const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'ok' }))
     signedIn()
     const env = { ...authEnv, AI: { run }, MENTOR_LIMITS: db, MENTOR_DAILY_MAX: '1' }
     expect((await onRequest({ request: post({}), env })).status).toBe(400)
@@ -165,7 +165,7 @@ describe('production account authorization and quotas', () => {
   })
   it('authenticates on older Pages runtimes without ever following credentialed redirects', async () => {
     const body = {mode: 'ask', messages: [user('Hi')]}
-    const run = vi.fn(async (_model: string, input: { max_tokens?: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'Hello!' }))
+    const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'Hello!' }))
     const env = {...authEnv, AI: {run}, MENTOR_LIMITS: d1()}
     const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
       // Older Cloudflare compatibility dates throw on redirect: 'error' before sending.
@@ -238,7 +238,7 @@ describe('shared token bucket and verified identity', () => {
   })
 
   it('rejects the fourth request before inference even with a new IP and different supplied ID', async () => {
-    const run = vi.fn(async (_model: string, input: { max_tokens?: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'Try padding.' }))
+    const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : 'Try padding.' }))
     const env = { ...authEnv, AI: { run }, MENTOR_LIMITS: d1() }
     signedIn()
     const askFrom = (n: number) => {

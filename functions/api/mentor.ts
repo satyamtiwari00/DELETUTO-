@@ -1,21 +1,18 @@
 import { withMentorImage, handleMentor, LIMITS, UpstreamError, type HandlerResult, type UpstreamProvider } from '../../api/_lib/mentorCore'
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
-const VOICE_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 
 type AiBinding = {
   run(model: string, input: {
     messages: ReturnType<typeof withMentorImage>
     response_format?: { type: string; json_schema: Record<string, unknown> }
-    max_tokens?: number
-    max_completion_tokens?: number
-    chat_template_kwargs?: { enable_thinking: boolean }
+    max_tokens: number
     temperature: number
     stream: false
   }): Promise<unknown>
 }
 
-export type LimitDatabase = {
+type LimitDatabase = {
   prepare(sql: string): {
     bind(...values: (number | string)[]): {
       first(): Promise<unknown>
@@ -150,49 +147,37 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
       })
       try {
         const review = maxTokens === 32
-        const voice = !image && maxTokens === 150
-        const runModel = async (model: string) => {
-          try {
-            const result = await Promise.race([ai.run(model, {
-              messages: withMentorImage(messages, image),
-              ...(review ? { response_format: {
-                type: 'json_schema',
-                json_schema: {
-                  type: 'object', properties: { allow: { type: 'boolean' } },
-                  required: ['allow'], additionalProperties: false,
-                },
-              } } : {}),
-              ...(model === VOICE_MODEL
-                ? { max_completion_tokens: 150, chat_template_kwargs: { enable_thinking: false } }
-                : { max_tokens: Math.min(maxTokens, maxTokens > 1024 ? 1100 : 500) }),
-              temperature,
-              stream: false,
-            }), deadline])
-            const data = result as { response?: unknown; choices?: { message?: { content?: unknown } }[] } | null
-            const response = data?.response ?? data?.choices?.[0]?.message?.content
-            // Workers AI accepts parsed JSON for safety and evaluation but never speak a reasoning-only result.
-            if (!voice && response && typeof response === 'object') return { text: JSON.stringify(response), model }
-            const text = typeof response === 'string' ? response.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() : ''
-            if (!text) throw new UpstreamError(502, 'bad_reply')
-            return { text, model }
-          } catch (error) {
-            if (error instanceof UpstreamError) throw error
-            const problem = error as { status?: number; code?: number | string; message?: string } | null
-            const message = typeof problem?.message === 'string' ? problem.message : ''
-            if (String(problem?.code) === '3036' || /\b3036\b/.test(message)) throw new UpstreamError(429, 'quota')
-            if (problem?.status === 429 || /\b(?:429|3040)\b/.test(message)) throw new UpstreamError(429, 'rate')
-            if (problem?.status === 401 || problem?.status === 403) throw new UpstreamError(502, 'auth')
-            throw new UpstreamError(502, 'server')
-          }
+        const model = image ? '@cf/meta/llama-4-scout-17b-16e-instruct' : MODEL
+        const result = await Promise.race([ai.run(model, {
+          messages: withMentorImage(messages, image),
+          ...(review ? { response_format: {
+            type: 'json_schema',
+            json_schema: {
+              type: 'object', properties: { allow: { type: 'boolean' } },
+              required: ['allow'], additionalProperties: false,
+            },
+          } } : {}),
+          max_tokens: Math.min(maxTokens, maxTokens > 1024 ? 1100 : 500),
+          temperature,
+          stream: false,
+        }), deadline])
+        const data = result as { response?: unknown; choices?: { message?: { content?: unknown } }[] } | null
+        const response = data?.response ?? data?.choices?.[0]?.message?.content
+        // Workers AI returns an already parsed object when the reply is JSON,
+        // with or without structured mode. Evaluations arrive this way.
+        if (response && typeof response === 'object') {
+          return { text: JSON.stringify(response), model }
         }
-        const model = image ? '@cf/meta/llama-4-scout-17b-16e-instruct' : voice ? VOICE_MODEL : MODEL
-        try { return await runModel(model) }
-        catch (error) {
-          // One bounded fallback only for the reply model; never retry quota, rate, auth or safety review failures.
-          if (!voice || signal.aborted || !(error instanceof UpstreamError) || !['bad_reply','server'].includes(error.kind)) throw error
-          console.warn('mentor_voice_fallback', error.kind)
-          return await runModel(MODEL)
-        }
+        const text = typeof response === 'string' ? response.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() : ''
+        if (!text) throw new UpstreamError(502, 'bad_reply')
+        return { text, model }
+      } catch (error) {
+        if (error instanceof UpstreamError) throw error
+        const problem = error as { status?: number; code?: number | string; message?: string } | null
+        const message = typeof problem?.message === 'string' ? problem.message : ''
+        if (String(problem?.code) === '3036' || /\b3036\b/.test(message)) throw new UpstreamError(429, 'quota')
+        if (problem?.status === 429 || /\b(?:429|3040)\b/.test(message)) throw new UpstreamError(429, 'rate')
+        throw new UpstreamError(502, 'server')
       } finally {
         signal.removeEventListener('abort', abort)
       }

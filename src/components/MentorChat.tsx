@@ -7,8 +7,6 @@ import { getMentorProvider, mentorFeedbackMessage, MentorError } from '../servic
 import { cn, uid } from '../lib/utils'
 import { prepareMentorImage } from '../services/mentor/image'
 import { Markdown } from './Markdown'
-import { LiveMentorButton } from './LiveMentor'
-import type { WorkspaceContext } from '../services/mentor/voice'
 import { Badge, Button, ConfirmDialog } from './ui'
 
 const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
@@ -20,7 +18,7 @@ const MODES: { value: Exclude<MentorMode, 'hint'>; label: string }[] = [
 
 const MAX_CHARS = 2000
 
-export function MentorChat({ chatKey, challenge, tall = false, children, workspace }: { workspace?: WorkspaceContext; children?: ReactNode; chatKey: string; challenge?: Challenge; tall?: boolean }) {
+export function MentorChat({ chatKey, challenge, tall = false, children }: { children?: ReactNode; chatKey: string; challenge?: Challenge; tall?: boolean }) {
   const { state, setChat, updateSettings } = useApp()
   const { settings } = state
   const messages = useMemo(() => state.chats[chatKey] ?? [], [state.chats, chatKey])
@@ -230,7 +228,6 @@ export function MentorChat({ chatKey, challenge, tall = false, children, workspa
               <ChevronDown size={13} aria-hidden />
             </label>
             {children}
-            <LiveMentorButton challenge={challenge} workspace={workspace} language={settings.mentorLanguage} disabled={settings.demoMode || loading || !online}/>
             {challenge && (
               <button type="button" className="mentor-icon-button" title={hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`} aria-label={hintsUsed >= 3 ? 'All 3 hints used' : `Hint ${nextHint} of 3`} disabled={loading || !canSend || hintsUsed >= 3} onClick={() => send(`Give me hint ${nextHint} of 3 for this challenge.`, 'hint')}>
                 <Lightbulb size={19} aria-hidden /><span className="mentor-hint-count">{nextHint}/3</span>

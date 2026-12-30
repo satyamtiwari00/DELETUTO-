@@ -22,8 +22,7 @@ import { DebugJournal } from '../components/DebugJournal'
 import { TriageLab } from '../components/TriageLab'
 import { StitchPracticeEditor } from '../components/StitchPracticeEditor'
 import { WorkspaceDraftSync } from '../components/WorkspaceDraftSync'
-import { readStitchSource, stitchStarter, checkStitchSource } from '../lib/StitchPractice'
-import { workspaceContext } from '../services/mentor/voice'
+import { readStitchSource } from '../lib/StitchPractice'
 import './StitchPractice.css'
 
 function hasCodeEditor(challenge: ReturnType<typeof getChallenge>) {
@@ -248,8 +247,8 @@ export default function Workspace() {
             <h2 className="text-base">AI Mentor</h2>
             <Link to={`/mentor?challenge=${c.id}`} className="text-[13px] text-text-3 hover:text-text">Open full page</Link>
           </div>
-          <MentorChat chatKey={c.id} challenge={c} workspace={workspaceContext(c.title, codeChallenge ? source ?? stitchStarter(c.id) : undefined, codeChallenge && typeof DOMParser !== 'undefined' ? checkStitchSource(source ?? stitchStarter(c.id), c.id).map(check => (check.passed ? 'Found: ' : 'Needs work: ') + check.label) : [])} />
-          <p className="sp-mentor-note">Text chat does not send drafts automatically. Live mode shares only this workspace after you start a session.</p>
+          <MentorChat chatKey={c.id} challenge={c} />
+          <p className="sp-mentor-note">Local drafts are not sent automatically.</p>
         </Card>
       </div>
     </div>

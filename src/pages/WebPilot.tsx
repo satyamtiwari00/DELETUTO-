@@ -1,6 +1,3 @@
-import { LiveMentorButton } from '../components/LiveMentor'
-import { workspaceContext } from '../services/mentor/voice'
-import { useApp } from '../store/AppStore'
 import { PublicPageContent } from '../components/PublicPageContent'
 import { AICodeEditor } from '../components/ui/ai-code-editor'
 import { useCopy } from '../components/Bulletin'
@@ -28,7 +25,6 @@ export default function WebPilot() {
 }
 
 function PilotView({ taskId }: { taskId?: string }) {
-  const { state } = useApp()
   const [saved] = useState(load)
   const storage = useRef(saved.raw)
   const [history, setHistory] = useState(saved.data)
@@ -128,7 +124,7 @@ function PilotView({ taskId }: { taskId?: string }) {
     <PageHeader title={task.title} subtitle={copy['task-' + task.id] || task.brief} />
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(270px,0.4fr)]">
       <Card as="section" className="min-w-0 space-y-4 p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base">Practice workspace</h2><LiveMentorButton language={state.settings.mentorLanguage} disabled={state.settings.demoMode} workspace={workspaceContext(task.title, input, (results && !changed ? results.latest.checks : []).map(c => (c.pass ? "Passed: " : "Needs work: ") + c.title))} /></div>
+        <h2 className="text-base">Practice workspace</h2>
         <p className="text-sm text-text-2">Write or paste your code, preview your layout, and check the requirements. Checked attempts stay in this browser.</p>
         {!supported && <p role="alert" className="text-sm text-bad">This browser does not support the local code checker.</p>}
         {saved.blocked && <p role="alert" className="text-sm text-bad">Saved work could not be opened. New attempts are not saved over it.</p>}
