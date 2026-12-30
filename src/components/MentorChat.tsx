@@ -194,7 +194,7 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
       >
         {!settings.demoMode && (
           <p id={`privacy-${chatKey}`} className="mb-2 text-center text-xs leading-4 text-text-2">
-            Sending shares {image ? 'your image, ' : ''}recent chat and task details with AI.{' '}
+            Sending shares {image ? 'your image, ' : ''}recent chat and task details with AI. Voice audio stays on device.{' '}
             <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
           </p>
         )}
@@ -220,7 +220,6 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
           placeholder={mode === 'debug' ? 'Paste your error and the code around it…' : 'Ask AI Mentor a question…'}
           className="mentor-input"
         />
-        <div className="flex flex-wrap justify-end gap-2"><VoiceTyping key={chatKey} draft={text} onDraft={setText} onBusy={setVoiceBusy} disabled={loading || processing} /></div>
         <div className="mentor-toolbar">
           <div className="mentor-tools">
             <label className="mentor-mode-control" title="Choose mentor mode">
@@ -241,6 +240,7 @@ export function MentorChat({ chatKey, challenge, tall = false, children }: { chi
             </button>}
           </div>
           <div className="mentor-send-group">
+            <VoiceTyping key={chatKey} draft={text} language={settings.mentorLanguage} onDraft={setText} onBusy={setVoiceBusy} disabled={loading || processing} />
             {text.length > MAX_CHARS - 300 && <span className="tabular font-mono text-xs text-text-3">{text.length}/{MAX_CHARS}</span>}
             {loading ? <button className="mentor-send" type="button" aria-label="Stop response" title="Stop response" onClick={stop}><Square size={16} fill="currentColor" aria-hidden /></button> : <button className="mentor-send" type="submit" aria-label="Send" title="Send" disabled={(!text.trim() && !image) || !canSend}>
               <ArrowUp size={21} strokeWidth={2.6} aria-hidden />

@@ -1,83 +1,101 @@
 import { useEffect, useRef, useState } from 'react'
-import { X, ShieldCheck } from 'lucide-react'
+import { Loader2, Square, X } from 'lucide-react'
 import { cn } from '../lib/utils'
+import type { Language } from '../types'
 import type { TinyAsr, VoiceLanguage } from '../services/mentor/tinyasr'
-import GlyphMoundVoiceInput, { AiMicIcon } from './ui/glyph-mound-voice-input'
+import { AiMicIcon, InlineGlyphMound } from './ui/glyph-mound-voice-input'
 
-type Phase = 'idle' | 'loading' | 'ready' | 'permission' | 'recording' | 'finalizing' | 'error'
-export function VoiceTyping({ draft, onDraft, onBusy, disabled }: { draft: string; onDraft: (s: string) => void; onBusy: (busy: boolean) => void; disabled?: boolean }) {
-  const [open, setOpen] = useState(false)
-  const [lang, setLang] = useState<VoiceLanguage>('hi')
+type Phase = 'idle' | 'loading' | 'permission' | 'recording' | 'finalizing' | 'error'
+function voiceLanguage(language: Language): VoiceLanguage {
+  if (language === 'en') return 'en'
+  if (language === 'hi' || language === 'hinglish') return 'hi'
+  const locales = navigator.languages?.length ? navigator.languages : [navigator.language]
+  return locales.some(l => /^(hi|mr|ur)(-|$)|-IN$/i.test(l)) ? 'hi' : 'en'
+}
+export function VoiceTyping({ draft, language, onDraft, onBusy, disabled }: { draft: string; language: Language; onDraft: (s: string) => void; onBusy: (busy: boolean) => void; disabled?: boolean }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [status, setStatus] = useState('')
   const [percent, setPercent] = useState(0)
-  const [transcript, setTranscript] = useState('')
   const level = useRef(0)
   const engine = useRef<TinyAsr | null>(null)
+  const preparedContext = useRef<AudioContext | null>(null)
+  const loadedLanguage = useRef<VoiceLanguage | null>(null)
   const epoch = useRef(0)
   const active = useRef(false)
-  const base = useRef('')
   const onDraftRef = useRef(onDraft); onDraftRef.current = onDraft
   const busyRef = useRef(onBusy); busyRef.current = onBusy
-  const supported = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
-  const working = phase === 'loading' || phase === 'permission' || phase === 'recording' || phase === 'finalizing'
+  const lang = voiceLanguage(language)
   function dispose() {
-    epoch.current++; engine.current?.close(); engine.current = null; active.current = false; level.current = 0; busyRef.current(false)
+    epoch.current++; active.current = false; level.current = 0
+    void preparedContext.current?.close().catch(() => {}); preparedContext.current = null
+    engine.current?.close(); engine.current = null; loadedLanguage.current = null
+    busyRef.current(false)
   }
   useEffect(() => {
-    function pageHide() { dispose() }
-    function hidden() { if (document.hidden && active.current) { dispose(); setPhase('idle'); setStatus('Recording stopped because the page was hidden.') } }
+    function pageHide() { dispose(); setPhase('idle'); setStatus('') }
+    function hidden() { if (document.hidden && active.current) { dispose(); setPhase('idle'); setStatus('Voice typing stopped.') } }
     window.addEventListener('pagehide', pageHide); document.addEventListener('visibilitychange', hidden)
     return () => { dispose(); window.removeEventListener('pagehide', pageHide); document.removeEventListener('visibilitychange', hidden) }
   }, [])
+  useEffect(() => { if (engine.current && loadedLanguage.current !== lang) { dispose(); setPhase('idle'); setStatus('') } }, [lang])
+
   async function stop() {
     if (!active.current || !engine.current) return
     active.current = false; level.current = 0
     const id = epoch.current
-    setPhase('finalizing'); setStatus('Finalizing your transcript…')
-    try { await engine.current.stop(); if (epoch.current === id) { setPhase('ready'); setStatus('Review and edit your question before sending.') } }
-    catch { if (epoch.current === id) { dispose(); setPhase('error'); setStatus('Could not finish transcription. Your current draft is preserved.') } }
+    setPhase('finalizing'); setStatus('Transcribing…')
+    try { await engine.current.stop(); if (epoch.current === id) { setPhase('idle'); setStatus('') } }
+    catch { if (epoch.current === id) { dispose(); setPhase('error'); setStatus('Could not complete voice typing. Your draft is preserved.') } }
     finally { if (epoch.current === id) busyRef.current(false) }
   }
-  async function loadModel() {
-    dispose(); const id = epoch.current
-    setPhase('loading'); setPercent(0); setStatus('Preparing offline voice typing…')
+  function cancel() { dispose(); setPhase('idle'); setStatus('') }
+  async function begin() {
+    if (active.current || disabled) return
+    if (!navigator.mediaDevices?.getUserMedia || !globalThis.AudioContext || !globalThis.AudioWorkletNode) { setPhase('error'); setStatus('Microphone unavailable. Try Chrome or Edge.'); return }
+    if (engine.current && loadedLanguage.current !== lang) dispose()
+    const id = ++epoch.current
+    const base = draft.trimEnd()
+    let context: AudioContext
     try {
-      const { TinyAsr } = await import('../services/mentor/tinyasr')
-      if (id !== epoch.current) return
-      const e = new TinyAsr(lang, message => { if (id === epoch.current) { dispose(); setPhase('error'); setStatus(message) } }, () => { void stop() })
-      engine.current = e
-      await e.load((message, p) => { if (id === epoch.current) { setStatus(message); setPercent(Math.floor(p)) } })
-      if (id === epoch.current) { setPhase('ready'); setStatus('Model ready. Start speaking when you’re ready.') }
-    } catch (error) { if (id === epoch.current) { dispose(); setPhase('error'); setStatus(error instanceof Error ? error.message : 'Could not load the voice model.') } }
-  }
-  async function record() {
-    if (!engine.current || phase !== 'ready') return
-    const id = epoch.current
-    base.current = draft.trimEnd(); setTranscript(''); level.current = 0; active.current = true; busyRef.current(true)
-    setPhase('permission'); setStatus('Allow microphone access to start.')
+      // Create/resume within the user's mic tap. No stream is opened before the model is ready.
+      context = new AudioContext()
+      preparedContext.current = context
+      void context.resume().catch(() => {})
+    } catch { setPhase('error'); setStatus('Audio could not start. Try another browser.'); return }
+    active.current = true; busyRef.current(true); level.current = 0
     try {
-      await engine.current.start(text => { if (id === epoch.current) { setTranscript(text); onDraftRef.current((base.current + (base.current && text ? ' ' : '') + text).slice(0, 2000)) } }, rms => { if (id === epoch.current) level.current = rms })
-      if (id === epoch.current) { setPhase('recording'); setStatus('Listening locally… tap Stop when finished.') }
-    } catch (error) { if (id === epoch.current) { active.current = false; level.current = 0; busyRef.current(false); setPhase('ready'); setStatus(error instanceof DOMException && error.name === 'NotAllowedError' ? 'Microphone permission denied. Allow access in browser settings or type instead.' : 'Could not start the microphone. Try again or type instead.') } }
+      if (!engine.current) {
+        setPhase('loading'); setPercent(0); setStatus('Preparing voice…')
+        const { TinyAsr } = await import('../services/mentor/tinyasr')
+        if (epoch.current !== id) return
+        // The engine can be reused across recordings; callbacks must address the current session.
+        const e = new TinyAsr(lang, message => { if (engine.current === e) { dispose(); setPhase('error'); setStatus(message) } }, () => { if (engine.current === e) void stop() })
+        engine.current = e; loadedLanguage.current = lang
+        await e.load((_message, p) => { if (epoch.current === id) setPercent(Math.floor(p)) })
+      }
+      if (epoch.current !== id || !engine.current) return
+      setPhase('permission'); setStatus('Allow microphone…')
+      // From here TinyASR owns the prepared context, including cancellation cleanup.
+      preparedContext.current = null
+      await engine.current.start(text => { if (epoch.current === id) onDraftRef.current((base + (base && text ? ' ' : '') + text).slice(0, 2000)) }, rms => { if (epoch.current === id) level.current = rms }, context)
+      if (epoch.current === id) { setPhase('recording'); setStatus('Listening…') }
+    } catch (error) {
+      if (epoch.current !== id) return
+      dispose(); setPhase('error')
+      setStatus(error instanceof DOMException && error.name === 'NotAllowedError' ? 'Microphone blocked. Allow access in browser settings.' : error instanceof Error ? error.message : 'Voice typing unavailable. Try again.')
+    }
   }
-  function closePanel() { dispose(); setOpen(false); setPhase('idle'); setStatus(''); setTranscript('') }
-  if (!open) return <button type="button" className="mentor-icon-button" aria-label="Voice typing" title="Voice typing" disabled={disabled} onClick={() => setOpen(true)}><AiMicIcon size={20} /></button>
-  return <div className="basis-full rounded-xl border border-ink-line bg-ink-deep p-3 text-sm" aria-label="Offline voice typing">
-    <div className="flex items-center justify-between gap-2">
-      <span className="flex items-center gap-2 font-semibold text-text"><AiMicIcon size={18} /> Voice typing</span>
-      <button type="button" className="mentor-icon-button" aria-label="Close voice typing" onClick={closePanel}><X size={16} /></button>
-    </div>
-    <p className="mb-2 flex items-center gap-1 text-xs text-text-2"><ShieldCheck size={13} aria-hidden /> Audio stays on your device. Only the edited question is sent.</p>
-    {!supported ? <p role="status" className="text-text-2">Microphone unavailable in this browser. Open DELETUTO in Chrome or Edge, or keep typing.</p> : <>
-      <div className="flex flex-wrap items-center gap-2">
-        <select aria-label="Voice language" className="rounded-lg border border-ink-line bg-ink-raised px-2 py-2 text-text" value={lang} disabled={working} onChange={e => { dispose(); setLang(e.target.value as VoiceLanguage); setPhase('idle'); setStatus('Load the selected language model.') }}>
-          <option value="hi">Hindi / Hinglish</option><option value="en">English</option>
-        </select>
-      </div>
-      <GlyphMoundVoiceInput phase={phase} transcript={transcript} level={level} disabled={!!disabled && phase !== 'recording'} onPress={() => { if (phase === 'idle' || phase === 'error') void loadModel(); else if (phase === 'ready') void record(); else if (phase === 'recording') void stop() }} className="mt-3" />
-      {phase === 'loading' && <progress className="mt-2 h-2 w-full accent-[var(--accent)]" max={100} value={percent} aria-label="Model download progress" />}
-      <p role="status" aria-live="polite" className={cn("mt-2 text-xs text-text-2", phase === 'error' && 'text-red-400')}>{status || 'First use downloads about 34 MB. Each recording is limited to 60 seconds.'}</p>
-    </>}
-  </div>
+  const preparing = phase === 'loading' || phase === 'permission'
+  const label = phase === 'recording' ? 'Stop dictation' : preparing ? 'Cancel voice typing' : phase === 'finalizing' ? 'Transcribing' : 'Voice typing'
+  return <>
+    {phase === 'recording' && <InlineGlyphMound level={level} />}
+    {(phase === 'loading' || phase === 'permission' || phase === 'finalizing' || phase === 'error') && <span role={phase === 'error' ? 'alert' : 'status'} className={cn('max-w-[130px] text-right text-xs leading-tight text-text-2', phase === 'error' && 'text-red-400')}>{phase === 'loading' ? `Voice ${percent}%` : status}</span>}
+    <button type="button" className={cn('mentor-icon-button shrink-0', phase === 'recording' && 'text-red-400')} aria-label={label} title={phase === 'idle' ? `Voice typing (${lang === 'hi' ? 'Hindi / Hinglish' : 'English'}). Audio stays on device.` : label}
+      disabled={phase === 'finalizing' || (!!disabled && phase !== 'recording' && !preparing)}
+      onClick={() => { if (phase === 'recording') void stop(); else if (preparing) cancel(); else void begin() }}>
+      {phase === 'recording' ? <Square size={16} fill="currentColor" aria-hidden /> : preparing ? <X size={19} aria-hidden /> : phase === 'finalizing' ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <AiMicIcon size={21} />}
+    </button>
+    {/* Keep the immediate status available to screen readers without a separate card. */}
+    {phase === 'recording' && <span role="status" className="sr-only">Listening; tap Stop dictation when finished.</span>}
+  </>
 }

@@ -91,12 +91,12 @@ export class TinyAsr {
     progress('Preparing the model', 100)
     await this.request({ type: 'model', file: filename.replace('.gz', ''), buf }, 'loaded', [buf])
   }
-  async start(onText: (text: string) => void, onLevel?: (rms: number) => void) {
+  async start(onText: (text: string) => void, onLevel?: (rms: number) => void, preparedContext?: AudioContext) {
     if (this.closed || !this.worker || this.ctx) throw new Error('Voice session is not ready.')
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone unavailable on this browser.')
     if (!globalThis.AudioContext || !globalThis.AudioWorkletNode) throw new Error('Microphone processing unsupported. Try Chrome or Edge.')
     this.words = []; this.open = []; this.tail = []; this.onText = onText
-    const ctx = new AudioContext()
+    const ctx = preparedContext ?? new AudioContext()
     this.ctx = ctx
     try {
       await ctx.resume()

@@ -136,7 +136,7 @@ export default function SettingsPage() {
               <option value="hi">हिन्दी (Hindi)</option>
               <option value="hinglish">Hinglish</option>
             </select>
-            <span className="block text-sm text-text-2">Applies to live chat, hints and AI feedback. Demo replies stay in English.</span>
+            <span className="block text-sm text-text-2">Applies to live chat, hints, AI feedback and voice typing. Auto voice typing uses your browser language (Hindi/Hinglish for Indian locales, English otherwise). Demo replies stay in English.</span>
           </label>
           <label className="flex cursor-pointer gap-3">
             <input type="checkbox" className="mt-1 size-4 accent-accent" checked={settings.demoMode} onChange={(e) => updateSettings({ demoMode: e.target.checked })} />

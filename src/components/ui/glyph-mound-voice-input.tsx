@@ -118,3 +118,31 @@ export default function GlyphMoundVoiceInput({variant='glyph',phase,transcript,l
     </div>
   </div>
 }
+
+/** Tiny glyph mound in the existing composer toolbar. Driven solely by actual microphone RMS. */
+export function InlineGlyphMound({level}:{level:MutableRefObject<number>}) {
+  const ref=useRef<HTMLCanvasElement>(null)
+  useEffect(()=>{
+    const canvas=ref.current,ctx=canvas?.getContext('2d');if(!canvas||!ctx)return
+    let raf=0,smoothLevel=0
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const dpr=Math.min(devicePixelRatio||1,2),w=44,h=24
+    canvas.width=w*dpr;canvas.height=h*dpr
+    const color=getComputedStyle(canvas).color
+    const tick=(t:number)=>{
+      raf=requestAnimationFrame(tick)
+      if(document.hidden)return
+      smoothLevel+=(Math.min(1,Math.max(0,level.current*14))-smoothLevel)*.2
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
+      ctx.font='500 5px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color
+      for(let i=0;i<12;i++){
+        const mound=(1-Math.abs(i-5.5)/6)**1.1
+        const top=(2+21*smoothLevel)*mound
+        for(let j=0;j<5;j++) if(j*4.1<top){const n=hash(i,j,reduced?0:Math.floor(t/85));ctx.globalAlpha=.25+.7*n;ctx.fillText(glyphs[1][Math.floor(n*glyphs[1].length)],3+i*3.45,h-2-j*4.1)}
+      }
+      ctx.globalAlpha=1
+    }
+    raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
+  },[level])
+  return <canvas ref={ref} aria-hidden="true" className="h-6 w-11 shrink-0 text-text-2" />
+}
