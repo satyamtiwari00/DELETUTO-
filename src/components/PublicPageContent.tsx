@@ -1,5 +1,5 @@
-import { breadcrumbs, getSeoPage, publicPages } from '../lib/publicSeo'
-import challenges from '../data/challenges.json'
+import { breadcrumbs, getSeoPage, publicPages, shareImage } from '../lib/publicSeo'
+import { challenges } from '../data'
 import { isAvailableChallenge } from '../lib/freePaths'
 
 export function PublicPageContent({ path, breadcrumb = true }: { path: string; breadcrumb?: boolean }) {
@@ -8,7 +8,9 @@ export function PublicPageContent({ path, breadcrumb = true }: { path: string; b
   return <div className="seo-content">
     {breadcrumb && path !== '/' && <nav aria-label="Breadcrumb"><ol>{breadcrumbs(page).map((c, i, all) =>
       <li key={c.path}>{i === all.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>)}</ol></nav>}
+    {page.datePublished && <p>By DELETUTO · Published <time dateTime={page.datePublished}>{page.datePublished}</time> · Updated <time dateTime={page.lastmod}>{page.lastmod}</time></p>}
     <p>{page.intro}</p>
+    {page.imageAlt && <figure><img src={new URL(shareImage(path)).pathname} width="1200" height="630" alt={page.imageAlt} /></figure>}
     {(path === '/' || path === '/web-pilot') && <figure><img src="/media/web-pilot-workspace.webp" width="1440" height="1000" loading="lazy" decoding="async" alt="Web Pilot semantic page task showing HTML and CSS inputs beside the requirement checklist" /><figcaption>Example of the Web Pilot requirements checklist. The new editor also offers an isolated static HTML/CSS preview.</figcaption></figure>}
     {page.sections.map(section => <section key={section.heading}><h2>{section.heading}</h2>
       {section.paragraphs.map(p => <p key={p}>{p}</p>)}</section>)}

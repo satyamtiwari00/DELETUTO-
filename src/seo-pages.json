@@ -57,7 +57,7 @@
         "Adapt a layout for phones and build your first landing page."
       ],
       "kind": "course",
-      "lastmod": "2026-12-29",
+      "lastmod": "2026-12-30",
       "intro": "Practise HTML and CSS with five short beginner tasks and a campus reading-club landing page. Write code in the built-in editor or paste from your own editor, inspect the static preview and local structural checks, and revise. The free path keeps your first and latest checked attempts in this browser, without requiring sign-in.",
       "sections": [
         {
@@ -269,7 +269,7 @@
         "Transfer Practice: apply familiar skills to less familiar constraints."
       ],
       "kind": "collection",
-      "lastmod": "2026-12-29",
+      "lastmod": "2026-12-30",
       "intro": "Explore three available practice paths: Web Development, Communication and UI/UX Design. Each starts with a concrete brief and asks you to make, check and revise your own work. Choose a path based on what you want to produce today; upcoming tracks are labelled Coming Soon and are not yet open to new learners.",
       "sections": [
         {
@@ -309,6 +309,8 @@
       "heading": "How to Escape Tutorial Hell by Building Real Projects",
       "linkLabel": "How to Escape Tutorial Hell by Building Real Projects",
       "kind": "article",
+      "datePublished": "2026-12-28",
+      "imageAlt": "Build a small project by writing a brief, testing an attempt and revising it.",
       "lastmod": "2026-12-29",
       "intro": "Turn familiar tutorial knowledge into independent work with a small project, clear criteria and a repeatable attempt, check, feedback, revise and save loop.",
       "sections": [
@@ -392,6 +394,8 @@
       "heading": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow",
       "linkLabel": "DELETUTO and Frontend Mentor: Choosing a Practice Workflow",
       "kind": "article",
+      "datePublished": "2026-12-28",
+      "imageAlt": "DELETUTO uses a task brief and rubric. Frontend Mentor starts with a supplied design.",
       "lastmod": "2026-12-29",
       "intro": "Compare two ways to practise frontend work: DELETUTO's compact tasks and revision records, and Frontend Mentor's design-led frontend challenges. Choose based on your next learning goal.",
       "sections": [
@@ -445,6 +449,8 @@
       "heading": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice",
       "linkLabel": "DELETUTO and freeCodeCamp: Curriculum and Independent Practice",
       "kind": "article",
+      "datePublished": "2026-12-28",
+      "imageAlt": "freeCodeCamp combines lessons and exercises. DELETUTO starts with an independent brief.",
       "lastmod": "2026-12-29",
       "intro": "Compare DELETUTO's small practice tasks with freeCodeCamp's broader learning curriculum, and see how structured lessons and independent projects can support each other.",
       "sections": [
@@ -522,13 +528,13 @@
       "path": "/privacy",
       "title": "Privacy Policy | DELETUTO",
       "description": "Read how DELETUTO handles account information, browser-local work and optional services.",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-30"
     },
     {
       "path": "/terms",
       "title": "Terms of Use | DELETUTO",
       "description": "Read the terms for using DELETUTO's practice tasks, feedback and learning tools.",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-24"
     }
   ]
 }

@@ -38,7 +38,7 @@ for(const page of manifest.pages) {
   assert.equal(schemas.length,1,page.path + ' schema count')
   const types = schemas[0]['@graph'].map(s=>s['@type'])
   if(page.kind==='course') {
-    for(const type of ['Course','FAQPage','BreadcrumbList']) assert.ok(types.includes(type),page.path+' '+type)
+    for(const type of ['Course','WebPageElement','BreadcrumbList']) assert.ok(types.includes(type),page.path+' '+type)
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || ''
     const words = textOnly(main).split(/\s+/).length
     assert.ok(words>=500,page.path+' only '+words+' visible static words')
@@ -46,7 +46,30 @@ for(const page of manifest.pages) {
     for(const faq of p.faqs) assert.ok(html.includes(faq.question),page.path+' visible FAQ')
     console.log(page.path + ': ' + words + ' static words')
   }
-  if(page.kind==='article') assert.ok(types.includes('Article'))
+  const graph = schemas[0]['@graph']
+  const doc = graph.find(n => n['@id'] === manifest.origin + page.path + '#page')
+  const entity = graph.find(n => n['@id'] === doc.mainEntity?.['@id'])
+  if (page.path !== '/') assert.equal(doc.breadcrumb['@id'], graph.find(n => n['@type'] === 'BreadcrumbList')['@id'])
+  if (page.kind === 'article') {
+    assert.equal(entity['@type'], 'Article')
+    assert.ok(entity.datePublished <= entity.dateModified && html.includes(entity.datePublished))
+    const image = new URL(entity.image).pathname
+    assert.ok(html.includes('src="' + image + '"'))
+    assert.ok((await stat('dist' + image)).size > 0)
+  }
+  if (page.kind === 'challenge') {
+    assert.ok(entity['@type'].includes('LearningResource'))
+    assert.match(entity.timeRequired, /^PT[1-9]\d*M$/)
+    assert.ok(html.includes(entity.educationalLevel))
+    assert.ok(manifest.appRoutes.includes(page.path.replace('/challenges/', '/workspace/')))
+  }
+  if (page.kind === 'collection') {
+    const kind = page.path === '/explore' ? 'course' : 'challenge'
+    const urls = manifest.pages.filter(p => p.kind === kind).map(p => manifest.origin + p.path)
+    assert.deepEqual(entity.itemListElement.map(li => li.url), urls)
+    assert.equal(entity.numberOfItems, urls.length)
+    if (kind === 'challenge') assert.ok(urls.includes(manifest.origin + '/challenges/accessible-navigation-drawer'))
+  }
   if(page.path!=='/') assert.ok(types.includes('BreadcrumbList'),page.path)
   assert.ok(llms.includes(manifest.origin+page.path),page.path+' missing llms reference')
 }
