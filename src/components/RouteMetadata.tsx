@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { origin, publicEntries, structuredData, shareImage } from '../lib/publicSeo'
 
 export function RouteMetadata() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   useEffect(() => {
     const path = pathname.replace(/\/+$/, '') || '/'
     const page = publicEntries.find(candidate => candidate.path === path)
@@ -25,7 +25,8 @@ export function RouteMetadata() {
       canonical.href = origin + path
     } else canonical?.remove()
     for (const [key, value] of Object.entries({ title, description, url: page ? origin + path : '',
-      type: 'website', site_name: 'DELETUTO', image: shareImage(path) })) setMeta('og:' + key, value, true)
+      type: page?.kind === 'article' ? 'article' : 'website',
+      'image:alt': page?.imageAlt || title, site_name: 'DELETUTO', image: shareImage(path) })) setMeta('og:' + key, value, true)
     setMeta('twitter:card', 'summary_large_image')
     setMeta('twitter:title', title)
     setMeta('twitter:description', description)
@@ -35,10 +36,10 @@ export function RouteMetadata() {
       const script = document.createElement('script')
       script.type = 'application/ld+json'
       script.dataset.seoSchema = 'true'
-      script.textContent = JSON.stringify(structuredData(page))
+      script.textContent = JSON.stringify(structuredData(page, search))
       document.head.append(script)
     }
-    window.dispatchEvent(new Event('deletuto:pageview'))
-  }, [pathname])
+  }, [pathname, search])
+  useEffect(() => { window.dispatchEvent(new Event('deletuto:pageview')) }, [pathname])
   return null
 }

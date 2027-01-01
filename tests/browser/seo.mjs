@@ -14,7 +14,7 @@ try {
     page.on('response', response => {
       if (['image', 'stylesheet', 'font', 'script'].includes(response.request().resourceType()) && response.status() >= 400) failedAssets.push(response.url())
     })
-    for (const path of ['/', '/web-pilot', '/free-path/communication', '/free-path/design', '/explore', '/challenges/clear-action-email', '/guides/escape-tutorial-hell', '/compare/frontend-mentor']) {
+    for (const path of ['/', '/web-pilot', '/free-path/communication', '/free-path/design', '/explore', '/challenges/clear-action-email', '/challenges/accessible-navigation-drawer', '/guides/escape-tutorial-hell', '/compare/frontend-mentor']) {
       const response = await page.goto(base + path)
       assert.equal(response.status(), 200, path)
       await page.locator('h1').first().waitFor()
@@ -48,6 +48,12 @@ try {
     const schemas = await page.locator('script[data-seo-schema]').allTextContents()
     assert.equal(schemas.length,1)
     assert.ok(JSON.parse(schemas[0])['@graph'].some(s=>s['@type']==='Course'))
+    await page.goto(base + '/challenges?level=Advanced')
+    await page.getByRole('button', { name: /All available/ }).waitFor()
+    await page.waitForFunction(() => {
+      const schema = document.querySelector('script[data-seo-schema]')
+      return schema && !JSON.parse(schema.textContent)['@graph'].some(n => n['@type'] === 'ItemList')
+    })
     await page.goto(base + '/does-not-exist')
     assert.equal(await page.locator('h1').innerText(),'Page not found')
     assert.deepEqual(errors, [], 'browser errors at ' + width)

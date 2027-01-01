@@ -14,9 +14,8 @@ const inlineTheme = html => html.replace(/<link rel="stylesheet" href="\/theme\.
 let template = inlineTheme(await readFile('dist/index.html', 'utf8'))
 
 await build({ build: { ssr: 'src/prerenderLanding.tsx', outDir: '.prerender', emptyOutDir: true, copyPublicDir: false } })
-const { renderLanding, renderPublicContent, publicPages, documents, structuredData, webTasks, shareImage } =
+const { renderLanding, renderPublicContent, publicPages, documents, challenges, structuredData, webTasks, shareImage } =
   await import('../.prerender/prerenderLanding.js')
-const challenges = JSON.parse(await readFile('src/data/challenges.json', 'utf8'))
 const domains = JSON.parse(await readFile('src/data/domains.json', 'utf8'))
 const entries = [...publicPages, ...documents]
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
@@ -32,7 +31,7 @@ function metadata(html, page) {
     '<link rel="canonical" href="' + escape(origin + page.path) + '">\n' +
     Object.entries({ title: page.title, description: page.description, url: origin + page.path,
       type: page.kind === 'article' ? 'article' : 'website', site_name: 'DELETUTO',
-      image: share, 'image:width': '1200', 'image:height': '630', 'image:alt': 'DELETUTO: Beyond tutorials. Build it yourself.'
+      image: share, 'image:width': '1200', 'image:height': '630', 'image:alt': page.imageAlt || page.title
     }).map(([key,value]) => '<meta property="og:' + key + '" content="' + escape(value) + '">').join('\n') + '\n' +
     '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + escape(page.title) +
     '">\n<meta name="twitter:description" content="' + escape(page.description) + '">\n<meta name="twitter:image" content="' + escape(share) + '">\n' +
