@@ -207,7 +207,7 @@ export function AppShell() {
         </main>
         {pathname !== "/mentor" && <footer aria-label="Workspace support" className="no-print mx-auto w-full max-w-[1120px] border-t border-ink-line px-4 py-3 text-xs text-text-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>© 2026 DELETUTO</span>
+            <span>© {new Date().getFullYear()} DELETUTO</span>
             <OwnerLink />
             <Link className="py-3 underline" to="/feedback">Feedback and bugs</Link>
             <a className="inline-flex min-h-11 items-center hover:text-accent hover:underline" href={supportMail('DELETUTO help request')}>Contact support</a>
