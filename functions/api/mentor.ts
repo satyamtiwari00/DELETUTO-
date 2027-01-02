@@ -1,3 +1,4 @@
+import { authConfig, boundedBody, verifyLearner } from '../../api/_lib/mentorAccess'
 import { withMentorImage, handleMentor, LIMITS, UpstreamError, type HandlerResult, type UpstreamProvider } from '../../api/_lib/mentorCore'
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
@@ -106,34 +107,6 @@ type Context = {
   env: { MENTOR_LIMITS?: LimitDatabase; MENTOR_IP_DAILY_MAX?: string; MENTOR_ACCOUNT_DAILY_MAX?: string; MENTOR_DAILY_MAX?: string; VITE_DOLOOP_SUPABASE_URL?: string; VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY?: string; AI?: AiBinding; NVIDIA_NIM_API_KEY?: string; NVIDIA_NIM_BASE_URL?: string; NVIDIA_NIM_MODEL?: string }
 }
 
-// Validate the session against the configured Supabase project, not a client-provided ID.
-export async function verifyLearner(request: Request, env: Context['env']): Promise<{id: string} | HandlerResult> {
-  const deny = (status: number, error: string, message: string): HandlerResult => ({status, body: {error, message}})
-  const token = request.headers.get('Authorization')
-  const login = () => deny(401, 'login_required', 'Sign in with Google to use the live mentor.')
-  const unavailable = () => deny(503, 'unavailable', 'The live mentor is temporarily unavailable.')
-  if (!token || !/^Bearer [a-zA-Z0-9_.-]{20,8192}$/.test(token)) return login()
-  const host = env.VITE_DOLOOP_SUPABASE_URL?.replace(/\/$/, '')
-  const key = env.VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY
-  if (!host || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(host) || !key?.startsWith('sb_publishable_')) return unavailable()
-  try {
-    const headers = {Authorization: token, apikey: key, 'Content-Type': 'application/json'}
-    // Pages compatibility date may precede fetch_redirect_error (2026-12-22).
-    // Manual redirects plus !ok below still fail closed without forwarding credentials.
-    const user = await fetch(host + '/auth/v1/user', {headers, redirect: 'manual', signal: AbortSignal.timeout(6000)})
-    if (user.status === 401 || user.status === 403) return login()
-    if (!user.ok) return unavailable()
-    const profile = await user.json() as {id?: unknown; app_metadata?: {provider?: unknown}; email_confirmed_at?: unknown}
-    if (typeof profile.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(profile.id) || profile.app_metadata?.provider !== 'google' || !profile.email_confirmed_at) return login()
-    const access = await fetch(host + '/rest/v1/rpc/doloop_access', {method: 'POST', body: '{}', headers, redirect: 'manual', signal: AbortSignal.timeout(6000)})
-    if (access.status === 401 || access.status === 403) return login()
-    if (!access.ok) return unavailable()
-    const role = await access.json()
-    if (role !== 'owner' && role !== 'member') return deny(403, 'account_restricted', 'This account cannot use the live mentor.')
-    return {id: profile.id}
-  } catch { return unavailable() }
-}
-
 function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
   return {
     id: 'cloudflare-workers-ai',
@@ -185,27 +158,6 @@ function createCloudflareProvider(ai: AiBinding): UpstreamProvider {
   }
 }
 
-async function boundedBody(request: Request) {
-  if (Number(request.headers.get('content-length') || 0) > LIMITS.maxBodyChars) return null
-  if (!request.body) return ''
-  const reader = request.body.getReader()
-  const decoder = new TextDecoder()
-  let bytes = 0
-  let body = ''
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) return body + decoder.decode()
-      bytes += value.byteLength
-      if (bytes > LIMITS.maxBodyChars) {
-        await reader.cancel().catch(() => {})
-        return null
-      }
-      body += decoder.decode(value, { stream: true })
-    }
-  } finally { reader.releaseLock() }
-}
-
 export async function onRequest(context: Context & {waitUntil?: (work: Promise<unknown>) => void}) {
   const response = await serve(context)
   const db = context.env.MENTOR_LIMITS
@@ -238,7 +190,11 @@ async function serve({ request, env }: Context) {
     }
     const body = request.method === 'POST' ? await boundedBody(request) : undefined
     if (body === null) return Response.json({ error: 'too_large', message: 'Request body is too large.' }, { status: 413, headers })
-    if (request.method === 'POST' && (env.MENTOR_LIMITS || env.VITE_DOLOOP_SUPABASE_URL || new URL(request.url).hostname.endsWith('.pages.dev'))) {
+    const db = env.MENTOR_LIMITS
+    if (request.method === 'GET' && (!db || !authConfig(env))) {
+      return Response.json({ configured: false }, { headers })
+    }
+    if (request.method === 'POST') {
       try {
         if (!env.MENTOR_LIMITS || !request.headers.get('CF-Connecting-IP')) throw new Error('Missing limiter')
         const now = Date.now()
@@ -253,13 +209,13 @@ async function serve({ request, env }: Context) {
       }
     }
     const provider = typeof env.AI?.run === 'function' ? createCloudflareProvider(env.AI) : undefined
-    const db = env.MENTOR_LIMITS
     const result = await handleMentor({
       provider,
       // D1 replaces the development process-local IP counter on Pages.
       limiter: db ? { check: () => ({ ok: true }) } : undefined,
-      reserve: db ? async () => {
-        const learner = await verifyLearner(request, env)
+      reserve: async () => {
+        if (!db) return { status: 503, body: { error: 'unavailable' } }
+        const learner = await verifyLearner(request.headers.get('Authorization'), env)
         if ('status' in learner) return learner
         try {
           const now = Date.now()
@@ -272,7 +228,7 @@ async function serve({ request, env }: Context) {
           return await reserveDay(db, ip, env, now, learner.id)
         }
         catch { return {status: 503, body: {error: 'unavailable', message: 'Please retry in a minute.'}} }
-      } : undefined,
+      },
       method: request.method,
       body,
       ip: request.headers.get('CF-Connecting-IP') ?? 'unknown',

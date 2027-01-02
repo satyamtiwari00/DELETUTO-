@@ -1,6 +1,6 @@
 # Mentor safety and account access (24 December 2026)
 
-This integrates the useful parts of #38 into #52 without restoring the old branding or adult-only restriction. The live Pages mentor now verifies a Google session using the configured Supabase project's user endpoint, verifies the existing account role, and blocks restricted or expired accounts before an AI call. Development-only fixture requests without a Pages host/configured D1 binding remain usable for mocked tests; hosted Pages requests fail closed when the binding is missing.
+This integrates the useful parts of #38 into #52 without restoring the old branding or adult-only restriction. The live Pages mentor now verifies a Google session using the configured Supabase project's user endpoint, verifies the existing account role, and blocks restricted or expired accounts before an AI call. Pages now requires a D1 binding on every hostname, including custom domains. Tests supply synthetic bindings. Vercel, Netlify and local preview also verify sessions and roles, with separate in-memory IP and account limits per process.
 
 D1 applies a network token bucket before authentication (30 initial requests, one token per second). The live mentor still requires Google sign-in. Each verified account gets three tokens and refills one every 20 seconds. Chat and evaluation share that balance across devices and IP changes. A full bucket permits an initial burst, then sustains three requests per minute. Rejections return 429 and Retry-After. Storage failures return 503 before inference.
 

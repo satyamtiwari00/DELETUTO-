@@ -1,7 +1,7 @@
 import type { Challenge, Domain } from '../../types'
 import { doloopAuth } from '../doloopAuth'
 import { getDomain } from '../../data'
-import { MentorError, type MentorErrorCode, type MentorProvider, type MentorRequestInput } from './types'
+import { mentorFeedbackMessage, MentorError, type MentorErrorCode, type MentorProvider, type MentorRequestInput } from './types'
 
 const ENDPOINT = '/api/mentor'
 const MAX_HISTORY = 6
@@ -41,7 +41,7 @@ export async function postMentor(payload: unknown, signal?: AbortSignal): Promis
   try {
     const token = (await doloopAuth?.auth.getSession())?.data.session?.access_token
     res = await fetch(ENDPOINT, {
-      method: 'POST',
+      method: 'POST', redirect: 'error', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(payload),
       signal,
@@ -53,17 +53,14 @@ export async function postMentor(payload: unknown, signal?: AbortSignal): Promis
 
   const isJson = (res.headers.get('content-type') ?? '').includes('application/json')
   if (!isJson) {
-    throw new MentorError(
-      'unavailable',
-      'The /api/mentor endpoint is not available here. Run the app with npm run dev, or deploy it to Vercel. Static hosting without serverless functions cannot run the mentor.',
-    )
+    throw new MentorError('unavailable', mentorFeedbackMessage('unavailable'))
   }
-  const data = (await res.json().catch(() => ({}))) as { reply?: string; model?: string; error?: string; message?: string }
-  if (res.ok && typeof data.reply === 'string') return { reply: data.reply, model: data.model }
+  const data = (await res.json().catch(() => null)) as { reply?: string; model?: string; error?: string } | null
+  if (res.ok && typeof data?.reply === 'string') return { reply: data.reply, model: data.model }
 
   const retryAfter = Number(res.headers.get('retry-after')) || undefined
-  const code = CODE_MAP[data.error ?? ''] ?? 'upstream'
-  throw new MentorError(code, data.message || 'The mentor could not answer. Retry shortly.', retryAfter)
+  const code = data?.error && Object.hasOwn(CODE_MAP, data.error) ? CODE_MAP[data.error] : 'upstream'
+  throw new MentorError(code, mentorFeedbackMessage(code), retryAfter)
 }
 
 export const serverProvider: MentorProvider = {

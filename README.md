@@ -63,7 +63,7 @@ To use the live mentor locally, create `.env.local` (git-ignored):
 NVIDIA_NIM_API_KEY=your-key-here
 ```
 
-Restart `npm run dev`. The dev server runs the same handler that Vercel runs in production (`api/_lib/mentorCore.ts`), so `/api/mentor` works locally. The key is read from the server environment only.
+Live requests also require Google sign-in. Set `VITE_DOLOOP_SUPABASE_URL` and `VITE_DOLOOP_SUPABASE_PUBLISHABLE_KEY` in both the build and function runtime. Configure the [account callback](docs/landing-account.md) and apply the Supabase migrations in order for the role check. Use only the project's public URL and publishable key. Restart `npm run dev`. The dev server and preview use the same session checks as Vercel and Netlify.
 
 ### Scripts
 
@@ -84,9 +84,9 @@ MentorChat → services/mentor ──POST──▶ api/mentor.ts → _lib/mentor
 
 - **Endpoint:** `POST /api/mentor` (root `api/` folder, Vercel Serverless Function). `GET /api/mentor` returns only `{ "configured": true | false }`.
 - **Provider:** NVIDIA NIM, base URL `https://integrate.api.nvidia.com/v1`, model `nvidia/nemotron-3-ultra-550b-a55b`, called at `{base}/chat/completions` (OpenAI-compatible request format).
-- **Key handling:** read from `process.env.NVIDIA_NIM_API_KEY` on the server. There is no `VITE_` variable, so it cannot enter the browser bundle. The key is never logged or returned. Upstream error bodies are never forwarded to the client. Only the failure kind is logged.
-- **Validation:** Mentor language accepts auto (default), en, hi or hinglish; mode and hint level are allow-listed. Messages need a valid role and non-empty text, with limits of 16 messages, 4,000 characters each, 16,000 in total, and 64 KB per request. The system prompt is built on the server, so a client cannot override the mentor's rules.
-- **Rate limiting:** 20 requests per 5 minutes per client IP, with `Retry-After`. This is **best effort**: serverless instances do not share memory. For hard guarantees add Vercel Firewall rate limiting or a shared store.
+- **Key handling:** read from `process.env.NVIDIA_NIM_API_KEY` on the server. Keep the provider key out of all `VITE_` variables. The key is never logged or returned. Upstream error bodies are never forwarded to the client. Only the failure kind is logged.
+- **Validation:** Mentor language accepts auto (default), en, hi or hinglish; mode and hint level are allow-listed. Messages need a valid role and non-empty text, with limits of 6 messages, 2,000 characters per user message and 4,000 per assistant message, 16,000 in total, and 64 KB per request. The system prompt is built on the server, so a client cannot override the mentor's rules.
+- **Rate limiting:** Vercel and Netlify allow 20 requests per hour per IP and 20 per verified account per instance, with `Retry-After`. This is **best effort**: serverless instances do not share memory. For hard guarantees add Vercel Firewall rate limiting or a shared store.
 - **Errors:** missing key returns `503 not_configured`. Bad input returns 400. Provider auth, rate limit, timeout and network failures each map to a distinct safe message. Learners see short, actionable messages rather than provider details.
 - **Honest limits:** the model cannot browse, open links or run code, and its prompt says so. Debugging mode asks for the code and error first and never claims to have run anything. Hint levels are enforced by prompt and are guidance, not a hard guarantee.
 - **Provider independence:** the client uses a `MentorProvider` interface (`src/services/mentor`), and the server uses an `UpstreamProvider` interface. Swapping the model provider means writing one new provider object.
@@ -104,7 +104,7 @@ MentorChat → services/mentor ──POST──▶ api/mentor.ts → _lib/mentor
    `.gitignore` already excludes `node_modules`, `dist`, `.env` and `.env.*`.
 2. In Vercel choose **Add New → Project**, import the repository. The Vite preset is detected: build command `npm run build`, output `dist`.
 3. Open **Settings → Environment Variables** and add `NVIDIA_NIM_API_KEY` (Production and Preview). Do not add a `VITE_` prefix.
-4. Deploy, or redeploy if you added the variable afterwards.
+4. Set both Supabase variables above and deploy. Sign in with Google before testing a live reply.
 5. Check `https://<your-app>/api/mentor`. It should return `{"configured":true}`. Then ask the mentor a question in a workspace.
 
 `vercel.json` rewrites all non-API routes to `index.html` (client routing), sets `maxDuration: 60` for the function, and adds basic security headers. If your plan limits function duration below 60 seconds, lower that value.

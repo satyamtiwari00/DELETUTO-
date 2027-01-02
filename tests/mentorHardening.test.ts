@@ -36,10 +36,11 @@ const user = (content: string) => ({ role: 'user', content })
 
 describe('parsed Workers AI evaluation', () => {
   it('accepts an evaluation returned as an object', async () => {
+    signedIn()
     const draft = { criteria: [{ id: 'layout', score: 3, comment: 'ok' }], strengths: [], gaps: [], suggestions: [] }
     const run = vi.fn(async (_model: string, input: { max_tokens: number }) => ({ response: input.max_tokens === 32 ? { allow: true } : draft }))
     const res = await onRequest({ request: post({ mode: 'evaluate', challenge: { title: 'Layout' }, evaluation: {
-      explanation: 'I used CSS grid and tested two widths.', rubric: [{ id: 'layout' }] } }), env: { AI: { run } } })
+      explanation: 'I used CSS grid and tested two widths.', rubric: [{ id: 'layout' }] } }), env: { ...authEnv, MENTOR_LIMITS: d1(), AI: { run } } })
     expect(res.status).toBe(200)
     expect(JSON.parse(((await res.json()) as { reply: string }).reply)).toEqual(draft)
   })
@@ -105,6 +106,13 @@ describe('redaction leaves work intact', () => {
   it('removes literal secrets', () => {
     expect(redact('password: "correct horse battery"')).toBe('password: "[removed]"')
     expect(redact('api_key=abc123def456;')).toBe('api_key=[removed];')
+  })
+  it('filters pasted credentials before review, inference and display', async () => {
+    const text = '{"refresh_token":"private-fixture","password":"tiny"} https://example.com/?api_key=private-fixture postgres://user:private-fixture@localhost/db'
+    const result = await ask([user(text)], text)
+    expect(result.status).toBe(200)
+    expect(result.sent).not.toMatch(/private-fixture|tiny/)
+    expect(result.body.reply).not.toMatch(/private-fixture|tiny/)
   })
   it('keeps a redacted evaluation as valid JSON', async () => {
     const draft = JSON.stringify({ criteria: [{ id: 'a', score: 2, comment: 'Used "password: hashing" for me@real-mail.com' }], strengths: [], gaps: [], suggestions: [] })

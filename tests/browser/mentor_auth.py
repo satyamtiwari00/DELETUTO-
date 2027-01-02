@@ -23,7 +23,7 @@ with sync_playwright() as p:
         expect(page.locator(".mentor-form input[type=checkbox]")).to_have_count(0)
         notice = page.locator(".mentor-form a[href='/privacy']")
         expect(notice).to_be_visible()
-        assert notice.bounding_box()["y"] > page.locator(".mentor-composer").bounding_box()["y"]
+        assert notice.bounding_box()["y"] < page.locator(".mentor-composer").bounding_box()["y"]
         assert posts == []
         page.get_by_role("button",name="Send",exact=True).click()
         expect(page.get_by_role("alert")).to_contain_text("Sign in with Google")
