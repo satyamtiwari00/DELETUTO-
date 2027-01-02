@@ -199,7 +199,7 @@ export default function LandingPage() {
             <a href="/font-licenses.html">Font licenses</a>
           </div>
         </div>
-        <div className="land-footer-bottom"><span>© 2026 DELETUTO</span><span>Beyond tutorials. Build it yourself.</span></div>
+        <div className="land-footer-bottom"><span>© {new Date().getFullYear()} DELETUTO</span><span>Beyond tutorials. Build it yourself.</span></div>
       </div>
     </footer>
   </div>
