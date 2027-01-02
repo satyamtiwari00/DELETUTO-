@@ -1,4 +1,4 @@
-import { handleMentor } from './_lib/mentorCore.js'
+import { handleServerMentor } from './_lib/mentorAccess.js'
 
 // Minimal request/response shapes so no extra runtime or type package is needed.
 interface Req {
@@ -14,17 +14,18 @@ interface Res {
 }
 
 export default async function handler(req: Req, res: Res) {
+  const token = req.headers.authorization
   const fwd = req.headers['x-forwarded-for']
   const first = (Array.isArray(fwd) ? fwd[0] : fwd ?? '').split(',')[0].trim()
   const ip = first || req.socket?.remoteAddress || 'unknown'
 
   try {
-    const out = await handleMentor({
+    const out = await handleServerMentor({
       method: req.method ?? 'GET',
       body: req.body,
       ip,
       env: process.env,
-    })
+    }, typeof token === 'string' ? token : null)
     res.setHeader('Cache-Control', 'no-store')
     for (const [k, v] of Object.entries(out.headers ?? {})) res.setHeader(k, v)
     res.status(out.status).json(out.body)

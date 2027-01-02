@@ -269,6 +269,10 @@ export function redact(text: string) {
     .replace(/\b(?:github_pat_|gho_|ghu_|ghs_|ghr_|xox[baprs]-|AIza)[\w-]{16,}/g, '[removed]')
     // Not addresses: placeholder domains, image names such as icon@2x.png, and git@host remotes.
     .replace(/[\w.+-]+(?<!\bgit)@(?!example\.(?:com|org|net)\b|\dx\.)[\w.-]+\.[a-z]{2,}/gi, '[removed]')
+    // JSON, OAuth callbacks and connection strings pasted into code questions.
+    .replace(/("(?:password|api[_-]?key|client_secret|access_token|refresh_token)"\s*:\s*")(?:(?:\\.)|[^"\\\n])+(?=")/gi, '$1[removed]')
+    .replace(/([?&#](?:access_token|refresh_token|api[_-]?key|client_secret)=)[^&#\s"']+/gi, '$1[removed]')
+    .replace(/(\b(?:postgres(?:ql)?|mysql|redis|mongodb(?:\+srv)?):\/\/)[^\s/]+@/gi, '$1[removed]@')
     // Literal values only, so code such as password = input.value stays readable.
     .replace(/((?:password|api[_ -]?key)\s*[:=]\s*(["']))(?:(?!\2)[^\n\\$<>]){8,}(?=\2)/gi, '$1[removed]')
     .replace(/((?:password|api[_ -]?key)\s*[:=]\s*)(?=[\w!@#%^&*-]*\d)[\w!@#%^&*-]{8,}(?=$|[\s;,])/gi, '$1[removed]')
